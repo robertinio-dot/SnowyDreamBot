@@ -1,0 +1,918 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогоднее чудо ❤️</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Georgia, serif;
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+    background: #071321;
+    isolation: isolate;
+}
+
+#background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 50% 0%, #426b9b, transparent 55%),
+        linear-gradient(160deg, #10243e, #071321);
+    transition: background 1s ease;
+}
+
+.snow {
+    position: fixed;
+    top: -20px;
+    color: white;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 0;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); }
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+h1 { font-size: 30px; color: #ffe7a6; }
+h2 { color: #ffe7a6; }
+
+p {
+    line-height: 1.7;
+    font-size: 17px;
+}
+
+.card {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 22px;
+    padding: 24px 18px;
+    margin-top: 22px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+
+button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin-top: 13px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 15px;
+    background: #d7b875;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+/* Дополнительные кнопки */
+.secondary {
+    background: #9876C9;
+    color: white;
+}
+
+/* Главная кнопка */
+#home button {
+    background: #D4A64A;
+}
+
+/* Комплименты */
+#compliment button {
+    background: #D96B91;
+}
+
+/* Письмо */
+#letter button {
+    background: #C779A8;
+}
+
+/* Приключение */
+#adventure button {
+    background: #559BCB;
+}
+
+/* Загадки */
+#riddle button {
+    background: #6BAE91;
+}
+
+/* Викторина */
+#quiz button {
+    background: #6688D5;
+}
+
+/* Подарок */
+#gift button {
+    background: #9876C9;
+}
+
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.emoji {
+    font-size: 65px;
+    margin: 15px;
+}
+
+.progress {
+    color: #ffe7a6;
+    font-size: 14px;
+}
+
+#quizQuestion {
+    min-height: 75px;
+    animation: appear 0.7s ease;
+}
+
+#quizCategory,
+#quizAnswers,
+#quizProgress {
+    animation: appear 0.7s ease;
+}
+
+#quizAnswers button {
+    animation: appear 0.6s ease both;
+}
+/* Разные цвета ответов */
+#quizAnswers button:nth-child(1) {
+    background: #D96B91;
+}
+
+#quizAnswers button:nth-child(2) {
+    background: #559BCB;
+}
+
+#quizAnswers button:nth-child(3) {
+    background: #6BAE91;
+}
+
+#quizAnswers button:nth-child(4) {
+    background: #9876C9;
+}
+#quizAnswers button:nth-child(1) { animation-delay: 0.1s; }
+#quizAnswers button:nth-child(2) { animation-delay: 0.2s; }
+#quizAnswers button:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#quizResult {
+    font-size: 16px;
+    color: #ffe7a6;
+    margin-top: 20px;
+}
+
+.score {
+    font-size: 38px;
+    color: #ffe7a6;
+    font-weight: bold;
+}
+
+footer {
+    margin-top: 35px;
+    color: #c4d2e3;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+<div id="background"></div>
+
+<div class="container">
+
+<!-- ГЛАВНАЯ -->
+<section id="home" class="screen active">
+    <div class="emoji">🎄</div>
+    <h1>Новогоднее чудо</h1>
+    <p>Маленькая зимняя сказка,<br>созданная специально для тебя.</p>
+
+    <div class="card">
+        <h2>Привет, Есенька! ❤️</h2>
+        <p>Я приготовил для тебя маленькое новогоднее чудо. Здесь тебя ждут загадки, приятные воспоминания и кое-что особенное. Надеюсь, эта маленькая сказка подарит тебе улыбку. ❤️</p>
+
+        <button onclick="show('adventure')">Начать наше чудо ✨</button>
+
+        <audio controls loop style="width:100%; margin-top:13px;">
+            <source src="https://d1.hitmo.net/L3QvNDMxMzQ4MC9WYW5jZSBKb3kgLSBSaXB0aWRlIChoaXRtby5uZXQpLm1wMw==.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <button class="secondary" onclick="show('letter')">💌 Моё письмо</button>
+    <button class="secondary" onclick="show('compliment')">🥰 Мне нужен комплимент</button>
+</section>
+
+<!-- КОМПЛИМЕНТЫ -->
+<section id="compliment" class="screen">
+    <div class="emoji">💗</div>
+    <h1>Немного нежности</h1>
+    
+    <p>∞ маленьких причин улыбнуться ❤️</p>
+
+    <div class="card">
+        <h2 id="complimentCounter">Готова? 🥰</h2>
+        <p id="complimentText">
+            У меня для тебя кое-что особенное...
+        </p>
+
+        <button id="complimentButton" onclick="newCompliment()">
+            Получить комплимент ❤️
+        </button>
+    </div>
+</section>
+
+<!-- ПРИКЛЮЧЕНИЕ -->
+
+
+<!-- ПРИКЛЮЧЕНИЕ -->
+
+<section id="adventure" class="screen">
+    <div class="emoji">❄️</div>
+    <h1>Наш маленький мир</h1>
+
+    <div class="card">
+        <p>Мы вдвоём оказались в волшебном зимнем городе. Вокруг падает снег, улицы украшены огоньками, а впереди нас ждёт маленькое приключение.</p>
+
+        <h2>Куда отправимся, любимая?</h2>
+
+        <button onclick="show('snowman')">
+            🌲 В заснеженный парк
+        </button>
+
+        <button onclick="show('riddle')">
+            🏙 На праздничную площадь
+        </button>
+    </div>
+</section>
+
+
+<!-- ВСТРЕЧА СО СНЕГОВИКОМ -->
+
+<section id="snowman" class="screen">
+    <div class="emoji">☃️</div>
+    <h1>Неожиданная встреча</h1>
+
+    <div class="card">
+        <p>Мы гуляли по заснеженному парку, любовались огоньками и вдруг заметили маленького снеговика.</p>
+
+        <p>— Эй! Подождите! Помогите мне, пожалуйста! — позвал он.</p>
+
+        <p>Оказалось, что снеговик потерял свою волшебную звёздочку. Без неё не получится зажечь главную новогоднюю ёлку.</p>
+
+        <h2>Поможем ему найти звёздочку?</h2>
+
+        <button onclick="show('starRiddle')">
+            ❤️ Конечно, поможем!
+        </button>
+    </div>
+</section>
+
+
+<!-- ЗАГАДКА СНЕГОВИКА -->
+
+<section id="starRiddle" class="screen">
+    <div class="emoji">⭐</div>
+    <h1>Тайна звёздочки</h1>
+
+    <div class="card">
+        <p>— Спасибо, что согласились помочь! — обрадовался снеговик.</p>
+
+        <p>— Но звёздочка спрятана в волшебном месте. Чтобы найти её, нужно разгадать одну загадку!</p>
+
+        <h2>Загадка:</h2>
+
+        <p>
+            Ночью в небе я сияю,<br>
+            Путь путникам освещаю.<br>
+            На ёлке тоже я живу,<br>
+            Как меня зовут?
+        </p>
+
+        <button onclick="findStar(false)">
+            🌙 Луна
+        </button>
+
+        <button onclick="findStar(true)">
+            ⭐ Звезда
+        </button>
+
+        <button onclick="findStar(false)">
+            ❄️ Снежинка
+        </button>
+
+        <p id="starResult"></p>
+    </div>
+</section>
+
+
+<!-- ЗАГАДКА -->
+<section id="riddle" class="screen">
+    <div class="emoji">☃️</div>
+    <h1>Первая загадка</h1>
+    <div class="card">
+        <p>С неба падает зимой,<br>Белый, мягкий и пушистый.<br>Что это?</p>
+        <button onclick="answerRiddle(true)">❄️ Снег</button>
+        <button onclick="answerRiddle(false)">🌧 Дождь</button>
+        <p id="riddleResult"></p>
+    </div>
+</section>
+
+<!-- ВИКТОРИНА -->
+<section id="quiz" class="screen">
+    <div class="emoji">❤️</div>
+    <h1>Большая викторина</h1>
+    <div class="card">
+        <p class="progress" id="quizProgress">Вопрос 1 из 20</p>
+        <h2 id="quizCategory">О нашей истории</h2>
+        <p id="quizQuestion"></p>
+        <div id="quizAnswers"></div>
+        <p id="quizResult"></p>
+        <button id="quizNext" onclick="nextQuestion()" style="display:none">
+            Следующий вопрос →
+        </button>
+    </div>
+</section>
+
+<!-- РЕЗУЛЬТАТ -->
+<section id="quizEnd" class="screen">
+    <div class="emoji">🏆</div>
+    <h1>Вот это результат!</h1>
+    <div class="card">
+        <p>Твои правильные ответы:</p>
+        <div class="score" id="finalScore">0/20</div>
+        <h2 id="finalTitle"></h2>
+        <p id="finalMessage"></p>
+        <button onclick="show('gift')">Забрать свой подарок 🎁</button>
+    </div>
+</section>
+
+<!-- ПОДАРОК -->
+<section id="gift" class="screen">
+    <div class="emoji">🎁</div>
+    <h1>Секретный подарок</h1>
+    <div class="card">
+        <p>Ты прошла весь путь и добралась до самого главного. Перед тобой три загадочные коробки.</p>
+        <button onclick="openGift('❤️')">🎁 Красная коробка</button>
+        <button onclick="openGift('✨')">🎁 Золотая коробка</button>
+        <button onclick="openGift('❄️')">🎁 Серебряная коробка</button>
+    </div>
+</section>
+
+<!-- ФИНАЛ -->
+<section id="ending" class="screen">
+    <div class="emoji">❤️</div>
+    <h1>Наше чудо</h1>
+    <div class="card">
+        <h2>Есенька, ты нашла подарок!</h2>
+        <p>Это приключение закончилось, но наша история только начинается.</p>
+        <p>Я не знаю, каким будет наше будущее. Но я точно знаю, с кем хочу его встречать.</p>
+        <h2>С тобой, моя Есенька. ❤️</h2>
+        <p>Пусть впереди нас ждёт ещё много прогулок, смешных моментов, объятий и счастливых дней.</p>
+        <p>С Новым годом, моя любимая! 🎄</p>
+        <h2>Твой Сашулик ❤️</h2>
+    </div>
+    <button onclick="show('letter')">💌 Перечитать письмо</button>
+</section>
+
+<!-- ПИСЬМО -->
+<section id="letter" class="screen">
+    <div class="emoji">💌</div>
+    <h1>Моё письмо тебе</h1>
+    <div class="card">
+        <h2>Моё маленькое новогоднее чудо</h2>
+        <p>Любимая моя, это письмо для тебя! ❤️</p>
+        <p>Знаешь, в Новый год принято загадывать желания, верить в чудеса и ждать чего-то волшебного. Но мне кажется, что своё самое прекрасное чудо я уже встретил — это ты, котёнок мой 😽.</p>
+        <p>Спасибо тебе за каждую улыбку, наши разговоры, прогулки и смешные моменты. С тобой даже самые обычные дни становятся особенными.</p>
+        <p>Я хочу создавать с тобой ещё тысячи маленьких воспоминаний и просто наслаждаться тем, что мы есть друг у друга.</p>
+        <h2>Люблю тебя, моя Есенька! 🤍</h2>
+        <p>Твой Сашулик ❤️</p>
+    </div>
+</section>
+
+<footer>Создано с любовью специально для Еси ❤️</footer>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+/* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
+function show(id) {
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+
+    document.getElementById(id).classList.add('active');
+
+    document.querySelectorAll('.home-button').forEach(btn => btn.remove());
+
+    if (id !== 'home') {
+        const button = document.createElement('button');
+        button.className = 'home-button';
+        button.textContent = '🏠 На главную';
+        button.onclick = () => show('home');
+        document.getElementById(id).appendChild(button);
+    }
+
+    window.scrollTo(0, 0);
+}
+
+/* 100 КОМПЛИМЕНТОВ */
+const compliments = [
+'Ты — самое приятное, что случилось в моей жизни. ❤️',
+'Мне всегда хочется проводить с тобой ещё больше времени.',
+'Даже обычный день становится особенным, когда ты рядом.',
+'Я очень рад, что именно ты есть у меня.',
+'Твоя улыбка способна сделать мой день лучше.',
+'Мне нравится абсолютно всё, что связано с тобой.',
+'С тобой даже молчание становится приятным.',
+'Я бы снова и снова выбирал именно тебя.',
+'Ты моё любимое уведомление.',
+'Мне никогда не надоедает с тобой разговаривать.',
+'Я люблю наши маленькие моменты.',
+'Ты делаешь мой мир чуточку светлее.',
+'Мне нравится заботиться о тебе.',
+'Я скучаю по тебе даже после недолгой разлуки.',
+'Твои объятия — одно из моих любимых мест.',
+'Я хочу ещё миллион прогулок с тобой.',
+'Ты моя самая приятная привычка.',
+'Мне повезло встретить именно тебя.',
+'С тобой хочется строить планы на будущее.',
+'Ты умеешь делать меня счастливее.',
+'Я люблю слушать твой голос.',
+'Мне нравится узнавать тебя всё больше.',
+'Ты особенная для меня.',
+'Я хочу быть причиной твоей улыбки.',
+'С тобой время летит слишком быстро.',
+'Ты мой любимый человек.',
+'Мне хочется делиться с тобой каждым днём.',
+'Я ценю каждую минуту рядом с тобой.',
+'Ты делаешь даже холодные дни теплее.',
+'Мне нравится, когда ты рассказываешь мне что-нибудь.',
+'Я всегда рад видеть твоё сообщение.',
+'Ты моё маленькое чудо.',
+'Мне хочется обнимать тебя подольше.',
+'Я люблю наши разговоры ни о чём.',
+'Ты делаешь мою жизнь интереснее.',
+'Я хочу чаще видеть твою улыбку.',
+'С тобой хочется забыть обо всём и просто быть рядом.',
+'Ты невероятно дорога мне.',
+'Я счастлив, что наша история началась.',
+'Мне нравится быть твоим Сашуликом.',
+'Ты мой любимый повод улыбнуться.',
+'Я хочу запоминать каждый наш совместный момент.',
+'Мне нравится, какая ты настоящая.',
+'Ты приносишь в мою жизнь столько тепла.',
+'Я бы выбрал прогулку с тобой вместо тысячи других дел.',
+'Мне нравится держать тебя за руку.',
+'Ты делаешь меня счастливым просто своим присутствием.',
+'Я хочу ещё много наших совместных праздников.',
+'Ты самое милое событие моего года.',
+'Я люблю, когда мы смеёмся вместе.',
+'Мне хочется узнавать о тебе всё больше.',
+'Ты заслуживаешь самого доброго отношения.',
+'Я рад каждому дню, в котором есть ты.',
+'Мне нравится называть тебя своей Есенькой.',
+'Ты моя любимая часть повседневности.',
+'Я хочу создавать с тобой красивые воспоминания.',
+'Даже расстояние не мешает мне думать о тебе.',
+'Ты умеешь превращать мелочи в счастье.',
+'Мне нравится твоя непосредственность.',
+'Я хочу, чтобы у тебя было как можно больше поводов улыбаться.',
+'Ты мой любимый человек для прогулок.',
+'Я люблю моменты, когда мы просто рядом.',
+'Мне хочется поддерживать тебя во всём.',
+'Ты делаешь моё настроение лучше одним сообщением.',
+'Я хочу ещё много раз встречать с тобой рассветы.',
+'Ты моя радость.',
+'Мне нравится наша маленькая история.',
+'Я бы не променял наши воспоминания ни на что.',
+'Ты делаешь этот мир для меня добрее.',
+'Я люблю твою улыбку больше любых подарков.',
+'Мне хочется чаще говорить тебе приятные слова.',
+'Ты мой самый любимый человек для разговоров.',
+'Я рад, что могу называть тебя своей.',
+'С тобой даже ожидание становится приятным.',
+'Я хочу беречь всё хорошее, что у нас есть.',
+'Ты моя любимая причина отвлекаться от дел.',
+'Мне нравится просто знать, что ты есть.',
+'Я хочу ещё много раз говорить тебе, как ты мне дорога.',
+'Ты делаешь мою жизнь теплее.',
+'Я люблю наши маленькие традиции.',
+'Мне хочется дарить тебе улыбки не только по праздникам.',
+'Ты моё любимое совпадение.',
+'Я хочу, чтобы мы вместе пережили ещё много зим.',
+'С тобой каждый день может стать маленьким праздником.',
+'Мне нравится, когда ты счастлива.',
+'Ты человек, которого мне всегда хочется увидеть.',
+'Я люблю вспоминать наши первые моменты.',
+'Ты мой самый приятный сюрприз.',
+'Мне хочется быть рядом и в радости, и в обычные дни.',
+'Я очень дорожу тобой.',
+'Ты делаешь даже простые вещи особенными.',
+'Я хочу ещё тысячу раз пожелать тебе спокойной ночи.',
+'Мне нравится наше общение.',
+'Ты моя любимая Есенька.',
+'Я хочу чаще видеть тебя счастливой.',
+'Ты добавляешь в мою жизнь немного волшебства.',
+'Я счастлив, что могу делить с тобой свои дни.',
+'Мне хочется ещё больше приключений вместе.',
+'Ты мой любимый человек на свете.',
+'Я выбираю тебя — сегодня, завтра и каждый новый день.',
+'Спасибо, что ты есть в моей жизни.',
+'Я очень тебя люблю, моя Есенька. ❤️'
+];
+
+let complimentDeck = [];
+let complimentIndex = 0;
+
+
+function newCompliment() {
+    const text = document.getElementById('complimentText');
+    const counter = document.getElementById('complimentCounter');
+
+    if (complimentIndex >= complimentDeck.length) {
+        complimentDeck = [...compliments];
+
+        for (let i = complimentDeck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [complimentDeck[i], complimentDeck[j]] =
+                [complimentDeck[j], complimentDeck[i]];
+        }
+
+        complimentIndex = 0;
+    }
+
+    text.textContent = complimentDeck[complimentIndex];
+    complimentIndex++;
+
+    counter.textContent = `Комплимент ${complimentIndex} из ∞`;
+}
+
+
+function findStar(correct) {
+    const result = document.getElementById('starResult');
+
+    if (correct) {
+        result.textContent = '— Ура! Ты нашла звёздочку! Теперь наша ёлочка снова засияет! ❤️';
+
+        setTimeout(() => show('riddle'), 2500);
+    } else {
+        result.textContent = '— Попробуй ещё раз! Я верю, что у тебя получится! ☃️';
+    }
+}
+
+/* ЗАГАДКА */
+function answerRiddle(correct) {
+    const result = document.getElementById('riddleResult');
+
+    result.textContent = correct
+        ? 'Правильно! Ты умничка! ❤️'
+        : 'Не совсем! Правильный ответ — снег ❄️';
+
+    document.querySelectorAll('#riddle button').forEach(button => {
+        button.disabled = true;
+    });
+
+    setTimeout(startQuiz, 1200);
+}
+
+/* ВОПРОСЫ */
+const questions = [
+{
+category: '❤️ О нашей истории',
+question: 'Какого числа мы начали встречаться?',
+answers: ['30 мая', '13 августа', '1 сентября'],
+correct: 1,
+right: 'Конечно! Этот день стал особенным для нас ❤️'
+},
+{
+category: '🎄 Новый год',
+question: 'Какой месяц открывает новый календарный год?',
+answers: ['Декабрь', 'Февраль', 'Январь'],
+correct: 2,
+right: 'Январь — время новых начинаний! ✨'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Какого числа мы начали общаться?',
+answers: ['27 февраля', '30 мая', '13 августа'],
+correct: 1,
+right: 'Именно! С этого началась наша история ❤️'
+},
+{
+category: '🎄 Новый год',
+question: 'Кто обычно сопровождает Деда Мороза?',
+answers: ['Золушка', 'Снегурочка', 'Русалочка'],
+correct: 1,
+right: 'Конечно, Снегурочка! ❄️'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Что бы я выбрал?',
+answers: [
+'Провести весь день с тобой ❤️',
+'Целый день спать 😴',
+'Целый день за компьютером со стик-джойстиком 🎮',
+'Получить целую гору подарков 🎁'
+],
+correct: 0,
+right: 'Конечно, провести день с тобой! ❤️'
+},
+{
+category: '🎄 Новый год',
+question: 'Как называется украшенное новогоднее дерево?',
+answers: ['Ёлка', 'Берёза', 'Пальма'],
+correct: 0,
+right: 'Правильно! Без ёлочки никуда! 🎄'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Как Саша подписывает свои письма?',
+answers: ['Твой капитан', 'Твой Сашулик', 'Твой Дед Мороз'],
+correct: 1,
+right: 'Твой Сашулик! ❤️'
+},
+{
+category: '🎄 Новый год',
+question: 'В какой момент обычно загадывают желание под бой курантов?',
+answers: ['В полночь', 'В полдень', 'Утром'],
+correct: 0,
+right: 'В полночь — самое время загадать желание! ✨'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Что Саша хочет создавать вместе с Есей?',
+answers: ['Коллекцию ложек', 'Музей носков', 'Тысячи маленьких воспоминаний'],
+correct: 2,
+right: 'И пусть таких воспоминаний будет очень много! ❤️'
+},
+{
+category: '🎄 Новый год',
+question: 'Какой фрукт чаще всего ассоциируется с Новым годом?',
+answers: ['Мандарин', 'Банан', 'Киви'],
+correct: 0,
+right: 'Мандарины — настоящий запах праздника! 🍊'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Что делает обычные дни особенными?',
+answers: ['Новый телефон', 'Наличие Еси рядом', 'Выходной в понедельник'],
+correct: 1,
+right: 'Когда рядом любимый человек, даже обычный день особенный ❤️'
+},
+{
+category: '🎄 Новый год',
+question: 'Какой праздник отмечают 1 января?',
+answers: ['День знаний', 'День защиты детей', 'Новый год'],
+correct: 2,
+right: 'Правильно! Первый день нового года! 🎉'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Какой праздник стал поводом для этого подарка?',
+answers: ['Новый год', 'День космонавтики', 'День знаний'],
+correct: 0,
+right: 'Новогоднее чудо для моей Еси! 🎄'
+},
+{
+category: '🎄 Новый год',
+question: 'Что обычно кладут под ёлку?',
+answers: ['Учебники', 'Подарки', 'Грязную посуду'],
+correct: 1,
+right: 'Конечно, подарки! Особенно если они сделаны с любовью ❤️'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Что Саша хочет делать даже в самые холодные дни?',
+answers: ['Считать сосульки', 'Собирать снег в банки', 'Гулять вместе'],
+correct: 2,
+right: 'Главное — быть вместе, даже если на улице холодно! ❄️'
+},
+{
+category: '🎄 Новый год',
+question: 'Сколько месяцев в году?',
+answers: ['10', '12', '14'],
+correct: 1,
+right: 'Двенадцать месяцев — целый год впереди! ✨'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Что Саша пожелал бы на Новый год?',
+answers: ['Тысячу новых тапочек', 'Вечный запас мандаринов', 'Ещё много счастливых моментов вместе'],
+correct: 2,
+right: 'И пусть это желание обязательно сбудется! ❤️'
+},
+{
+category: '🎄 Новый год',
+question: 'Как называется ночь с 31 декабря на 1 января?',
+answers: ['Новогодняя ночь', 'Иванова ночь', 'Купальская ночь'],
+correct: 0,
+right: 'Самая волшебная ночь года! 🌟'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Кто получил это новогоднее приключение?',
+answers: ['Снеговик', 'Есенька', 'Санта-Клаус'],
+correct: 1,
+right: 'Конечно же, моя любимая Есенька! ❤️'
+},
+{
+category: '❤️ О нашей истории',
+question: 'Ради чего Саша придумал это маленькое приключение?',
+answers: ['Чтобы проверить знания по математике', 'Чтобы занять свободное время', 'Чтобы подарить Есе улыбку и немного волшебства'],
+correct: 2,
+right: 'Всё это — только для тебя, Есенька! ❤️'
+}
+];
+
+const quizBackgrounds = [
+'radial-gradient(circle at 20% 20%, #527eae, transparent 45%), linear-gradient(160deg, #102d50, #071321)',
+'radial-gradient(circle at 80% 15%, #7964b3, transparent 45%), linear-gradient(160deg, #251c4c, #090e27)',
+'radial-gradient(circle at 50% 20%, #6ca9c8, transparent 45%), linear-gradient(160deg, #174a70, #071c32)',
+'radial-gradient(circle at 70% 10%, #b58b54, transparent 45%), linear-gradient(160deg, #49334a, #171526)',
+'radial-gradient(circle at 30% 15%, #527e79, transparent 45%), linear-gradient(160deg, #153d3b, #071b25)'
+];
+
+questions.sort(() => Math.random() - 0.5);
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function startQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    answered = false;
+
+    document.getElementById('background').style.background =
+        quizBackgrounds[0];
+
+    document.querySelectorAll('#riddle button').forEach(button => {
+        button.disabled = false;
+    });
+
+    show('quiz');
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = questions[currentQuestion];
+
+    document.getElementById('background').style.background =
+        quizBackgrounds[currentQuestion % quizBackgrounds.length];
+
+    document.getElementById('quizProgress').textContent =
+        `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+
+    document.getElementById('quizCategory').textContent = q.category;
+    document.getElementById('quizQuestion').textContent = q.question;
+    document.getElementById('quizResult').textContent = '';
+
+    const answers = document.getElementById('quizAnswers');
+    answers.innerHTML = '';
+
+    q.answers.forEach((answer, index) => {
+        const button = document.createElement('button');
+        button.textContent = answer;
+        button.onclick = () => chooseAnswer(index);
+        answers.appendChild(button);
+    });
+
+    document.getElementById('quizNext').style.display = 'none';
+    document.getElementById('quizNext').textContent = 'Следующий вопрос →';
+    answered = false;
+}
+
+function chooseAnswer(index) {
+    if (answered) return;
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll('#quizAnswers button');
+    const result = document.getElementById('quizResult');
+
+    buttons.forEach(button => button.disabled = true);
+
+    if (index === q.correct) {
+        score++;
+        result.textContent = q.right;
+        tg?.HapticFeedback?.notificationOccurred('success');
+    } else {
+        result.textContent =
+            'Не совсем! Правильный ответ: ' + q.answers[q.correct] + ' ❤️';
+        tg?.HapticFeedback?.notificationOccurred('error');
+    }
+
+    document.getElementById('quizNext').style.display = 'block';
+
+    if (currentQuestion === questions.length - 1) {
+        document.getElementById('quizNext').textContent = 'Узнать результат 🏆';
+    }
+}
+
+function nextQuestion() {
+    if (!answered) return;
+    currentQuestion++;
+
+    if (currentQuestion >= questions.length) {
+        finishQuiz();
+        return;
+    }
+
+    renderQuestion();
+}
+
+function finishQuiz() {
+    document.getElementById('finalScore').textContent =
+        score + '/' + questions.length;
+
+    let title;
+    let message;
+
+    if (score === 20) {
+        title = 'Идеально! 🌟';
+        message = 'Все ответы правильные! Ты настоящая чемпионка!';
+    } else if (score >= 15) {
+        title = 'Потрясающий результат! ❤️';
+        message = 'Ты отлично справилась! Вот это знания!';
+    } else if (score >= 10) {
+        title = 'Очень даже неплохо! ✨';
+        message = 'Половина и больше! Ты молодец!';
+    } else {
+        title = 'Главное — участие! ☃️';
+        message = 'Надеюсь, тебе понравилось наше приключение!';
+    }
+
+    document.getElementById('finalTitle').textContent = title;
+    document.getElementById('finalMessage').textContent = message;
+    show('quizEnd');
+}
+
+function openGift(symbol) {
+    show('ending');
+    tg?.HapticFeedback?.notificationOccurred('success');
+}
+
+/* СНЕГОПАД */
+function createSnow() {
+    const snow = document.createElement('div');
+    snow.className = 'snow';
+    snow.textContent = '❄';
+    snow.style.left = Math.random() * 100 + 'vw';
+    snow.style.fontSize = (10 + Math.random() * 16) + 'px';
+    snow.style.animationDuration = (5 + Math.random() * 8) + 's';
+
+    document.body.appendChild(snow);
+    setTimeout(() => snow.remove(), 13000);
+}
+
+setInterval(createSnow, 350);
+</script>
+
+</body>
+</html>
