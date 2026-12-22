@@ -9,11 +9,12 @@ from aiogram.types import (
     KeyboardButton,
     InlineKeyboardMarkup,
     InlineKeyboardButton,
-    CallbackQuery
+     CallbackQuery,
+    WebAppInfo
 )
 
 TOKEN = "8821051234:AAGaZnPGBBKy8i7-k9dBiODcb3ta8zTRZ6U"
-
+WEBAPP_URL = "https://robertinio-dot.github.io/SnowyDreamBot/"
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
@@ -33,12 +34,22 @@ games = {}
 
 @dp.message(CommandStart())
 async def start(message: Message):
+    webapp_kb = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(
+                text="🎁 Открыть мини-приложение",
+                web_app=WebAppInfo(url=WEBAPP_URL)
+            )
+        ]
+    ])
+
     await message.answer(
         "Привет, моя хорошая! ❤️\n\n"
         "Добро пожаловать в маленькое "
         "новогоднее чудо! 🎄✨\n\n"
-        "Здесь тебя ждёт кое-что особенное...",
-        reply_markup=keyboard
+        "Здесь тебя ждёт кое-что особенное...\n\n"
+        "Нажми на кнопку ниже, чтобы открыть мини-приложение 👇",
+        reply_markup=webapp_kb
     )
 
 
