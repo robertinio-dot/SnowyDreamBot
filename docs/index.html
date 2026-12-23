@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -55,12 +54,10 @@ body {
 h1 { font-size: 30px; color: #ffe7a6; }
 h2 { color: #ffe7a6; }
 
-p {
-    line-height: 1.7;
-    font-size: 17px;
-}
+p { line-height: 1.7; font-size: 17px; }
 
 .card {
+    position: relative;
     background: rgba(255,255,255,0.10);
     border: 1px solid rgba(255,255,255,0.2);
     border-radius: 22px;
@@ -70,6 +67,21 @@ p {
     box-shadow: 0 8px 30px rgba(0,0,0,0.2);
 }
 
+/* Снег накапливается сверху на карточках */
+.card::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 0;
+    height: var(--snow-level, 0px);
+    opacity: .9;
+    border-radius: 0 0 18px 18px;
+    background: linear-gradient(#fff, #dceeff);
+    box-shadow: 0 3px 8px rgba(210,235,255,.35);
+    pointer-events: none;
+    transition: height .8s ease;
+}
 
 button {
     display: block;
@@ -86,135 +98,148 @@ button {
     transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-button:active {
-    transform: scale(0.97);
-}
+button:active { transform: scale(0.97); }
+button:hover { filter: brightness(1.15); }
+button:disabled { opacity: 0.65; cursor: default; }
 
-button:hover {
-    filter: brightness(1.15);
-}
-
-button:disabled {
-    opacity: 0.65;
-    cursor: default;
-}
-
-/* Дополнительные кнопки */
-.secondary {
-    background: #9876C9;
-    color: white;
-}
-
-/* Главная кнопка */
-#home button {
-    background: #D4A64A;
-}
-
-/* Комплименты */
-#compliment button {
-    background: #D96B91;
-}
-
-/* Письмо */
-#letter button {
-    background: #C779A8;
-}
-
-/* Приключение */
-#adventure button {
-    background: #559BCB;
-}
-
-/* Загадки */
-#riddle button {
-    background: #6BAE91;
-}
-
-/* Викторина */
-#quiz button {
-    background: #6688D5;
-}
-
-/* Подарок */
-#gift button {
-    background: #9876C9;
-}
-
+.secondary { background: #9876C9; color: white; }
+#home button { background: #D4A64A; }
+#compliment button { background: #D96B91; }
+#letter button { background: #C779A8; }
+#adventure button { background: #559BCB; }
+#riddle button { background: #6BAE91; }
+#quiz button { background: #6688D5; }
+#gift button { background: #9876C9; }
 
 .screen { display: none; }
 .screen.active { display: block; }
 
 .emoji {
+    position: relative;
+    display: inline-block;
     font-size: 65px;
     margin: 15px;
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 5px 12px rgba(255,255,255,.12));
+    animation: iconFloat 3.2s ease-in-out infinite;
 }
 
-.progress {
-    color: #ffe7a6;
-    font-size: 14px;
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(2deg); }
 }
 
-#quizQuestion {
-    min-height: 75px;
-    animation: appear 0.7s ease;
-}
+.progress { color: #ffe7a6; font-size: 14px; }
 
-#quizCategory,
-#quizAnswers,
-#quizProgress {
-    animation: appear 0.7s ease;
-}
+#quizQuestion { min-height: 75px; animation: appear 0.7s ease; }
+#quizCategory, #quizAnswers, #quizProgress { animation: appear 0.7s ease; }
+#quizAnswers button { animation: appear 0.6s ease both; }
 
-#quizAnswers button {
-    animation: appear 0.6s ease both;
-}
-/* Разные цвета ответов */
-#quizAnswers button:nth-child(1) {
-    background: #D96B91;
-}
-
-#quizAnswers button:nth-child(2) {
-    background: #559BCB;
-}
-
-#quizAnswers button:nth-child(3) {
-    background: #6BAE91;
-}
-
-#quizAnswers button:nth-child(4) {
-    background: #9876C9;
-}
+#quizAnswers button:nth-child(1) { background: #D96B91; }
+#quizAnswers button:nth-child(2) { background: #559BCB; }
+#quizAnswers button:nth-child(3) { background: #6BAE91; }
+#quizAnswers button:nth-child(4) { background: #9876C9; }
 #quizAnswers button:nth-child(1) { animation-delay: 0.1s; }
 #quizAnswers button:nth-child(2) { animation-delay: 0.2s; }
 #quizAnswers button:nth-child(3) { animation-delay: 0.3s; }
 
 @keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-#quizResult {
-    font-size: 16px;
-    color: #ffe7a6;
-    margin-top: 20px;
+#quizResult { font-size: 16px; color: #ffe7a6; margin-top: 20px; animation: resultIn .35s ease both; }
+@keyframes resultIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.score {
-    font-size: 38px;
-    color: #ffe7a6;
-    font-weight: bold;
+.score { font-size: 38px; color: #ffe7a6; font-weight: bold; }
+footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
+
+.screen.active { animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes screenIn {
+    from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(3px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 
-footer {
-    margin-top: 35px;
-    color: #c4d2e3;
-    font-size: 13px;
+button {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 16px rgba(0,0,0,.13);
+}
+button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.22), transparent 70%);
+    transform: translateX(-120%);
+    transition: transform .55s ease;
+    pointer-events: none;
+}
+button:hover::after { transform: translateX(120%); }
+button:active { transform: scale(.965); filter: brightness(1.12); }
+
+#quizAnswers button { animation: answerIn .45s ease both; }
+@keyframes answerIn {
+    from { opacity: 0; transform: translateY(13px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.golden-gift {
+    background: linear-gradient(135deg, #fff0ae, #d7a83d 48%, #9c6a19) !important;
+    color: #442b08 !important;
+    border: 1px solid rgba(255,240,174,.9);
+    box-shadow: 0 0 18px rgba(255,205,83,.3), inset 0 1px rgba(255,255,255,.6);
+    animation: goldGlow 2s ease-in-out infinite;
+}
+@keyframes goldGlow {
+    0%, 100% { box-shadow: 0 0 12px rgba(255,205,83,.25); }
+    50% { box-shadow: 0 0 27px rgba(255,218,112,.7); }
+}
+
+.gift-opening { animation: giftOpen .75s ease both !important; }
+@keyframes giftOpen {
+    0% { transform: scale(1) rotate(0); }
+    35% { transform: scale(1.08) rotate(-4deg); }
+    65% { transform: scale(1.13) rotate(4deg); filter: brightness(1.4); }
+    100% { transform: scale(.8); opacity: .2; }
+}
+
+.snow-shake { animation: shakeCard .45s ease; }
+@keyframes shakeCard {
+    0%,100% { transform: rotate(0); }
+    20% { transform: rotate(-1.5deg) translateY(-2px); }
+    40% { transform: rotate(1.5deg); }
+    60% { transform: rotate(-1deg); }
+    80% { transform: rotate(.8deg); }
+}
+
+.snow-particle {
+    position: fixed;
+    z-index: 5;
+    pointer-events: none;
+    color: white;
+    animation: snowPop .8s ease-out forwards;
+}
+@keyframes snowPop {
+    to { opacity: 0; transform: translate(var(--dx), 45px) rotate(180deg); }
+}
+
+.confetti {
+    position: fixed;
+    z-index: 20;
+    top: -15px;
+    pointer-events: none;
+    animation: confettiFall var(--duration) linear forwards;
+}
+@keyframes confettiFall {
+    to { transform: translate3d(var(--drift), 110vh, 0) rotate(720deg); opacity: .9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 </style>
 </head>
@@ -249,81 +274,53 @@ footer {
 <section id="compliment" class="screen">
     <div class="emoji">💗</div>
     <h1>Немного нежности</h1>
-    
     <p>∞ маленьких причин улыбнуться ❤️</p>
 
     <div class="card">
         <h2 id="complimentCounter">Готова? 🥰</h2>
-        <p id="complimentText">
-            У меня для тебя кое-что особенное...
-        </p>
-
-        <button id="complimentButton" onclick="newCompliment()">
-            Получить комплимент ❤️
-        </button>
+        <p id="complimentText">У меня для тебя кое-что особенное...</p>
+        <button id="complimentButton" onclick="newCompliment()">Получить комплимент ❤️</button>
     </div>
 </section>
 
 <!-- ПРИКЛЮЧЕНИЕ -->
-
-
-<!-- ПРИКЛЮЧЕНИЕ -->
-
 <section id="adventure" class="screen">
     <div class="emoji">❄️</div>
     <h1>Наш маленький мир</h1>
 
     <div class="card">
         <p>Мы вдвоём оказались в волшебном зимнем городе. Вокруг падает снег, улицы украшены огоньками, а впереди нас ждёт маленькое приключение.</p>
-
         <h2>Куда отправимся, любимая?</h2>
 
-        <button onclick="show('snowman')">
-            🌲 В заснеженный парк
-        </button>
-
-        <button onclick="show('riddle')">
-            🏙 На праздничную площадь
-        </button>
+        <button onclick="show('snowman')">🌲 В заснеженный парк</button>
+        <button onclick="show('riddle')">🏙 На праздничную площадь</button>
     </div>
 </section>
 
-
 <!-- ВСТРЕЧА СО СНЕГОВИКОМ -->
-
 <section id="snowman" class="screen">
     <div class="emoji">☃️</div>
     <h1>Неожиданная встреча</h1>
 
     <div class="card">
         <p>Мы гуляли по заснеженному парку, любовались огоньками и вдруг заметили маленького снеговика.</p>
-
         <p>— Эй! Подождите! Помогите мне, пожалуйста! — позвал он.</p>
-
         <p>Оказалось, что снеговик потерял свою волшебную звёздочку. Без неё не получится зажечь главную новогоднюю ёлку.</p>
-
         <h2>Поможем ему найти звёздочку?</h2>
 
-        <button onclick="show('starRiddle')">
-            ❤️ Конечно, поможем!
-        </button>
+        <button onclick="show('starRiddle')">❤️ Конечно, поможем!</button>
     </div>
 </section>
 
-
 <!-- ЗАГАДКА СНЕГОВИКА -->
-
 <section id="starRiddle" class="screen">
     <div class="emoji">⭐</div>
     <h1>Тайна звёздочки</h1>
 
     <div class="card">
         <p>— Спасибо, что согласились помочь! — обрадовался снеговик.</p>
-
         <p>— Но звёздочка спрятана в волшебном месте. Чтобы найти её, нужно разгадать одну загадку!</p>
-
         <h2>Загадка:</h2>
-
         <p>
             Ночью в небе я сияю,<br>
             Путь путникам освещаю.<br>
@@ -331,22 +328,13 @@ footer {
             Как меня зовут?
         </p>
 
-        <button onclick="findStar(false)">
-            🌙 Луна
-        </button>
-
-        <button onclick="findStar(true)">
-            ⭐ Звезда
-        </button>
-
-        <button onclick="findStar(false)">
-            ❄️ Снежинка
-        </button>
+        <button onclick="findStar(false)">🌙 Луна</button>
+        <button onclick="findStar(true)">⭐ Звезда</button>
+        <button onclick="findStar(false)">❄️ Снежинка</button>
 
         <p id="starResult"></p>
     </div>
 </section>
-
 
 <!-- ЗАГАДКА -->
 <section id="riddle" class="screen">
@@ -369,6 +357,17 @@ footer {
         <h2 id="quizCategory">О нашей истории</h2>
         <p id="quizQuestion"></p>
         <div id="quizAnswers"></div>
+
+        <!-- Поле для последнего вопроса -->
+        <div id="personalAnswerBlock" style="display:none;">
+            <textarea id="personalAnswerInput" rows="3"
+                placeholder="Напиши здесь свой ответ ❤️"
+                style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.3);
+                       background:rgba(255,255,255,.08); color:white; font-size:16px; font-family:Georgia,serif;
+                       resize:vertical; margin-top:10px;"></textarea>
+            <button onclick="submitPersonalAnswer()">Отправить ответ ❤️</button>
+        </div>
+
         <p id="quizResult"></p>
         <button id="quizNext" onclick="nextQuestion()" style="display:none">
             Следующий вопрос →
@@ -394,10 +393,8 @@ footer {
     <div class="emoji">🎁</div>
     <h1>Секретный подарок</h1>
     <div class="card">
-        <p>Ты прошла весь путь и добралась до самого главного. Перед тобой три загадочные коробки.</p>
-        <button onclick="openGift('❤️')">🎁 Красная коробка</button>
-        <button onclick="openGift('✨')">🎁 Золотая коробка</button>
-        <button onclick="openGift('❄️')">🎁 Серебряная коробка</button>
+        <p>Ты прошла весь путь и добралась до самого главного. Для тебя приготовлен один особенный подарок.</p>
+        <button class="golden-gift" onclick="openGift()">🎁 Открыть золотой подарок</button>
     </div>
 </section>
 
@@ -409,7 +406,7 @@ footer {
         <h2>Есенька, ты нашла подарок!</h2>
         <p>Это приключение закончилось, но наша история только начинается.</p>
         <p>Я не знаю, каким будет наше будущее. Но я точно знаю, с кем хочу его встречать.</p>
-        <h2>С тобой, моя Есенька. ❤️</h2>
+        <h2>С тобой, моя любимая. ❤️</h2>
         <p>Пусть впереди нас ждёт ещё много прогулок, смешных моментов, объятий и счастливых дней.</p>
         <p>С Новым годом, моя любимая! 🎄</p>
         <h2>Твой Сашулик ❤️</h2>
@@ -427,7 +424,7 @@ footer {
         <p>Знаешь, в Новый год принято загадывать желания, верить в чудеса и ждать чего-то волшебного. Но мне кажется, что своё самое прекрасное чудо я уже встретил — это ты, котёнок мой 😽.</p>
         <p>Спасибо тебе за каждую улыбку, наши разговоры, прогулки и смешные моменты. С тобой даже самые обычные дни становятся особенными.</p>
         <p>Я хочу создавать с тобой ещё тысячи маленьких воспоминаний и просто наслаждаться тем, что мы есть друг у друга.</p>
-        <h2>Люблю тебя, моя Есенька! 🤍</h2>
+        <h2>Люблю тебя, моя любимая! 🤍</h2>
         <p>Твой Сашулик ❤️</p>
     </div>
 </section>
@@ -516,7 +513,7 @@ const compliments = [
 'Мне хочется узнавать о тебе всё больше.',
 'Ты заслуживаешь самого доброго отношения.',
 'Я рад каждому дню, в котором есть ты.',
-'Мне нравится называть тебя своей Есенькой.',
+'Мне нравится называть тебя моей любимой.',
 'Ты моя любимая часть повседневности.',
 'Я хочу создавать с тобой красивые воспоминания.',
 'Даже расстояние не мешает мне думать о тебе.',
@@ -556,7 +553,7 @@ const compliments = [
 'Ты делаешь даже простые вещи особенными.',
 'Я хочу ещё тысячу раз пожелать тебе спокойной ночи.',
 'Мне нравится наше общение.',
-'Ты моя любимая Есенька.',
+'Ты моя любимая.',
 'Я хочу чаще видеть тебя счастливой.',
 'Ты добавляешь в мою жизнь немного волшебства.',
 'Я счастлив, что могу делить с тобой свои дни.',
@@ -564,12 +561,11 @@ const compliments = [
 'Ты мой любимый человек на свете.',
 'Я выбираю тебя — сегодня, завтра и каждый новый день.',
 'Спасибо, что ты есть в моей жизни.',
-'Я очень тебя люблю, моя Есенька. ❤️'
+'Я очень тебя люблю, моя любимая. ❤️'
 ];
 
 let complimentDeck = [];
 let complimentIndex = 0;
-
 
 function newCompliment() {
     const text = document.getElementById('complimentText');
@@ -593,13 +589,11 @@ function newCompliment() {
     counter.textContent = `Комплимент ${complimentIndex} из ∞`;
 }
 
-
 function findStar(correct) {
     const result = document.getElementById('starResult');
 
     if (correct) {
         result.textContent = '— Ура! Ты нашла звёздочку! Теперь наша ёлочка снова засияет! ❤️';
-
         setTimeout(() => show('riddle'), 2500);
     } else {
         result.textContent = '— Попробуй ещё раз! Я верю, что у тебя получится! ☃️';
@@ -671,13 +665,6 @@ correct: 0,
 right: 'Правильно! Без ёлочки никуда! 🎄'
 },
 {
-category: '❤️ О нашей истории',
-question: 'Как Саша подписывает свои письма?',
-answers: ['Твой капитан', 'Твой Сашулик', 'Твой Дед Мороз'],
-correct: 1,
-right: 'Твой Сашулик! ❤️'
-},
-{
 category: '🎄 Новый год',
 question: 'В какой момент обычно загадывают желание под бой курантов?',
 answers: ['В полночь', 'В полдень', 'Утром'],
@@ -686,7 +673,7 @@ right: 'В полночь — самое время загадать желан�
 },
 {
 category: '❤️ О нашей истории',
-question: 'Что Саша хочет создавать вместе с Есей?',
+question: 'Что Саша хочет создавать вместе с любимой?',
 answers: ['Коллекцию ложек', 'Музей носков', 'Тысячи маленьких воспоминаний'],
 correct: 2,
 right: 'И пусть таких воспоминаний будет очень много! ❤️'
@@ -701,7 +688,7 @@ right: 'Мандарины — настоящий запах праздника!
 {
 category: '❤️ О нашей истории',
 question: 'Что делает обычные дни особенными?',
-answers: ['Новый телефон', 'Наличие Еси рядом', 'Выходной в понедельник'],
+answers: ['Новый телефон', 'Наличие любимой рядом', 'Выходной в понедельник'],
 correct: 1,
 right: 'Когда рядом любимый человек, даже обычный день особенный ❤️'
 },
@@ -717,7 +704,7 @@ category: '❤️ О нашей истории',
 question: 'Какой праздник стал поводом для этого подарка?',
 answers: ['Новый год', 'День космонавтики', 'День знаний'],
 correct: 0,
-right: 'Новогоднее чудо для моей Еси! 🎄'
+right: 'Новогоднее чудо для моей любимой! 🎄'
 },
 {
 category: '🎄 Новый год',
@@ -757,18 +744,24 @@ right: 'Самая волшебная ночь года! 🌟'
 {
 category: '❤️ О нашей истории',
 question: 'Кто получил это новогоднее приключение?',
-answers: ['Снеговик', 'Есенька', 'Санта-Клаус'],
+answers: ['Снеговик', 'Любимая', 'Санта-Клаус'],
 correct: 1,
-right: 'Конечно же, моя любимая Есенька! ❤️'
+right: 'Конечно же, моя любимая! ❤️'
 },
 {
 category: '❤️ О нашей истории',
 question: 'Ради чего Саша придумал это маленькое приключение?',
-answers: ['Чтобы проверить знания по математике', 'Чтобы занять свободное время', 'Чтобы подарить Есе улыбку и немного волшебства'],
+answers: ['Чтобы проверить знания по математике', 'Чтобы занять свободное время', 'Чтобы подарить любимой улыбку и немного волшебства'],
 correct: 2,
-right: 'Всё это — только для тебя, Есенька! ❤️'
+right: 'Всё это — только для тебя, любимая! ❤️'
 }
 ];
+
+const finalQuestion = {
+    category: '💌 Вопрос от Саши',
+    question: 'Куда ты хотела бы сходить со мной после Нового года? Напиши свой ответ ниже ❤️',
+    personal: true
+};
 
 const quizBackgrounds = [
 'radial-gradient(circle at 20% 20%, #527eae, transparent 45%), linear-gradient(160deg, #102d50, #071321)',
@@ -789,8 +782,7 @@ function startQuiz() {
     score = 0;
     answered = false;
 
-    document.getElementById('background').style.background =
-        quizBackgrounds[0];
+    document.getElementById('background').style.background = quizBackgrounds[0];
 
     document.querySelectorAll('#riddle button').forEach(button => {
         button.disabled = false;
@@ -801,30 +793,40 @@ function startQuiz() {
 }
 
 function renderQuestion() {
-    const q = questions[currentQuestion];
-
-    document.getElementById('background').style.background =
-        quizBackgrounds[currentQuestion % quizBackgrounds.length];
+    const isPersonalQuestion = currentQuestion === questions.length;
+    const q = isPersonalQuestion ? finalQuestion : questions[currentQuestion];
 
     document.getElementById('quizProgress').textContent =
-        `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+        `Вопрос ${currentQuestion + 1} из ${questions.length + 1}`;
 
     document.getElementById('quizCategory').textContent = q.category;
     document.getElementById('quizQuestion').textContent = q.question;
-    document.getElementById('quizResult').textContent = '';
 
     const answers = document.getElementById('quizAnswers');
     answers.innerHTML = '';
 
-    q.answers.forEach((answer, index) => {
-        const button = document.createElement('button');
-        button.textContent = answer;
-        button.onclick = () => chooseAnswer(index);
-        answers.appendChild(button);
-    });
+    const personalBlock = document.getElementById('personalAnswerBlock');
+    const nextBtn = document.getElementById('quizNext');
+    const result = document.getElementById('quizResult');
 
-    document.getElementById('quizNext').style.display = 'none';
-    document.getElementById('quizNext').textContent = 'Следующий вопрос →';
+    result.textContent = '';
+    nextBtn.style.display = 'none';
+
+    if (isPersonalQuestion) {
+        personalBlock.style.display = 'block';
+        nextBtn.style.display = 'none';
+        document.getElementById('personalAnswerInput').value = '';
+    } else {
+        personalBlock.style.display = 'none';
+
+        q.answers.forEach((answer, index) => {
+            const button = document.createElement('button');
+            button.textContent = answer;
+            button.onclick = () => chooseAnswer(index);
+            answers.appendChild(button);
+        });
+    }
+
     answered = false;
 }
 
@@ -843,15 +845,14 @@ function chooseAnswer(index) {
         result.textContent = q.right;
         tg?.HapticFeedback?.notificationOccurred('success');
     } else {
-        result.textContent =
-            'Не совсем! Правильный ответ: ' + q.answers[q.correct] + ' ❤️';
+        result.textContent = 'Не совсем! Правильный ответ: ' + q.answers[q.correct] + ' ❤️';
         tg?.HapticFeedback?.notificationOccurred('error');
     }
 
     document.getElementById('quizNext').style.display = 'block';
 
     if (currentQuestion === questions.length - 1) {
-        document.getElementById('quizNext').textContent = 'Узнать результат 🏆';
+        document.getElementById('quizNext').textContent = 'К последнему вопросу 💌';
     }
 }
 
@@ -859,7 +860,7 @@ function nextQuestion() {
     if (!answered) return;
     currentQuestion++;
 
-    if (currentQuestion >= questions.length) {
+    if (currentQuestion > questions.length) {
         finishQuiz();
         return;
     }
@@ -867,20 +868,49 @@ function nextQuestion() {
     renderQuestion();
 }
 
+function submitPersonalAnswer() {
+    const input = document.getElementById('personalAnswerInput');
+    const answer = input.value.trim();
+
+    if (!answer) {
+        document.getElementById('quizResult').textContent = 'Напиши что-нибудь, пожалуйста ❤️';
+        return;
+    }
+
+    document.getElementById('quizResult').textContent = 'Спасибо! Я обязательно это запомню ❤️';
+
+    try {
+        tg?.sendData?.(JSON.stringify({
+            type: 'personal_answer',
+            answer: answer
+        }));
+    } catch (error) {
+        console.warn('Не удалось передать ответ боту:', error);
+    }
+
+    tg?.HapticFeedback?.notificationOccurred('success');
+
+    const block = document.getElementById('personalAnswerBlock');
+    block.style.display = 'none';
+
+    document.getElementById('quizNext').style.display = 'block';
+    document.getElementById('quizNext').textContent = 'Завершить ❤️';
+    answered = true;
+}
+
 function finishQuiz() {
-    document.getElementById('finalScore').textContent =
-        score + '/' + questions.length;
+    document.getElementById('finalScore').textContent = score + '/' + questions.length;
 
     let title;
     let message;
 
-    if (score === 20) {
+    if (score === questions.length) {
         title = 'Идеально! 🌟';
         message = 'Все ответы правильные! Ты настоящая чемпионка!';
-    } else if (score >= 15) {
+    } else if (score >= Math.ceil(questions.length * 0.75)) {
         title = 'Потрясающий результат! ❤️';
         message = 'Ты отлично справилась! Вот это знания!';
-    } else if (score >= 10) {
+    } else if (score >= Math.ceil(questions.length * 0.5)) {
         title = 'Очень даже неплохо! ✨';
         message = 'Половина и больше! Ты молодец!';
     } else {
@@ -893,9 +923,18 @@ function finishQuiz() {
     show('quizEnd');
 }
 
-function openGift(symbol) {
-    show('ending');
+function openGift() {
+    const giftButton = document.querySelector('.golden-gift');
+    if (giftButton) {
+        giftButton.classList.add('gift-opening');
+        giftButton.textContent = '✨ Подарок открывается...';
+    }
     tg?.HapticFeedback?.notificationOccurred('success');
+
+    setTimeout(() => {
+        show('ending');
+        launchConfetti();
+    }, 750);
 }
 
 /* СНЕГОПАД */
@@ -912,6 +951,68 @@ function createSnow() {
 }
 
 setInterval(createSnow, 350);
+
+/* СНЕГ НА КАРТОЧКАХ: НАКАПЛИВАЕТСЯ И СТРЯХИВАЕТСЯ НАЖАТИЕМ */
+function addSnowToCards() {
+    document.querySelectorAll('.card').forEach(card => {
+        if (card.dataset.snowReady) return;
+        card.dataset.snowReady = '1';
+        card.style.setProperty('--snow-level', '0px');
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, textarea, audio')) return;
+            shakeOffSnow(card);
+        });
+    });
+}
+
+function accumulateSnow() {
+    addSnowToCards();
+    document.querySelectorAll('.card').forEach(card => {
+        const level = Math.min(22, Number(card.dataset.snowLevel || 0) + 1);
+        card.dataset.snowLevel = String(level);
+        card.style.setProperty('--snow-level', (level * 0.75) + 'px');
+    });
+}
+
+function shakeOffSnow(card) {
+    card.dataset.snowLevel = '0';
+    card.style.setProperty('--snow-level', '0px');
+    card.classList.remove('snow-shake');
+    void card.offsetWidth;
+    card.classList.add('snow-shake');
+
+    const rect = card.getBoundingClientRect();
+    for (let i = 0; i < 9; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snow-particle';
+        flake.textContent = '❄';
+        flake.style.left = (rect.left + Math.random() * rect.width) + 'px';
+        flake.style.top = (rect.top + 8) + 'px';
+        flake.style.setProperty('--dx', (Math.random() * 100 - 50) + 'px');
+        document.body.appendChild(flake);
+        setTimeout(() => flake.remove(), 900);
+    }
+    tg?.HapticFeedback?.impactOccurred('light');
+}
+
+function launchConfetti() {
+    const symbols = ['✨', '❄️', '⭐', '💛', '🎉'];
+    for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.setProperty('--drift', (Math.random() * 180 - 90) + 'px');
+        piece.style.setProperty('--duration', (2.5 + Math.random() * 2.5) + 's');
+        piece.style.fontSize = (12 + Math.random() * 16) + 'px';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5200);
+    }
+}
+
+setInterval(accumulateSnow, 1800);
+setTimeout(addSnowToCards, 100);
+
 </script>
 
 </body>
