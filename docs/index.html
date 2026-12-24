@@ -348,16 +348,8 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <h2 id="quizCategory">О нашей истории</h2>
         <p id="quizQuestion"></p>
         <div id="quizAnswers"></div>
-<button onclick="skipQuiz()" style="background:#9876C9; margin-top:10px;">⏭ Пропустить викторину</button>
-        <!-- Поле для последнего вопроса -->
-        <div id="personalAnswerBlock" style="display:none;">
-            <textarea id="personalAnswerInput" rows="3"
-                placeholder="Напиши здесь свой ответ ❤️"
-                style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.3);
-                       background:rgba(255,255,255,.08); color:white; font-size:16px; font-family:Georgia,serif;
-                       resize:vertical; margin-top:10px;"></textarea>
-            <button onclick="submitPersonalAnswer()">Отправить ответ ❤️</button>
-        </div>
+
+        <button onclick="skipQuiz()" style="background:#9876C9; margin-top:10px;">⏭ Пропустить викторину</button>
 
         <p id="quizResult"></p>
         <button id="quizNext" onclick="nextQuestion()" style="display:none">
@@ -750,8 +742,10 @@ right: 'Всё это — только для тебя, любимая! ❤️'
 
 const finalQuestion = {
     category: '💌 Вопрос от Саши',
-    question: 'Куда ты хотела бы сходить со мной после Нового года? Напиши свой ответ ниже ❤️',
-    personal: true
+    question: 'Куда ты хотела бы сходить со мной после Нового года?',
+    answers: ['На набережную', 'На Октябрь', 'Просто прогуляемся', 'Поедем на СКЗ'],
+    correct: 0,
+    right: 'Отличный выбор! Обязательно сходим ❤️'
 };
 
 const quizBackgrounds = [
@@ -803,27 +797,17 @@ function renderQuestion() {
     const answers = document.getElementById('quizAnswers');
     answers.innerHTML = '';
 
-    const personalBlock = document.getElementById('personalAnswerBlock');
-    const nextBtn = document.getElementById('quizNext');
-    const result = document.getElementById('quizResult');
+    q.answers.forEach((answer, index) => {
+        const button = document.createElement('button');
+        button.textContent = answer;
+        button.onclick = () => chooseAnswer(index);
+        answers.appendChild(button);
+    });
 
-    result.textContent = '';
-    nextBtn.style.display = 'none';
-
-    if (isPersonalQuestion) {
-        personalBlock.style.display = 'block';
-        nextBtn.style.display = 'none';
-        document.getElementById('personalAnswerInput').value = '';
-    } else {
-        personalBlock.style.display = 'none';
-
-        q.answers.forEach((answer, index) => {
-            const button = document.createElement('button');
-            button.textContent = answer;
-            button.onclick = () => chooseAnswer(index);
-            answers.appendChild(button);
-        });
-    }
+    document.getElementById('quizResult').textContent = '';
+    document.getElementById('quizNext').style.display = 'none';
+    document.getElementById('quizNext').textContent =
+        isPersonalQuestion ? 'Завершить ❤️' : 'Следующий вопрос →';
 
     answered = false;
 }
@@ -832,24 +816,27 @@ function chooseAnswer(index) {
     if (answered) return;
     answered = true;
 
-    const q = questions[currentQuestion];
+    const isPersonalQuestion = currentQuestion === questions.length;
+    const q = isPersonalQuestion ? finalQuestion : questions[currentQuestion];
     const buttons = document.querySelectorAll('#quizAnswers button');
     const result = document.getElementById('quizResult');
 
     buttons.forEach(button => button.disabled = true);
 
-    if (index === q.correct) {
+    if (!isPersonalQuestion && index === q.correct) {
         score++;
         result.textContent = q.right;
-        tg?.HapticFeedback?.notificationOccurred('success');
-    } else {
+    } else if (!isPersonalQuestion) {
         result.textContent = 'Не совсем! Правильный ответ: ' + q.answers[q.correct] + ' ❤️';
-        tg?.HapticFeedback?.notificationOccurred('error');
+    } else {
+        result.textContent = q.right;
     }
 
     document.getElementById('quizNext').style.display = 'block';
 
-    if (currentQuestion === questions.length - 1) {
+    if (isPersonalQuestion) {
+        document.getElementById('quizNext').textContent = 'Завершить ❤️';
+    } else if (currentQuestion === questions.length - 1) {
         document.getElementById('quizNext').textContent = 'К последнему вопросу 💌';
     }
 }
@@ -864,37 +851,6 @@ function nextQuestion() {
     }
 
     renderQuestion();
-}
-
-function submitPersonalAnswer() {
-    const input = document.getElementById('personalAnswerInput');
-    const answer = input.value.trim();
-    alert("tg=" + (typeof tg) + ", sendData=" + (tg && typeof tg.sendData));
-
-    if (!answer) {
-        document.getElementById('quizResult').textContent = 'Напиши что-нибудь, пожалуйста ❤️';
-        return;
-    }
-
-    document.getElementById('quizResult').textContent = 'Спасибо! Я обязательно это запомню ❤️';
-
-    try {
-        tg?.sendData?.(JSON.stringify({
-            type: 'personal_answer',
-            answer: answer
-        }));
-    } catch (error) {
-        console.warn('Не удалось передать ответ боту:', error);
-    }
-
-    tg?.HapticFeedback?.notificationOccurred('success');
-
-    const block = document.getElementById('personalAnswerBlock');
-    block.style.display = 'none';
-
-    document.getElementById('quizNext').style.display = 'block';
-    document.getElementById('quizNext').textContent = 'Завершить ❤️';
-    answered = true;
 }
 
 function finishQuiz() {
@@ -928,7 +884,6 @@ function openGift() {
         giftButton.classList.add('gift-opening');
         giftButton.textContent = '✨ Подарок открывается...';
     }
-    tg?.HapticFeedback?.notificationOccurred('success');
 
     setTimeout(() => {
         show('ending');
@@ -951,7 +906,7 @@ function createSnow() {
 
 setInterval(createSnow, 350);
 
-/* СНЕГ НА КАРТОЧКАХ: НАКАПЛИВАЕТСЯ И СТРЯХИВАЕТСЯ НАЖАТИЕМ */
+/* СНЕГ НА КАРТОЧКАХ */
 function addSnowToCards() {
     document.querySelectorAll('.card').forEach(card => {
         if (card.dataset.snowReady) return;
@@ -991,7 +946,6 @@ function shakeOffSnow(card) {
         document.body.appendChild(flake);
         setTimeout(() => flake.remove(), 900);
     }
-    tg?.HapticFeedback?.impactOccurred('light');
 }
 
 function launchConfetti() {
