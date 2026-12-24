@@ -37,14 +37,16 @@ games = {}
 
 @dp.message(F.web_app_data)
 async def web_app_data_handler(message: Message):
+    print("WEB_APP_DATA:", message.web_app_data.data, flush=True)
     try:
         data = json.loads(message.web_app_data.data)
         if data.get("type") == "personal_answer":
-            await message.answer(f"Ответ от любимой: {data.get('answer')} ❤️")
+            text = f"Ответ от любимой: {data.get('answer')} ❤️"
         else:
-            await message.answer(f"Данные из мини-приложения: {data}")
+            text = f"Данные из мини-приложения: {data}"
+        await bot.send_message(chat_id=ADMIN_ID, text=text)
     except Exception as e:
-        await message.answer(f"Ошибка обработки данных: {e}")
+        await bot.send_message(chat_id=ADMIN_ID, text=f"Ошибка: {e}")
 
 
 @dp.message(CommandStart())

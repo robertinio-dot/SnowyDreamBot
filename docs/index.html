@@ -783,6 +783,13 @@ function startQuiz() {
     renderQuestion();
 }
 
+function skipQuiz() {
+    currentQuestion = questions.length;
+    answered = false;
+    renderQuestion();
+    show('quiz');
+}
+
 function renderQuestion() {
     const isPersonalQuestion = currentQuestion === questions.length;
     const q = isPersonalQuestion ? finalQuestion : questions[currentQuestion];
