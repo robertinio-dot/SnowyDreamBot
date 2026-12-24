@@ -1,7 +1,8 @@
-
 import asyncio
+import json
+import os
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import (
     Message,
@@ -9,12 +10,16 @@ from aiogram.types import (
     KeyboardButton,
     InlineKeyboardMarkup,
     InlineKeyboardButton,
-     CallbackQuery,
+    CallbackQuery,
     WebAppInfo
 )
 
-TOKEN = "8821051234:AAGaZnPGBBKy8i7-k9dBiODcb3ta8zTRZ6U"
+TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = "https://robertinio-dot.github.io/SnowyDreamBot/"
+
+if not TOKEN:
+    raise SystemExit("Не задан BOT_TOKEN. Добавь секрет BOT_TOKEN в Codespaces или переменную окружения.")
+
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
@@ -30,6 +35,19 @@ keyboard = ReplyKeyboardMarkup(
 
 # Запоминаем этап игры каждого игрока
 games = {}
+
+
+# Обработчик данных из мини-приложения (последний вопрос)
+@dp.message(F.web_app_data)
+async def web_app_data_handler(message: Message):
+    try:
+        data = json.loads(message.web_app_data.data)
+        if data.get("type") == "personal_answer":
+            await message.answer(f"Ответ от любимой: {data.get('answer')} ❤️")
+        else:
+            await message.answer(f"Данные из мини-приложения: {data}")
+    except Exception as e:
+        await message.answer(f"Ошибка обработки данных: {e}")
 
 
 @dp.message(CommandStart())
@@ -58,7 +76,7 @@ async def start(message: Message):
 async def letter(message: Message):
     await message.answer(
         "🎄✨ Моё маленькое новогоднее чудо ✨🎄\n\n"
-        "Любив моя, это письмо для тебя! ❤️\n\n"
+        "Любимая моя, это письмо для тебя! ❤️\n\n"
         "Знаешь, в Новый год принято загадывать желания, "
         "верить в чудеса и ждать чего-то волшебного. "
         "Но мне кажется, что своё самое прекрасное чудо "
@@ -83,8 +101,8 @@ async def letter(message: Message):
         "Пусть этот маленький подарок напомнит тебе об одном:\n\n"
         "Ты невероятно дорога мне. Ты моё самое тёплое чувство "
         "и одно из самых прекрасных событий в моей жизни. "
-        "Люблю тебя, любимость моя 🤍.\n\n"
-        "С Новым годом, моя любимая Есенька! 🎁❤️\n\n"
+        "Люблю тебя, любимая моя 🤍.\n\n"
+        "С Новым годом, моя любимая! 🎁❤️\n\n"
         "Твой Сашулик. ❤️"
     )
 
@@ -97,7 +115,7 @@ async def surprise(message: Message):
         "Знаешь, что самое прекрасное в этом подарке?\n\n"
         "Он создан специально для тебя, "
         "с любовью от твоего Сашулика! ❤️🐱\n\n"
-        "С Новым годом, моя Еся! 🎄✨"
+        "С Новым годом, моя любимая! 🎄✨"
     )
 
 
@@ -121,7 +139,7 @@ async def game_start(message: Message):
 
     await message.answer(
         "🎮 ПУТЕШЕСТВИЕ К НАШЕМУ ЧУДУ\n\n"
-        "Здравствуй, Есенька! ❤️\n\n"
+        "Здравствуй, любимая! ❤️\n\n"
         "Сегодня тебя ждёт маленькое приключение. "
         "Говорят, где-то в зимнем городке спрятан "
         "особенный подарок...\n\n"
@@ -247,14 +265,14 @@ async def final_gift(callback: CallbackQuery):
 
     await callback.message.answer(
         "🎉 ТЫ НАШЛА СВОЙ ПОДАРОК! 🎉\n\n"
-        "Есенька, наше маленькое приключение подошло "
+        "Любимая, наше маленькое приключение подошло "
         "к концу. ❤️\n\n"
         "Но знаешь что?\n\n"
         "Это приключение закончилось, "
         "а наша история только продолжается.\n\n"
         "Я не знаю, каким будет наше будущее. "
         "Но я точно знаю, с кем хочу его встречать.\n\n"
-        "С тобой, моя Есенька. ❤️\n\n"
+        "С тобой, моя любимая. ❤️\n\n"
         "Пусть впереди нас ждёт ещё много прогулок, "
         "смешных моментов, объятий и счастливых дней.\n\n"
         "С Новым годом, моя любимая! 🎄🎁\n\n"
