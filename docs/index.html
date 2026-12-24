@@ -556,6 +556,14 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="quizQuestion"></p>
         <div id="quizAnswers"></div>
 
+        <div id="personalAnswerBlock" style="display:none;">
+            <textarea id="personalAnswerInput" rows="3"
+                placeholder="Напиши здесь свой ответ ❤️"
+                style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.3);
+                       background:rgba(255,255,255,.08); color:white; font-size:16px; font-family:Georgia,serif;
+                       resize:vertical; margin-top:10px;"></textarea>
+        </div>
+
         <button id="quizConfirm" onclick="confirmAnswer()" style="display:none">
             Ответить ❤️
         </button>
@@ -1021,10 +1029,8 @@ right: 'Всё это — только для тебя, любимая! ❤️'
 
 const finalQuestion = {
     category: '💌 Вопрос от Саши',
-    question: 'Куда ты хотела бы сходить со мной после Нового года?',
-    answers: ['На набережную', 'На Октябрь', 'Просто прогуляемся', 'Поедем на СКЗ'],
-    correct: 0,
-    right: 'Отличный выбор! Обязательно сходим ❤️'
+    question: 'Куда ты хотела бы сходить со мной после Нового года? Напиши свой ответ ниже ❤️',
+    personal: true
 };
 
 const quizBackgrounds = [
@@ -1075,16 +1081,26 @@ function renderQuestion() {
     const answers = document.getElementById('quizAnswers');
     answers.innerHTML = '';
 
-    q.answers.forEach((answer, index) => {
-        const button = document.createElement('button');
-        button.textContent = answer;
-        button.onclick = () => chooseAnswer(index);
-        answers.appendChild(button);
-    });
+    const personalBlock = document.getElementById('personalAnswerBlock');
+    const confirmBtn = document.getElementById('quizConfirm');
+
+    if (isPersonalQuestion) {
+        personalBlock.style.display = 'block';
+        document.getElementById('personalAnswerInput').value = '';
+        confirmBtn.style.display = 'block';
+    } else {
+        personalBlock.style.display = 'none';
+        q.answers.forEach((answer, index) => {
+            const button = document.createElement('button');
+            button.textContent = answer;
+            button.onclick = () => chooseAnswer(index);
+            answers.appendChild(button);
+        });
+        confirmBtn.style.display = 'none';
+    }
 
     document.getElementById('quizResult').textContent = '';
     document.getElementById('quizNext').style.display = 'none';
-    document.getElementById('quizConfirm').style.display = 'none';
     document.getElementById('quizNext').textContent =
         isPersonalQuestion ? 'Завершить ❤️' : 'Следующий вопрос →';
 
@@ -1108,34 +1124,49 @@ function chooseAnswer(index) {
 }
 
 function confirmAnswer() {
+    const isPersonalQuestion = currentQuestion === questions.length;
+
+    // Последний вопрос — текстовое поле
+    if (isPersonalQuestion) {
+        const input = document.getElementById('personalAnswerInput');
+        const answer = input.value.trim();
+        if (!answer) {
+            document.getElementById('quizResult').textContent = 'Напиши что-нибудь, пожалуйста ❤️';
+            return;
+        }
+        answered = true;
+        document.getElementById('quizResult').textContent = 'Спасибо! Я обязательно это запомню ❤️';
+        document.getElementById('personalAnswerBlock').style.display = 'none';
+        document.getElementById('quizConfirm').style.display = 'none';
+        document.getElementById('quizNext').style.display = 'block';
+        document.getElementById('quizNext').textContent = 'Завершить ❤️';
+        sfxCorrect();
+        return;
+    }
+
+    // Обычные вопросы
     if (answered || selectedIndex === null) return;
     answered = true;
 
-    const isPersonalQuestion = currentQuestion === questions.length;
-    const q = isPersonalQuestion ? finalQuestion : questions[currentQuestion];
+    const q = questions[currentQuestion];
     const buttons = document.querySelectorAll('#quizAnswers button');
     const result = document.getElementById('quizResult');
 
     buttons.forEach(button => button.disabled = true);
     document.getElementById('quizConfirm').style.display = 'none';
 
-    if (!isPersonalQuestion && selectedIndex === q.correct) {
+    if (selectedIndex === q.correct) {
         score++;
         result.textContent = q.right;
         sfxCorrect();
-    } else if (!isPersonalQuestion) {
+    } else {
         result.textContent = 'Не совсем! Правильный ответ: ' + q.answers[q.correct] + ' ❤️';
         sfxWrong();
-    } else {
-        result.textContent = q.right;
-        sfxCorrect();
     }
 
     document.getElementById('quizNext').style.display = 'block';
 
-    if (isPersonalQuestion) {
-        document.getElementById('quizNext').textContent = 'Завершить ❤️';
-    } else if (currentQuestion === questions.length - 1) {
+    if (currentQuestion === questions.length - 1) {
         document.getElementById('quizNext').textContent = 'К последнему вопросу 💌';
     }
 }
