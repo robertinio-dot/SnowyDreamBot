@@ -361,13 +361,14 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     content: "";
     position: absolute;
     top: 50%;
-    left: 0;
-    width: 120px;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(255,255,255,.9), transparent);
-    transform: translateY(-50%) rotate(35deg);
-    transform-origin: left center;
-    opacity: .8;
+    left: 50%;
+    width: 140px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(200,230,255,.4), transparent);
+    transform: translate(-100%, -50%) rotate(45deg);
+    transform-origin: right center;
+    opacity: .9;
+    border-radius: 2px;
 }
 @keyframes meteorFall {
     from { transform: translate(0, 0); opacity: 1; }
