@@ -146,18 +146,18 @@ p { line-height: 1.7; font-size: 17px; }
     box-shadow: 0 8px 30px rgba(0,0,0,0.2);
 }
 
-/* Снег накапливается сверху на карточках */
+/* Снег накапливается снизу на карточках */
 .card::after {
     content: "";
     position: absolute;
     left: 8%;
     right: 8%;
-    top: 0;
+    bottom: 0;
     height: var(--snow-level, 0px);
     opacity: .9;
-    border-radius: 0 0 18px 18px;
-    background: linear-gradient(#fff, #dceeff);
-    box-shadow: 0 3px 8px rgba(210,235,255,.35);
+    border-radius: 18px 18px 0 0;
+    background: linear-gradient(#dceeff, #fff);
+    box-shadow: 0 -3px 8px rgba(210,235,255,.35);
     pointer-events: none;
     transition: height .8s ease;
 }
