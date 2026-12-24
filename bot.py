@@ -23,7 +23,6 @@ if not TOKEN:
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# Главное меню
 keyboard = ReplyKeyboardMarkup(
     keyboard=[
         [KeyboardButton(text="💌 Письмо")],
@@ -33,11 +32,9 @@ keyboard = ReplyKeyboardMarkup(
     resize_keyboard=True
 )
 
-# Запоминаем этап игры каждого игрока
 games = {}
 
 
-# Обработчик данных из мини-приложения (последний вопрос)
 @dp.message(F.web_app_data)
 async def web_app_data_handler(message: Message):
     try:
@@ -71,7 +68,6 @@ async def start(message: Message):
     )
 
 
-# Письмо
 @dp.message(lambda message: message.text == "💌 Письмо")
 async def letter(message: Message):
     await message.answer(
@@ -107,7 +103,6 @@ async def letter(message: Message):
     )
 
 
-# Сюрприз
 @dp.message(lambda message: message.text == "🎁 Сюрприз")
 async def surprise(message: Message):
     await message.answer(
@@ -119,7 +114,6 @@ async def surprise(message: Message):
     )
 
 
-# Начало игры
 @dp.message(lambda message: message.text == "🎮 Моё приключение")
 async def game_start(message: Message):
     games[message.from_user.id] = 1
@@ -149,7 +143,6 @@ async def game_start(message: Message):
     )
 
 
-# Этап 1 — маршрут
 @dp.callback_query(lambda c: c.data.startswith("route_"))
 async def route_choice(callback: CallbackQuery):
     games[callback.from_user.id] = 2
@@ -180,7 +173,6 @@ async def route_choice(callback: CallbackQuery):
     await callback.answer()
 
 
-# Этап 2 — загадка
 @dp.callback_query(lambda c: c.data.startswith("riddle_"))
 async def riddle_answer(callback: CallbackQuery):
     games[callback.from_user.id] = 3
@@ -219,7 +211,6 @@ async def riddle_answer(callback: CallbackQuery):
     await callback.answer()
 
 
-# Этап 3 — ваша дата
 @dp.callback_query(lambda c: c.data.startswith("date_"))
 async def date_answer(callback: CallbackQuery):
     games[callback.from_user.id] = 4
@@ -258,7 +249,6 @@ async def date_answer(callback: CallbackQuery):
     await callback.answer()
 
 
-# Этап 4 — финальный подарок
 @dp.callback_query(lambda c: c.data.startswith("box_"))
 async def final_gift(callback: CallbackQuery):
     games.pop(callback.from_user.id, None)
@@ -283,7 +273,14 @@ async def final_gift(callback: CallbackQuery):
     await callback.answer("Подарок открыт! ❤️")
 
 
-# Запуск
+@dp.message()
+async def fallback(message: Message):
+    await message.answer(
+        "Я тебя не совсем понял 😊\n"
+        "Нажми /start или выбери кнопку в меню ниже."
+    )
+
+
 async def main():
     await dp.start_polling(bot)
 

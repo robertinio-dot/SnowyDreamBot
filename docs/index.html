@@ -53,7 +53,6 @@ body {
 
 h1 { font-size: 30px; color: #ffe7a6; }
 h2 { color: #ffe7a6; }
-
 p { line-height: 1.7; font-size: 17px; }
 
 .card {
@@ -96,11 +95,25 @@ button {
     font-weight: bold;
     cursor: pointer;
     transition: transform 0.2s ease, filter 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 16px rgba(0,0,0,.13);
 }
 
-button:active { transform: scale(0.97); }
+button:active { transform: scale(0.965); filter: brightness(1.12); }
 button:hover { filter: brightness(1.15); }
 button:disabled { opacity: 0.65; cursor: default; }
+
+button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.22), transparent 70%);
+    transform: translateX(-120%);
+    transition: transform .55s ease;
+    pointer-events: none;
+}
+button:hover::after { transform: translateX(120%); }
 
 .secondary { background: #9876C9; color: white; }
 #home button { background: #D4A64A; }
@@ -112,7 +125,12 @@ button:disabled { opacity: 0.65; cursor: default; }
 #gift button { background: #9876C9; }
 
 .screen { display: none; }
-.screen.active { display: block; }
+.screen.active { display: block; animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
+
+@keyframes screenIn {
+    from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(3px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
 
 .emoji {
     position: relative;
@@ -134,19 +152,21 @@ button:disabled { opacity: 0.65; cursor: default; }
 
 #quizQuestion { min-height: 75px; animation: appear 0.7s ease; }
 #quizCategory, #quizAnswers, #quizProgress { animation: appear 0.7s ease; }
-#quizAnswers button { animation: appear 0.6s ease both; }
+#quizAnswers button { animation: answerIn .45s ease both; }
 
 #quizAnswers button:nth-child(1) { background: #D96B91; }
 #quizAnswers button:nth-child(2) { background: #559BCB; }
 #quizAnswers button:nth-child(3) { background: #6BAE91; }
 #quizAnswers button:nth-child(4) { background: #9876C9; }
-#quizAnswers button:nth-child(1) { animation-delay: 0.1s; }
-#quizAnswers button:nth-child(2) { animation-delay: 0.2s; }
-#quizAnswers button:nth-child(3) { animation-delay: 0.3s; }
 
 @keyframes appear {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes answerIn {
+    from { opacity: 0; transform: translateY(13px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 #quizResult { font-size: 16px; color: #ffe7a6; margin-top: 20px; animation: resultIn .35s ease both; }
@@ -157,35 +177,6 @@ button:disabled { opacity: 0.65; cursor: default; }
 
 .score { font-size: 38px; color: #ffe7a6; font-weight: bold; }
 footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
-
-.screen.active { animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
-@keyframes screenIn {
-    from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(3px); }
-    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-}
-
-button {
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 5px 16px rgba(0,0,0,.13);
-}
-button::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.22), transparent 70%);
-    transform: translateX(-120%);
-    transition: transform .55s ease;
-    pointer-events: none;
-}
-button:hover::after { transform: translateX(120%); }
-button:active { transform: scale(.965); filter: brightness(1.12); }
-
-#quizAnswers button { animation: answerIn .45s ease both; }
-@keyframes answerIn {
-    from { opacity: 0; transform: translateY(13px) scale(.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
 
 .golden-gift {
     background: linear-gradient(135deg, #fff0ae, #d7a83d 48%, #9c6a19) !important;
@@ -256,7 +247,7 @@ button:active { transform: scale(.965); filter: brightness(1.12); }
     <p>Маленькая зимняя сказка,<br>созданная специально для тебя.</p>
 
     <div class="card">
-        <h2>Привет, Есенька! ❤️</h2>
+        <h2>Привет, любимая! ❤️</h2>
         <p>Я приготовил для тебя маленькое новогоднее чудо. Здесь тебя ждут загадки, приятные воспоминания и кое-что особенное. Надеюсь, эта маленькая сказка подарит тебе улыбку. ❤️</p>
 
         <button onclick="show('adventure')">Начать наше чудо ✨</button>
@@ -403,7 +394,7 @@ button:active { transform: scale(.965); filter: brightness(1.12); }
     <div class="emoji">❤️</div>
     <h1>Наше чудо</h1>
     <div class="card">
-        <h2>Есенька, ты нашла подарок!</h2>
+        <h2>Любимая, ты нашла подарок!</h2>
         <p>Это приключение закончилось, но наша история только начинается.</p>
         <p>Я не знаю, каким будет наше будущее. Но я точно знаю, с кем хочу его встречать.</p>
         <h2>С тобой, моя любимая. ❤️</h2>
@@ -429,7 +420,7 @@ button:active { transform: scale(.965); filter: brightness(1.12); }
     </div>
 </section>
 
-<footer>Создано с любовью специально для Еси ❤️</footer>
+<footer>Создано с любовью специально для тебя ❤️</footer>
 </div>
 
 <script>
@@ -1012,8 +1003,6 @@ function launchConfetti() {
 
 setInterval(accumulateSnow, 1800);
 setTimeout(addSnowToCards, 100);
-
 </script>
-
 </body>
 </html>
