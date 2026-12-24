@@ -349,7 +349,6 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="quizQuestion"></p>
         <div id="quizAnswers"></div>
 
-        <button onclick="skipQuiz()" style="background:#9876C9; margin-top:10px;">⏭ Пропустить викторину</button>
 
         <p id="quizResult"></p>
         <button id="quizNext" onclick="nextQuestion()" style="display:none">
@@ -777,12 +776,6 @@ function startQuiz() {
     renderQuestion();
 }
 
-function skipQuiz() {
-    currentQuestion = questions.length;
-    answered = false;
-    renderQuestion();
-    show('quiz');
-}
 
 function renderQuestion() {
     const isPersonalQuestion = currentQuestion === questions.length;
