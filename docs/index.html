@@ -37,7 +37,7 @@ body {
     50% { background-position: 50% 100%; }
 }
 
-/* Мерцающие звёзды */
+/* ЗВЁЗДЫ */
 #stars {
     position: fixed;
     inset: 0;
@@ -45,7 +45,6 @@ body {
     pointer-events: none;
     overflow: hidden;
 }
-
 #stars span {
     position: absolute;
     width: 2px;
@@ -57,12 +56,48 @@ body {
     animation-delay: var(--delay, 0s);
     box-shadow: 0 0 6px rgba(255,255,255,.8);
 }
-
 @keyframes twinkle {
     0%, 100% { opacity: 0; transform: scale(.5); }
     50% { opacity: 1; transform: scale(1); }
 }
 
+/* СЕВЕРНОЕ СИЯНИЕ */
+#aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: .35;
+    mix-blend-mode: screen;
+}
+#aurora::before,
+#aurora::after {
+    content: "";
+    position: absolute;
+    width: 140vw;
+    height: 60vh;
+    left: -20vw;
+    border-radius: 50%;
+    filter: blur(60px);
+    animation: auroraWave 18s ease-in-out infinite alternate;
+}
+#aurora::before {
+    top: -10vh;
+    background: radial-gradient(ellipse at center, rgba(80,255,200,.35), transparent 70%);
+}
+#aurora::after {
+    bottom: -15vh;
+    background: radial-gradient(ellipse at center, rgba(120,180,255,.35), transparent 70%);
+    animation-duration: 24s;
+    animation-direction: alternate-reverse;
+}
+@keyframes auroraWave {
+    0% { transform: translateX(-8%) scaleY(1); }
+    100% { transform: translateX(8%) scaleY(1.15); }
+}
+
+/* СНЕГ */
 .snow {
     position: fixed;
     top: -20px;
@@ -71,7 +106,6 @@ body {
     animation: fall linear infinite;
     z-index: 0;
 }
-
 @keyframes fall {
     to { transform: translateY(110vh) rotate(360deg); }
 }
@@ -84,13 +118,26 @@ body {
     padding: 35px 20px;
 }
 
-h1 { font-size: 30px; color: #d6e9ff; }
-h2 { color: #d6e9ff; }
+h1 {
+    font-size: 30px;
+    color: #d6e9ff;
+    text-shadow: 0 0 12px rgba(180,220,255,.35);
+    animation: titlePulse 3.6s ease-in-out infinite;
+}
+h2 {
+    color: #d6e9ff;
+    animation: titlePulse 4.2s ease-in-out infinite;
+}
 p { line-height: 1.7; font-size: 17px; }
+
+@keyframes titlePulse {
+    0%, 100% { text-shadow: 0 0 8px rgba(180,220,255,.25); }
+    50% { text-shadow: 0 0 22px rgba(210,235,255,.75), 0 0 40px rgba(140,200,255,.35); }
+}
 
 .card {
     position: relative;
-        background: rgba(200,230,255,0.12);
+    background: rgba(200,230,255,0.12);
     border: 1px solid rgba(255,255,255,0.2);
     border-radius: 22px;
     padding: 24px 18px;
@@ -136,37 +183,6 @@ button {
 button:active { transform: scale(0.965); filter: brightness(1.12); }
 button:hover { filter: brightness(1.15); }
 button:disabled { opacity: 0.65; cursor: default; }
-button.pressed {
-    filter: brightness(1.25);
-    transform: scale(0.97);
-}
-/* Выбранный ответ в викторине: золото + белое свечение */
-#quizAnswers button.selected {
-    background: linear-gradient(135deg, #ffe7a6, #d4a64a 60%, #b8862a) !important;
-    color: #1a1a1a !important;
-    border-color: #fffaf0 !important;
-    box-shadow:
-        0 0 22px rgba(255,250,240,.65),
-        0 0 8px rgba(255,215,120,.8),
-        inset 0 1px rgba(255,255,255,.5);
-    transform: scale(1.02);
-    font-weight: bold;
-}
-
-/* Выбранный ответ в викторине */
-#quizAnswers button.selected {
-    background: #d4a64a !important;
-    color: #1a1a1a !important;
-    border-color: #ffe7a6;
-    box-shadow: 0 0 18px rgba(255,215,120,.6), inset 0 1px rgba(255,255,255,.4);
-    transform: scale(1.02);
-}
-
-/* Нажатая кнопка (любая) */
-button.pressed {
-    filter: brightness(1.25);
-    transform: scale(0.97);
-}
 
 button::after {
     content: "";
@@ -178,6 +194,16 @@ button::after {
     pointer-events: none;
 }
 button:hover::after { transform: translateX(120%); }
+
+button.pressed {
+    filter: brightness(1.25);
+    transform: scale(0.97);
+}
+
+button.auto-flash::after {
+    transform: translateX(120%);
+    transition: transform .55s ease;
+}
 
 .secondary { background: #4a9b7a; color: white; }
 #home button { background: #5bb88e; }
@@ -196,6 +222,18 @@ button:hover::after { transform: translateX(120%); }
     to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 
+/* Каскадное появление элементов в карточке */
+.screen.active .card > * { animation: cascadeIn .6s ease both; }
+.screen.active .card > *:nth-child(1) { animation-delay: .05s; }
+.screen.active .card > *:nth-child(2) { animation-delay: .15s; }
+.screen.active .card > *:nth-child(3) { animation-delay: .25s; }
+.screen.active .card > *:nth-child(4) { animation-delay: .35s; }
+.screen.active .card > *:nth-child(5) { animation-delay: .45s; }
+@keyframes cascadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 .emoji {
     position: relative;
     display: inline-block;
@@ -206,7 +244,6 @@ button:hover::after { transform: translateX(120%); }
     filter: drop-shadow(0 5px 12px rgba(255,255,255,.12));
     animation: iconFloat 3.2s ease-in-out infinite;
 }
-
 @keyframes iconFloat {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
     50% { transform: translateY(-5px) rotate(2deg); }
@@ -222,6 +259,19 @@ button:hover::after { transform: translateX(120%); }
 #quizAnswers button:nth-child(2) { background: #3d8a6a; }
 #quizAnswers button:nth-child(3) { background: #5bb88e; }
 #quizAnswers button:nth-child(4) { background: #2f7a5c; }
+
+/* Выбранный ответ: золото + белое свечение */
+#quizAnswers button.selected {
+    background: linear-gradient(135deg, #ffe7a6, #d4a64a 60%, #b8862a) !important;
+    color: #1a1a1a !important;
+    border-color: #fffaf0 !important;
+    box-shadow:
+        0 0 22px rgba(255,250,240,.65),
+        0 0 8px rgba(255,215,120,.8),
+        inset 0 1px rgba(255,255,255,.5);
+    transform: scale(1.02);
+    font-weight: bold;
+}
 
 @keyframes appear {
     from { opacity: 0; transform: translateY(12px); }
@@ -293,6 +343,37 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     to { transform: translate3d(var(--drift), 110vh, 0) rotate(720deg); opacity: .9; }
 }
 
+/* МЕТЕОРЫ */
+.meteor {
+    position: fixed;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #fff, 0 0 14px rgba(200,230,255,.8);
+    pointer-events: none;
+    animation: meteorFall linear forwards;
+}
+.meteor::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,.9), transparent);
+    transform: translateY(-50%) rotate(35deg);
+    transform-origin: left center;
+    opacity: .8;
+}
+@keyframes meteorFall {
+    from { transform: translate(0, 0); opacity: 1; }
+    to { transform: translate(70vw, 70vh); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -302,6 +383,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 <body>
 <div id="background"></div>
 <div id="stars"></div>
+<div id="aurora"></div>
 
 <div class="container">
 
@@ -414,7 +496,6 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="quizQuestion"></p>
         <div id="quizAnswers"></div>
 
-
         <p id="quizResult"></p>
         <button id="quizNext" onclick="nextQuestion()" style="display:none">
             Следующий вопрос →
@@ -483,13 +564,6 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
-/* Подсветка нажатой кнопки */
-document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    btn.classList.add('pressed');
-    setTimeout(() => btn.classList.remove('pressed'), 180);
-});
 
 /* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
 function show(id) {
@@ -848,7 +922,6 @@ function startQuiz() {
     renderQuestion();
 }
 
-
 function renderQuestion() {
     const isPersonalQuestion = currentQuestion === questions.length;
     const q = isPersonalQuestion ? finalQuestion : questions[currentQuestion];
@@ -971,6 +1044,7 @@ function createSnow() {
 }
 
 setInterval(createSnow, 350);
+
 /* ЗВЁЗДЫ */
 function createStars() {
     const stars = document.getElementById('stars');
@@ -989,6 +1063,22 @@ function createStars() {
     }
 }
 createStars();
+
+/* МЕТЕОРЫ */
+function spawnMeteor() {
+    const m = document.createElement('div');
+    m.className = 'meteor';
+    const startX = Math.random() * 70 + 10;
+    const startY = Math.random() * 30;
+    m.style.left = startX + 'vw';
+    m.style.top = startY + 'vh';
+    const dur = 1.6 + Math.random() * 1.2;
+    m.style.animationDuration = dur + 's';
+    document.body.appendChild(m);
+    setTimeout(() => m.remove(), dur * 1000 + 100);
+}
+setInterval(spawnMeteor, 7000);
+setTimeout(spawnMeteor, 2000);
 
 /* СНЕГ НА КАРТОЧКАХ */
 function addSnowToCards() {
@@ -1047,8 +1137,6 @@ function launchConfetti() {
     }
 }
 
-setInterval(accumulateSnow, 1800);
-setTimeout(addSnowToCards, 100);
 /* Подсветка нажатой кнопки */
 document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
@@ -1056,6 +1144,19 @@ document.addEventListener('click', (e) => {
     btn.classList.add('pressed');
     setTimeout(() => btn.classList.remove('pressed'), 180);
 });
+
+/* Автоблик по кнопкам */
+function flashButton() {
+    const buttons = document.querySelectorAll('button');
+    if (!buttons.length) return;
+    const btn = buttons[Math.floor(Math.random() * buttons.length)];
+    btn.classList.add('auto-flash');
+    setTimeout(() => btn.classList.remove('auto-flash'), 600);
+}
+setInterval(flashButton, 4000);
+
+setInterval(accumulateSnow, 1800);
+setTimeout(addSnowToCards, 100);
 </script>
 </body>
 </html>
