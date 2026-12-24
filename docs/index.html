@@ -25,8 +25,8 @@ body {
     inset: 0;
     z-index: -1;
     background:
-        radial-gradient(circle at 50% 0%, #426b9b, transparent 55%),
-        linear-gradient(160deg, #10243e, #071321);
+        radial-gradient(circle at 50% 0%, #2e5a8a, transparent 55%),
+        linear-gradient(160deg, #0a1a2f, #071321);
     background-size: 200% 200%;
     animation: bgShift 18s ease-in-out infinite;
     transition: background 1s ease;
@@ -84,13 +84,13 @@ body {
     padding: 35px 20px;
 }
 
-h1 { font-size: 30px; color: #ffe7a6; }
-h2 { color: #ffe7a6; }
+h1 { font-size: 30px; color: #d6e9ff; }
+h2 { color: #d6e9ff; }
 p { line-height: 1.7; font-size: 17px; }
 
 .card {
     position: relative;
-    background: rgba(255,255,255,0.10);
+        background: rgba(200,230,255,0.12);
     border: 1px solid rgba(255,255,255,0.2);
     border-radius: 22px;
     padding: 24px 18px;
@@ -148,14 +148,14 @@ button::after {
 }
 button:hover::after { transform: translateX(120%); }
 
-.secondary { background: #9876C9; color: white; }
-#home button { background: #D4A64A; }
-#compliment button { background: #D96B91; }
-#letter button { background: #C779A8; }
-#adventure button { background: #559BCB; }
-#riddle button { background: #6BAE91; }
-#quiz button { background: #6688D5; }
-#gift button { background: #9876C9; }
+.secondary { background: #4a9b7a; color: white; }
+#home button { background: #5bb88e; }
+#compliment button { background: #4a9b7a; }
+#letter button { background: #3d8a6a; }
+#adventure button { background: #4a9b7a; }
+#riddle button { background: #5bb88e; }
+#quiz button { background: #3d8a6a; }
+#gift button { background: #4a9b7a; }
 
 .screen { display: none; }
 .screen.active { display: block; animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
@@ -187,10 +187,10 @@ button:hover::after { transform: translateX(120%); }
 #quizCategory, #quizAnswers, #quizProgress { animation: appear 0.7s ease; }
 #quizAnswers button { animation: answerIn .45s ease both; }
 
-#quizAnswers button:nth-child(1) { background: #D96B91; }
-#quizAnswers button:nth-child(2) { background: #559BCB; }
-#quizAnswers button:nth-child(3) { background: #6BAE91; }
-#quizAnswers button:nth-child(4) { background: #9876C9; }
+#quizAnswers button:nth-child(1) { background: #4a9b7a; }
+#quizAnswers button:nth-child(2) { background: #3d8a6a; }
+#quizAnswers button:nth-child(3) { background: #5bb88e; }
+#quizAnswers button:nth-child(4) { background: #2f7a5c; }
 
 @keyframes appear {
     from { opacity: 0; transform: translateY(12px); }
