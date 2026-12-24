@@ -869,6 +869,7 @@ function nextQuestion() {
 function submitPersonalAnswer() {
     const input = document.getElementById('personalAnswerInput');
     const answer = input.value.trim();
+    alert("tg=" + (typeof tg) + ", sendData=" + (tg && typeof tg.sendData));
 
     if (!answer) {
         document.getElementById('quizResult').textContent = 'Напиши что-нибудь, пожалуйста ❤️';
