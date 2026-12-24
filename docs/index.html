@@ -136,6 +136,37 @@ button {
 button:active { transform: scale(0.965); filter: brightness(1.12); }
 button:hover { filter: brightness(1.15); }
 button:disabled { opacity: 0.65; cursor: default; }
+button.pressed {
+    filter: brightness(1.25);
+    transform: scale(0.97);
+}
+/* Выбранный ответ в викторине: золото + белое свечение */
+#quizAnswers button.selected {
+    background: linear-gradient(135deg, #ffe7a6, #d4a64a 60%, #b8862a) !important;
+    color: #1a1a1a !important;
+    border-color: #fffaf0 !important;
+    box-shadow:
+        0 0 22px rgba(255,250,240,.65),
+        0 0 8px rgba(255,215,120,.8),
+        inset 0 1px rgba(255,255,255,.5);
+    transform: scale(1.02);
+    font-weight: bold;
+}
+
+/* Выбранный ответ в викторине */
+#quizAnswers button.selected {
+    background: #d4a64a !important;
+    color: #1a1a1a !important;
+    border-color: #ffe7a6;
+    box-shadow: 0 0 18px rgba(255,215,120,.6), inset 0 1px rgba(255,255,255,.4);
+    transform: scale(1.02);
+}
+
+/* Нажатая кнопка (любая) */
+button.pressed {
+    filter: brightness(1.25);
+    transform: scale(0.97);
+}
 
 button::after {
     content: "";
@@ -452,6 +483,13 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
+/* Подсветка нажатой кнопки */
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 180);
+});
 
 /* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
 function show(id) {
@@ -849,6 +887,7 @@ function chooseAnswer(index) {
     const result = document.getElementById('quizResult');
 
     buttons.forEach(button => button.disabled = true);
+    buttons[index].classList.add('selected');
 
     if (!isPersonalQuestion && index === q.correct) {
         score++;
@@ -1010,6 +1049,13 @@ function launchConfetti() {
 
 setInterval(accumulateSnow, 1800);
 setTimeout(addSnowToCards, 100);
+/* Подсветка нажатой кнопки */
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 180);
+});
 </script>
 </body>
 </html>
