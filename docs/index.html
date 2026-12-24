@@ -27,7 +27,40 @@ body {
     background:
         radial-gradient(circle at 50% 0%, #426b9b, transparent 55%),
         linear-gradient(160deg, #10243e, #071321);
+    background-size: 200% 200%;
+    animation: bgShift 18s ease-in-out infinite;
     transition: background 1s ease;
+}
+
+@keyframes bgShift {
+    0%, 100% { background-position: 50% 0%; }
+    50% { background-position: 50% 100%; }
+}
+
+/* Мерцающие звёзды */
+#stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#stars span {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    box-shadow: 0 0 6px rgba(255,255,255,.8);
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(.5); }
+    50% { opacity: 1; transform: scale(1); }
 }
 
 .snow {
@@ -237,6 +270,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 
 <body>
 <div id="background"></div>
+<div id="stars"></div>
 
 <div class="container">
 
@@ -898,6 +932,24 @@ function createSnow() {
 }
 
 setInterval(createSnow, 350);
+/* ЗВЁЗДЫ */
+function createStars() {
+    const stars = document.getElementById('stars');
+    if (!stars) return;
+    const count = 60;
+    for (let i = 0; i < count; i++) {
+        const star = document.createElement('span');
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.top = Math.random() * 100 + 'vh';
+        star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+        star.style.setProperty('--delay', (Math.random() * 3) + 's');
+        const size = 1 + Math.random() * 2;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        stars.appendChild(star);
+    }
+}
+createStars();
 
 /* СНЕГ НА КАРТОЧКАХ */
 function addSnowToCards() {
