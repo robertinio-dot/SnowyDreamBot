@@ -496,6 +496,10 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="quizQuestion"></p>
         <div id="quizAnswers"></div>
 
+        <button id="quizConfirm" onclick="confirmAnswer()" style="display:none">
+            Ответить ❤️
+        </button>
+
         <p id="quizResult"></p>
         <button id="quizNext" onclick="nextQuestion()" style="display:none">
             Следующий вопрос →
@@ -906,11 +910,13 @@ questions.sort(() => Math.random() - 0.5);
 let currentQuestion = 0;
 let score = 0;
 let answered = false;
+let selectedIndex = null;
 
 function startQuiz() {
     currentQuestion = 0;
     score = 0;
     answered = false;
+    selectedIndex = null;
 
     document.getElementById('background').style.background = quizBackgrounds[0];
 
@@ -944,14 +950,30 @@ function renderQuestion() {
 
     document.getElementById('quizResult').textContent = '';
     document.getElementById('quizNext').style.display = 'none';
+    document.getElementById('quizConfirm').style.display = 'none';
     document.getElementById('quizNext').textContent =
         isPersonalQuestion ? 'Завершить ❤️' : 'Следующий вопрос →';
 
+    selectedIndex = null;
     answered = false;
 }
 
 function chooseAnswer(index) {
     if (answered) return;
+
+    selectedIndex = index;
+
+    const buttons = document.querySelectorAll('#quizAnswers button');
+    buttons.forEach((btn, i) => {
+        btn.classList.toggle('selected', i === index);
+    });
+
+    document.getElementById('quizConfirm').style.display = 'block';
+    document.getElementById('quizResult').textContent = '';
+}
+
+function confirmAnswer() {
+    if (answered || selectedIndex === null) return;
     answered = true;
 
     const isPersonalQuestion = currentQuestion === questions.length;
@@ -960,9 +982,9 @@ function chooseAnswer(index) {
     const result = document.getElementById('quizResult');
 
     buttons.forEach(button => button.disabled = true);
-    buttons[index].classList.add('selected');
+    document.getElementById('quizConfirm').style.display = 'none';
 
-    if (!isPersonalQuestion && index === q.correct) {
+    if (!isPersonalQuestion && selectedIndex === q.correct) {
         score++;
         result.textContent = q.right;
     } else if (!isPersonalQuestion) {
