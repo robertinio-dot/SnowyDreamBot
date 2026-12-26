@@ -242,6 +242,10 @@ button.auto-flash::after {
 #catchGame button { background: #5bb88e; }
 #boxGame button { background: #4a9b7a; }
 #decorateTree button { background: #5bb88e; }
+#puzzleTree button { background: #4a9b7a; }
+#snowTir button { background: #5bb88e; }
+#memoryGame button { background: #4a9b7a; }
+#wishGame button { background: #5bb88e; }
 
 .screen { display: none; }
 .screen.active { display: block; animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
@@ -652,6 +656,120 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     transform: translateY(0);
 }
 
+/* ===== НОВЫЕ ИГРЫ (БЛОК 3) ===== */
+
+/* СОБЕРИ ЁЛОЧКУ (пазл) */
+#puzzleTree .puzzle-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+}
+#puzzleTree .puzzle-piece {
+    font-size: 44px;
+    padding: 14px 0;
+    border-radius: 14px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2);
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease;
+    user-select: none;
+}
+#puzzleTree .puzzle-piece:hover { transform: scale(1.08); }
+#puzzleTree .puzzle-piece.done {
+    background: rgba(255,215,120,.3);
+    border-color: #ffe7a6;
+    box-shadow: 0 0 14px rgba(255,215,120,.7);
+    pointer-events: none;
+}
+#puzzleTree .puzzle-piece.wrong { animation: shakePuzzle .4s ease; }
+@keyframes shakePuzzle {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+
+/* СНЕЖНЫЙ ТИР */
+#snowTir .tir-area {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(0,20,40,.35);
+    border: 1px solid rgba(255,255,255,.15);
+    margin-top: 14px;
+}
+#snowTir .target {
+    position: absolute;
+    font-size: 34px;
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 0 8px rgba(255,215,120,.8));
+    animation: targetPulse 1.4s ease-in-out infinite;
+}
+@keyframes targetPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+#snowTir .target.hit {
+    animation: targetHit .3s ease forwards;
+}
+@keyframes targetHit {
+    to { opacity: 0; transform: scale(.3) rotate(180deg); }
+}
+#snowTir .game-timer { font-size: 20px; color: #ffe7a6; margin-top: 10px; }
+#snowTir .game-score { font-size: 26px; color: #d6e9ff; font-weight: bold; }
+
+/* НАЙДИ ПАРУ */
+#memoryGame .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+}
+#memoryGame .mem-card {
+    font-size: 30px;
+    padding: 20px 0;
+    border-radius: 12px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s ease, transform .2s ease;
+}
+#memoryGame .mem-card:hover { transform: scale(1.05); }
+#memoryGame .mem-card.open { background: rgba(255,215,120,.25); }
+#memoryGame .mem-card.matched { background: rgba(91,184,142,.4); pointer-events: none; }
+
+/* ЗАГАДАЙ ЖЕЛАНИЕ */
+#wishGame .wish-star {
+    font-size: 90px;
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 0 18px rgba(255,215,120,.7));
+    animation: wishFloat 3s ease-in-out infinite;
+    margin: 20px 0;
+    display: inline-block;
+}
+@keyframes wishFloat {
+    0%,100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-8px) rotate(4deg); }
+}
+#wishGame .wish-star.lit {
+    animation: wishLit 1s ease forwards;
+}
+@keyframes wishLit {
+    to { filter: drop-shadow(0 0 40px #ffe7a6) brightness(1.6); transform: scale(1.2); }
+}
+#wishGame .wish-text {
+    font-size: 18px;
+    color: #ffe7a6;
+    min-height: 60px;
+    margin-top: 14px;
+    animation: appear .6s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -669,7 +787,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 </div>
 
 <div id="progressBar"><div id="progressFill"></div></div>
-<div id="progressText">Шаг 1 из 8</div>
+<div id="progressText">Шаг 1 из 12</div>
 
 <div class="container">
 
@@ -870,7 +988,58 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         </div>
         <div class="toys" id="toys"></div>
         <p id="decoResult" class="box-text"></p>
-        <button id="decoNextBtn" onclick="show('gift')" style="display:none">Забрать свой подарок 🎁</button>
+        <button id="decoNextBtn" onclick="show('puzzleTree')" style="display:none">Дальше — собери ёлочку 🧩</button>
+    </div>
+</section>
+
+<!-- ИГРА 4: СОБЕРИ ЁЛОЧКУ -->
+<section id="puzzleTree" class="screen">
+    <div class="emoji">🧩</div>
+    <h1>Собери ёлочку</h1>
+    <div class="card">
+        <p>Нажимай на фрагменты в правильном порядке (сверху вниз): ⭐ → 🎄 → 🎁 → ❄️ → 🔔 → ✨</p>
+        <div class="puzzle-wrap" id="puzzlePieces"></div>
+        <p id="puzzleResult" class="box-text"></p>
+        <button id="puzzleNextBtn" onclick="show('snowTir')" style="display:none">Дальше — снежный тир ❄️</button>
+    </div>
+</section>
+
+<!-- ИГРА 5: СНЕЖНЫЙ ТИР -->
+<section id="snowTir" class="screen">
+    <div class="emoji">🎯</div>
+    <h1>Снежный тир</h1>
+    <div class="card">
+        <p>Попади снежками по мишеням за 15 секунд! 🎯</p>
+        <div class="game-timer">⏱ <span id="tirTimer">15</span> сек</div>
+        <div class="game-score">Попаданий: <span id="tirScore">0</span></div>
+        <div class="tir-area" id="tirArea"></div>
+        <p id="tirResult" class="box-text"></p>
+        <button id="tirStartBtn" onclick="startTirGame()">Начать игру 🎯</button>
+        <button id="tirNextBtn" onclick="show('memoryGame')" style="display:none">Дальше — найди пару 🃏</button>
+    </div>
+</section>
+
+<!-- ИГРА 6: НАЙДИ ПАРУ -->
+<section id="memoryGame" class="screen">
+    <div class="emoji">🃏</div>
+    <h1>Найди пару</h1>
+    <div class="card">
+        <p>Открой все карточки и найди одинаковые символы! 🃏</p>
+        <div class="mem-grid" id="memGrid"></div>
+        <p id="memResult" class="box-text"></p>
+        <button id="memNextBtn" onclick="show('wishGame')" style="display:none">Дальше — загадай желание 🌟</button>
+    </div>
+</section>
+
+<!-- ИГРА 7: ЗАГАДАЙ ЖЕЛАНИЕ -->
+<section id="wishGame" class="screen">
+    <div class="emoji">🌟</div>
+    <h1>Загадай желание</h1>
+    <div class="card">
+        <p>Нажми на звёздочку и загадай желание! 🌟</p>
+        <div class="wish-star" id="wishStar" onclick="wishStarClick()">⭐</div>
+        <p id="wishText" class="wish-text"></p>
+        <button id="wishNextBtn" onclick="show('gift')" style="display:none">Забрать свой подарок 🎁</button>
     </div>
 </section>
 
@@ -954,6 +1123,10 @@ const screenBackgrounds = {
     catchGame: 'radial-gradient(circle at 30% 15%, #3d7a6a, transparent 45%), linear-gradient(160deg, #0e2a26, #071321)',
     boxGame: 'radial-gradient(circle at 70% 15%, #8a6a3d, transparent 45%), linear-gradient(160deg, #2e2214, #071321)',
     decorateTree: 'radial-gradient(circle at 50% 15%, #6a4a8a, transparent 45%), linear-gradient(160deg, #241a3a, #071321)',
+    puzzleTree: 'radial-gradient(circle at 30% 15%, #4a7a6a, transparent 45%), linear-gradient(160deg, #1a2a24, #071321)',
+    snowTir: 'radial-gradient(circle at 60% 15%, #4a6a8a, transparent 45%), linear-gradient(160deg, #1a2436, #071321)',
+    memoryGame: 'radial-gradient(circle at 40% 15%, #7a4a6a, transparent 45%), linear-gradient(160deg, #2a1a24, #071321)',
+    wishGame: 'radial-gradient(circle at 50% 15%, #8a6a4a, transparent 45%), linear-gradient(160deg, #2a221a, #071321)',
     gift: 'radial-gradient(circle at 50% 15%, #b58b54, transparent 45%), linear-gradient(160deg, #3a2c1a, #071321)',
     ending: 'radial-gradient(circle at 50% 15%, #8a4a6a, transparent 45%), linear-gradient(160deg, #2e1a2a, #071321)',
     letter: 'radial-gradient(circle at 50% 15%, #6a4a8a, transparent 45%), linear-gradient(160deg, #241a3a, #071321)',
@@ -965,7 +1138,7 @@ function applyScreenBackground(id) {
 }
 
 /* ================= ПРОГРЕСС + СОХРАНЕНИЕ ================= */
-const SCREEN_ORDER = ['home','adventure','snowman','starRiddle','riddle','quiz','quizEnd','catchGame','boxGame','decorateTree','gift','ending','letter','compliment'];
+const SCREEN_ORDER = ['home','adventure','snowman','starRiddle','riddle','quiz','quizEnd','catchGame','boxGame','decorateTree','puzzleTree','snowTir','memoryGame','wishGame','gift','ending','letter','compliment'];
 const PROGRESS_MAP = {
     home: 0,
     adventure: 1,
@@ -977,20 +1150,24 @@ const PROGRESS_MAP = {
     catchGame: 4,
     boxGame: 5,
     decorateTree: 6,
-    gift: 7,
-    ending: 8,
+    puzzleTree: 7,
+    snowTir: 8,
+    memoryGame: 9,
+    wishGame: 10,
+    gift: 11,
+    ending: 12,
     letter: 0,
     compliment: 0
 };
 
 function updateProgress(id) {
     const step = PROGRESS_MAP[id] ?? 0;
-    const total = 8;
+    const total = 12;
     const pct = Math.min(100, Math.round((step / total) * 100));
     const fill = document.getElementById('progressFill');
     const text = document.getElementById('progressText');
     if (fill) fill.style.width = pct + '%';
-    if (text) text.textContent = step === 0 ? 'Шаг 1 из 8' : (step === 8 ? 'Готово! 🎉' : `Шаг ${step + 1} из ${total}`);
+    if (text) text.textContent = step === 0 ? 'Шаг 1 из 12' : (step === 12 ? 'Готово! 🎉' : `Шаг ${step + 1} из ${total}`);
 }
 
 function saveProgress(id) {
@@ -1003,10 +1180,6 @@ function loadProgress() {
     try {
         return localStorage.getItem('snowyProgress');
     } catch (e) { return null; }
-}
-
-function clearProgress() {
-    try { localStorage.removeItem('snowyProgress'); } catch (e) {}
 }
 
 /* ЗВУКОВЫЕ ЭФФЕКТЫ (Web Audio API) */
@@ -1078,6 +1251,10 @@ function sfxHang() {
     playTone(700, 0.08, 'sine', 0.14, 0);
     playTone(1050, 0.10, 'sine', 0.14, 0.06);
 }
+function sfxHit() {
+    playTone(900, 0.08, 'square', 0.12, 0);
+    playTone(1200, 0.10, 'square', 0.10, 0.06);
+}
 
 /* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
 function show(id) {
@@ -1109,6 +1286,10 @@ function show(id) {
     if (id === 'boxGame') initBoxes();
     if (id === 'catchGame') resetCatchUI();
     if (id === 'decorateTree') initDecorateTree();
+    if (id === 'puzzleTree') initPuzzle();
+    if (id === 'snowTir') resetTirUI();
+    if (id === 'memoryGame') initMemory();
+    if (id === 'wishGame') resetWish();
 
     updateProgress(id);
     applyScreenBackground(id);
@@ -1671,7 +1852,7 @@ function addSnowToCards() {
         card.dataset.snowReady = '1';
         card.style.setProperty('--snow-level', '0px');
         card.addEventListener('click', (e) => {
-            if (e.target.closest('button, a, input, textarea, audio, .deco-slot, .toy, .box, .flake')) return;
+            if (e.target.closest('button, a, input, textarea, audio, .deco-slot, .toy, .box, .flake, .puzzle-piece, .target, .mem-card, .wish-star')) return;
             shakeOffSnow(card);
         });
     });
@@ -1951,6 +2132,202 @@ function initDecorateTree() {
     });
     document.getElementById('decoResult').textContent = '';
     document.getElementById('decoNextBtn').style.display = 'none';
+}
+
+/* ================= ИГРА 4: СОБЕРИ ЁЛОЧКУ ================= */
+let puzzleOrder = [];
+
+function initPuzzle() {
+    puzzleOrder = ['⭐', '🎄', '🎁', '❄️', '🔔', '✨'];
+    const container = document.getElementById('puzzlePieces');
+    container.innerHTML = '';
+    const shuffled = [...puzzleOrder].sort(() => Math.random() - 0.5);
+    shuffled.forEach(emoji => {
+        const piece = document.createElement('div');
+        piece.className = 'puzzle-piece';
+        piece.textContent = emoji;
+        piece.dataset.emoji = emoji;
+        piece.onclick = () => clickPuzzle(piece);
+        container.appendChild(piece);
+    });
+    document.getElementById('puzzleResult').textContent = '';
+    document.getElementById('puzzleNextBtn').style.display = 'none';
+    window.puzzleStep = 0;
+}
+
+function clickPuzzle(piece) {
+    if (piece.classList.contains('done')) return;
+    const expected = puzzleOrder[window.puzzleStep];
+    if (piece.dataset.emoji === expected) {
+        piece.classList.add('done');
+        window.puzzleStep++;
+        sfxCorrect();
+        if (window.puzzleStep >= puzzleOrder.length) {
+            document.getElementById('puzzleResult').textContent = 'Ёлочка собрана! Красота! 🎄✨';
+            document.getElementById('puzzleNextBtn').style.display = 'block';
+        }
+    } else {
+        piece.classList.add('wrong');
+        sfxWrong();
+        setTimeout(() => piece.classList.remove('wrong'), 400);
+    }
+}
+
+/* ================= ИГРА 5: СНЕЖНЫЙ ТИР ================= */
+let tirSpawner = null;
+let tirCountdown = null;
+let tirScore = 0;
+let tirTime = 15;
+let tirActive = false;
+
+function resetTirUI() {
+    clearInterval(tirSpawner);
+    clearInterval(tirCountdown);
+    tirActive = false;
+    tirScore = 0;
+    tirTime = 15;
+    document.getElementById('tirScore').textContent = '0';
+    document.getElementById('tirTimer').textContent = '15';
+    document.getElementById('tirResult').textContent = '';
+    document.getElementById('tirArea').innerHTML = '';
+    document.getElementById('tirStartBtn').style.display = 'block';
+    document.getElementById('tirNextBtn').style.display = 'none';
+}
+
+function startTirGame() {
+    resetTirUI();
+    tirActive = true;
+    document.getElementById('tirStartBtn').style.display = 'none';
+
+    tirSpawner = setInterval(() => {
+        if (!tirActive) return;
+        const area = document.getElementById('tirArea');
+        const target = document.createElement('div');
+        target.className = 'target';
+        target.textContent = Math.random() < 0.3 ? '🎯' : '❄️';
+        target.style.left = (Math.random() * 80 + 5) + '%';
+        target.style.top = (Math.random() * 70 + 5) + '%';
+        target.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!tirActive) return;
+            tirScore += target.textContent === '🎯' ? 3 : 1;
+            document.getElementById('tirScore').textContent = tirScore;
+            sfxHit();
+            target.classList.add('hit');
+            setTimeout(() => target.remove(), 300);
+        });
+        area.appendChild(target);
+        setTimeout(() => target.remove(), 1400);
+    }, 500);
+
+    tirCountdown = setInterval(() => {
+        tirTime--;
+        document.getElementById('tirTimer').textContent = tirTime;
+        if (tirTime <= 0) endTirGame();
+    }, 1000);
+}
+
+function endTirGame() {
+    tirActive = false;
+    clearInterval(tirSpawner);
+    clearInterval(tirCountdown);
+    document.getElementById('tirArea').innerHTML = '';
+    let text = '';
+    if (tirScore >= 20) text = 'Снайпер! 🎯✨';
+    else if (tirScore >= 12) text = 'Отличная меткость! ❤️';
+    else if (tirScore >= 6) text = 'Хорошо! Ещё немного практики ❄️';
+    else text = 'Ничего! Главное — весело! ❄️';
+    document.getElementById('tirResult').textContent = `Попаданий: ${tirScore}. ${text}`;
+    document.getElementById('tirStartBtn').style.display = 'none';
+    document.getElementById('tirNextBtn').style.display = 'block';
+    sfxCorrect();
+}
+
+/* ================= ИГРА 6: НАЙДИ ПАРУ ================= */
+let memFirst = null;
+let memLock = false;
+let memMatched = 0;
+
+function initMemory() {
+    memFirst = null;
+    memLock = false;
+    memMatched = 0;
+    const symbols = ['❄️', '🎄', '🎁', '⭐', '🔔', '🕯️', '🧦', '🍊'];
+    const deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('memGrid');
+    grid.innerHTML = '';
+    deck.forEach((sym, i) => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.dataset.symbol = sym;
+        card.dataset.index = i;
+        card.textContent = '❔';
+        card.onclick = () => clickMemCard(card);
+        grid.appendChild(card);
+    });
+    document.getElementById('memResult').textContent = '';
+    document.getElementById('memNextBtn').style.display = 'none';
+}
+
+function clickMemCard(card) {
+    if (memLock || card.classList.contains('matched') || card.classList.contains('open')) return;
+    card.classList.add('open');
+    card.textContent = card.dataset.symbol;
+
+    if (!memFirst) {
+        memFirst = card;
+        return;
+    }
+
+    if (memFirst.dataset.symbol === card.dataset.symbol) {
+        memFirst.classList.add('matched');
+        card.classList.add('matched');
+        memFirst = null;
+        memMatched++;
+        sfxCorrect();
+        if (memMatched === 8) {
+            document.getElementById('memResult').textContent = 'Все пары найдены! 🃏✨';
+            document.getElementById('memNextBtn').style.display = 'block';
+        }
+    } else {
+        memLock = true;
+        sfxWrong();
+        setTimeout(() => {
+            memFirst.classList.remove('open');
+            card.classList.remove('open');
+            memFirst.textContent = '❔';
+            card.textContent = '❔';
+            memFirst = null;
+            memLock = false;
+        }, 700);
+    }
+}
+
+/* ================= ИГРА 7: ЗАГАДАЙ ЖЕЛАНИЕ ================= */
+const wishes = [
+    'Пусть этот год принесёт нам ещё больше счастливых моментов вместе ❤️',
+    'Пусть сбудутся все твои самые заветные мечты ✨',
+    'Пусть каждый день будет наполнен улыбками и теплом 🌟',
+    'Пусть впереди нас ждёт ещё много приключений 🎄',
+    'Пусть твои глаза всегда светятся счастьем 💫',
+    'Пусть этот год будет для тебя волшебным ❄️'
+];
+
+function resetWish() {
+    const star = document.getElementById('wishStar');
+    star.classList.remove('lit');
+    document.getElementById('wishText').textContent = '';
+    document.getElementById('wishNextBtn').style.display = 'none';
+    window.wishIndex = Math.floor(Math.random() * wishes.length);
+}
+
+function wishStarClick() {
+    const star = document.getElementById('wishStar');
+    if (star.classList.contains('lit')) return;
+    star.classList.add('lit');
+    sfxGift();
+    document.getElementById('wishText').textContent = wishes[window.wishIndex];
+    document.getElementById('wishNextBtn').style.display = 'block';
 }
 
 /* ================= ЗАПУСК: ВОССТАНОВЛЕНИЕ ПРОГРЕССА ================= */
