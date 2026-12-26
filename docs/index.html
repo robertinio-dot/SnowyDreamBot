@@ -213,6 +213,8 @@ button.auto-flash::after {
 #riddle button { background: #5bb88e; }
 #quiz button { background: #3d8a6a; }
 #gift button { background: #4a9b7a; }
+#catchGame button { background: #5bb88e; }
+#boxGame button { background: #4a9b7a; }
 
 .screen { display: none; }
 .screen.active { display: block; animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
@@ -427,6 +429,74 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 }
 .home-button::after { display: none; }
 
+/* ИГРА "ПОЙМАЙ СНЕЖИНКУ" */
+#catchGame .game-area {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(0,20,40,.35);
+    border: 1px solid rgba(255,255,255,.15);
+    margin-top: 14px;
+}
+#catchGame .flake {
+    position: absolute;
+    font-size: 28px;
+    cursor: pointer;
+    user-select: none;
+    animation: flakeFall linear forwards;
+    filter: drop-shadow(0 0 8px rgba(200,235,255,.8));
+}
+@keyframes flakeFall {
+    to { transform: translateY(380px) rotate(180deg); }
+}
+#catchGame .game-timer {
+    font-size: 20px;
+    color: #ffe7a6;
+    margin-top: 10px;
+}
+#catchGame .game-score {
+    font-size: 26px;
+    color: #d6e9ff;
+    font-weight: bold;
+}
+
+/* ИГРА "НАЙДИ ПОДАРОК" */
+#boxGame .boxes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+#boxGame .box {
+    font-size: 48px;
+    padding: 18px 0;
+    border-radius: 18px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2);
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease;
+    user-select: none;
+}
+#boxGame .box:hover {
+    transform: scale(1.06);
+    background: rgba(255,255,255,.16);
+}
+#boxGame .box.opened {
+    background: rgba(255,215,120,.2);
+    transform: scale(.95);
+}
+#boxGame .box.gift-found {
+    background: rgba(255,215,120,.4);
+    box-shadow: 0 0 22px rgba(255,215,120,.7);
+}
+#boxGame .box-text {
+    font-size: 16px;
+    color: #ffe7a6;
+    margin-top: 12px;
+    min-height: 24px;
+}
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -584,7 +654,34 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <div class="score" id="finalScore">0/20</div>
         <h2 id="finalTitle"></h2>
         <p id="finalMessage"></p>
-        <button onclick="show('gift')">Забрать свой подарок 🎁</button>
+        <button onclick="show('catchGame')">Дальше — мини-игра ❄️</button>
+    </div>
+</section>
+
+<!-- ИГРА 1: ПОЙМАЙ СНЕЖИНКУ -->
+<section id="catchGame" class="screen">
+    <div class="emoji">❄️</div>
+    <h1>Поймай снежинку</h1>
+    <div class="card">
+        <p>Лови снежинки за 20 секунд! Нажимай на них как можно быстрее ❄️</p>
+        <div class="game-timer">⏱ <span id="catchTimer">20</span> сек</div>
+        <div class="game-score">Поймано: <span id="catchScore">0</span></div>
+        <div class="game-area" id="catchArea"></div>
+        <p id="catchResult"></p>
+        <button id="catchStartBtn" onclick="startCatchGame()">Начать игру ❄️</button>
+        <button id="catchNextBtn" onclick="show('boxGame')" style="display:none">Дальше — найти подарок 🎁</button>
+    </div>
+</section>
+
+<!-- ИГРА 2: НАЙДИ ПОДАРОК -->
+<section id="boxGame" class="screen">
+    <div class="emoji">🎁</div>
+    <h1>Найди подарок</h1>
+    <div class="card">
+        <p>Под одной из коробок спрятан подарок. Выбирай! 🎁</p>
+        <div class="boxes" id="boxes"></div>
+        <p id="boxResult" class="box-text"></p>
+        <button id="boxNextBtn" onclick="show('gift')" style="display:none">Забрать свой подарок 🎁</button>
     </div>
 </section>
 
@@ -694,6 +791,14 @@ function sfxLetter() {
     playTone(587, 0.12, 'triangle', 0.12, 0);
     playTone(698, 0.14, 'triangle', 0.12, 0.10);
 }
+function sfxCatch() {
+    playTone(880, 0.08, 'sine', 0.14, 0);
+    playTone(1320, 0.10, 'sine', 0.12, 0.05);
+}
+function sfxBox() {
+    playTone(440, 0.12, 'triangle', 0.12, 0);
+    playTone(660, 0.14, 'triangle', 0.12, 0.10);
+}
 
 /* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
 function show(id) {
@@ -721,6 +826,9 @@ function show(id) {
     }
 
     window.scrollTo(0, 0);
+
+    if (id === 'boxGame') initBoxes();
+    if (id === 'catchGame') resetCatchUI();
 }
 
 /* 100 КОМПЛИМЕНТОВ */
@@ -1068,7 +1176,6 @@ function renderQuestion() {
     const isPersonalQuestion = currentQuestion === questions.length;
     const q = isPersonalQuestion ? finalQuestion : questions[currentQuestion];
 
-    // Смена фона на каждом вопросе
     document.getElementById('background').style.background =
         quizBackgrounds[currentQuestion % quizBackgrounds.length];
 
@@ -1126,7 +1233,6 @@ function chooseAnswer(index) {
 function confirmAnswer() {
     const isPersonalQuestion = currentQuestion === questions.length;
 
-    // Последний вопрос — текстовое поле
     if (isPersonalQuestion) {
         const input = document.getElementById('personalAnswerInput');
         const answer = input.value.trim();
@@ -1144,7 +1250,6 @@ function confirmAnswer() {
         return;
     }
 
-    // Обычные вопросы
     if (answered || selectedIndex === null) return;
     answered = true;
 
@@ -1368,7 +1473,6 @@ function parallaxLoop() {
 
     const stars = document.getElementById('stars');
     const aurora = document.getElementById('aurora');
-    const snow = document.querySelectorAll('.snow');
 
     if (stars) {
         stars.style.transform = `translate(${parallaxX * 0.3}px, ${parallaxY * 0.15 + parallaxX * 0.1}px)`;
@@ -1377,14 +1481,126 @@ function parallaxLoop() {
         aurora.style.transform = `translate(${parallaxX * 0.5}px, ${parallaxY * 0.25}px)`;
     }
 
-    snow.forEach(el => {
-        const base = el.dataset.baseLeft || el.style.left;
-        el.dataset.baseLeft = base;
-    });
-
     requestAnimationFrame(parallaxLoop);
 }
 parallaxLoop();
+
+/* ================= ИГРА 1: ПОЙМАЙ СНЕЖИНКУ ================= */
+let catchTimer = null;
+let catchSpawner = null;
+let catchCountdown = null;
+let catchScore = 0;
+let catchTime = 20;
+let catchActive = false;
+
+function resetCatchUI() {
+    clearInterval(catchTimer);
+    clearInterval(catchSpawner);
+    clearInterval(catchCountdown);
+    catchActive = false;
+    catchScore = 0;
+    catchTime = 20;
+    document.getElementById('catchScore').textContent = '0';
+    document.getElementById('catchTimer').textContent = '20';
+    document.getElementById('catchResult').textContent = '';
+    document.getElementById('catchArea').innerHTML = '';
+    document.getElementById('catchStartBtn').style.display = 'block';
+    document.getElementById('catchNextBtn').style.display = 'none';
+}
+
+function startCatchGame() {
+    resetCatchUI();
+    catchActive = true;
+    document.getElementById('catchStartBtn').style.display = 'none';
+
+    catchSpawner = setInterval(() => {
+        if (!catchActive) return;
+        const area = document.getElementById('catchArea');
+        const flake = document.createElement('div');
+        flake.className = 'flake';
+        flake.textContent = Math.random() < 0.15 ? '⭐' : '❄️';
+        const left = Math.random() * 88 + 2;
+        flake.style.left = left + '%';
+        const dur = 2.2 + Math.random() * 2;
+        flake.style.animationDuration = dur + 's';
+        flake.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!catchActive) return;
+            catchScore += flake.textContent === '⭐' ? 3 : 1;
+            document.getElementById('catchScore').textContent = catchScore;
+            sfxCatch();
+            flake.remove();
+        });
+        area.appendChild(flake);
+        setTimeout(() => flake.remove(), dur * 1000 + 100);
+    }, 420);
+
+    catchCountdown = setInterval(() => {
+        catchTime--;
+        document.getElementById('catchTimer').textContent = catchTime;
+        if (catchTime <= 0) {
+            endCatchGame();
+        }
+    }, 1000);
+}
+
+function endCatchGame() {
+    catchActive = false;
+    clearInterval(catchSpawner);
+    clearInterval(catchCountdown);
+    document.getElementById('catchArea').innerHTML = '';
+
+    let text = '';
+    if (catchScore >= 25) text = 'Ого! Ты настоящая снежная фея! ❄️✨';
+    else if (catchScore >= 15) text = 'Отлично! Ловкость на высоте! ❤️';
+    else if (catchScore >= 8) text = 'Хорошо! Снежинки тебя любят ❄️';
+    else text = 'Ничего! Главное — весело! ❄️😊';
+
+    document.getElementById('catchResult').textContent = `Поймано: ${catchScore}. ${text}`;
+    document.getElementById('catchStartBtn').style.display = 'none';
+    document.getElementById('catchNextBtn').style.display = 'block';
+    sfxCorrect();
+}
+
+/* ================= ИГРА 2: НАЙДИ ПОДАРОК ================= */
+let boxGiftIndex = -1;
+let boxOpened = false;
+
+function initBoxes() {
+    boxGiftIndex = Math.floor(Math.random() * 9);
+    boxOpened = false;
+    document.getElementById('boxResult').textContent = '';
+    document.getElementById('boxNextBtn').style.display = 'none';
+
+    const boxes = document.getElementById('boxes');
+    boxes.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+        const box = document.createElement('div');
+        box.className = 'box';
+        box.textContent = '🎁';
+        box.dataset.index = i;
+        box.onclick = () => openBox(i, box);
+        boxes.appendChild(box);
+    }
+}
+
+function openBox(i, box) {
+    if (boxOpened) return;
+
+    if (i === boxGiftIndex) {
+        boxOpened = true;
+        box.classList.add('gift-found', 'opened');
+        box.textContent = '💖';
+        document.getElementById('boxResult').textContent = 'Ты нашла подарок! 🎁❤️';
+        document.getElementById('boxNextBtn').style.display = 'block';
+        sfxGift();
+    } else {
+        box.classList.add('opened');
+        box.textContent = '❄️';
+        document.getElementById('boxResult').textContent = 'Не тут! Попробуй ещё ❤️';
+        sfxBox();
+    }
+}
 
 setInterval(accumulateSnow, 1800);
 setTimeout(addSnowToCards, 100);
