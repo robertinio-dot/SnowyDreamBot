@@ -118,6 +118,33 @@ body {
     padding: 35px 20px;
 }
 
+/* ПРОГРЕСС-БАР */
+#progressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: rgba(255,255,255,.1);
+    z-index: 100;
+}
+#progressBar > div {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #5bb88e, #d4a64a);
+    transition: width .5s ease;
+    box-shadow: 0 0 10px rgba(255,215,120,.6);
+}
+#progressText {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    font-size: 12px;
+    color: rgba(214,233,255,.7);
+    z-index: 100;
+    letter-spacing: .5px;
+}
+
 h1 {
     font-size: 30px;
     color: #d6e9ff;
@@ -215,6 +242,7 @@ button.auto-flash::after {
 #gift button { background: #4a9b7a; }
 #catchGame button { background: #5bb88e; }
 #boxGame button { background: #4a9b7a; }
+#decorateTree button { background: #5bb88e; }
 
 .screen { display: none; }
 .screen.active { display: block; animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
@@ -414,7 +442,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 /* Кнопка "На главную" — маленькая иконка в правом верхнем углу */
 .home-button {
     position: fixed;
-    top: 14px;
+    top: 40px;
     right: 14px;
     width: 42px !important;
     height: 42px;
@@ -451,16 +479,8 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 @keyframes flakeFall {
     to { transform: translateY(380px) rotate(180deg); }
 }
-#catchGame .game-timer {
-    font-size: 20px;
-    color: #ffe7a6;
-    margin-top: 10px;
-}
-#catchGame .game-score {
-    font-size: 26px;
-    color: #d6e9ff;
-    font-weight: bold;
-}
+#catchGame .game-timer { font-size: 20px; color: #ffe7a6; margin-top: 10px; }
+#catchGame .game-score { font-size: 26px; color: #d6e9ff; font-weight: bold; }
 
 /* ИГРА "НАЙДИ ПОДАРОК" */
 #boxGame .boxes {
@@ -479,24 +499,85 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     transition: transform .2s ease, background .2s ease;
     user-select: none;
 }
-#boxGame .box:hover {
-    transform: scale(1.06);
-    background: rgba(255,255,255,.16);
+#boxGame .box:hover { transform: scale(1.06); background: rgba(255,255,255,.16); }
+#boxGame .box.opened { background: rgba(255,215,120,.2); transform: scale(.95); }
+#boxGame .box.gift-found { background: rgba(255,215,120,.4); box-shadow: 0 0 22px rgba(255,215,120,.7); }
+#boxGame .box-text { font-size: 16px; color: #ffe7a6; margin-top: 12px; min-height: 24px; }
+
+/* НАРЯДИ ЁЛКУ */
+#decorateTree .deco-wrap {
+    position: relative;
+    width: 260px;
+    height: 320px;
+    margin: 16px auto 0;
 }
-#boxGame .box.opened {
-    background: rgba(255,215,120,.2);
-    transform: scale(.95);
+#decorateTree .deco-tree {
+    font-size: 180px;
+    line-height: 320px;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(120,255,200,.3));
 }
-#boxGame .box.gift-found {
-    background: rgba(255,215,120,.4);
-    box-shadow: 0 0 22px rgba(255,215,120,.7);
+#decorateTree .deco-slot {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    border: 2px dashed rgba(255,255,255,.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease;
 }
-#boxGame .box-text {
-    font-size: 16px;
-    color: #ffe7a6;
-    margin-top: 12px;
-    min-height: 24px;
+#decorateTree .deco-slot:hover { background: rgba(255,255,255,.2); transform: scale(1.1); }
+#decorateTree .deco-slot.filled {
+    background: rgba(255,215,120,.25);
+    border: 2px solid #ffe7a6;
+    box-shadow: 0 0 16px rgba(255,215,120,.7);
 }
+#decorateTree .deco-slot:nth-child(2) { top: 14%; left: 50%; transform: translateX(-50%); }
+#decorateTree .deco-slot:nth-child(3) { top: 32%; left: 32%; }
+#decorateTree .deco-slot:nth-child(4) { top: 32%; right: 32%; }
+#decorateTree .deco-slot:nth-child(5) { top: 52%; left: 24%; }
+#decorateTree .deco-slot:nth-child(6) { top: 52%; right: 24%; }
+#decorateTree .deco-slot:nth-child(7) { top: 72%; left: 38%; }
+#decorateTree .toys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+#decorateTree .toy {
+    font-size: 28px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2);
+    cursor: pointer;
+    transition: transform .2s ease;
+    user-select: none;
+}
+#decorateTree .toy:hover { transform: scale(1.15); }
+#decorateTree .toy.used { opacity: .3; pointer-events: none; }
+
+/* ФЕЙЕРВЕРК */
+.firework-particle {
+    position: fixed;
+    z-index: 30;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: fireworkFly var(--dur, 1.4s) ease-out forwards;
+}
+@keyframes fireworkFly {
+    from { opacity: 1; transform: translate(0, 0) scale(1); }
+    to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -507,6 +588,9 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 <div id="background"></div>
 <div id="stars"></div>
 <div id="aurora"></div>
+
+<div id="progressBar"><div id="progressFill"></div></div>
+<div id="progressText">Шаг 1 из 8</div>
 
 <div class="container">
 
@@ -681,7 +765,28 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p>Под одной из коробок спрятан подарок. Выбирай! 🎁</p>
         <div class="boxes" id="boxes"></div>
         <p id="boxResult" class="box-text"></p>
-        <button id="boxNextBtn" onclick="show('gift')" style="display:none">Забрать свой подарок 🎁</button>
+        <button id="boxNextBtn" onclick="show('decorateTree')" style="display:none">Дальше — наряди ёлку 🎄</button>
+    </div>
+</section>
+
+<!-- ИГРА 3: НАРЯДИ ЁЛКУ -->
+<section id="decorateTree" class="screen">
+    <div class="emoji">🎄</div>
+    <h1>Наряди ёлку</h1>
+    <div class="card">
+        <p>Нажимай на игрушки, чтобы повесить их на ёлку! 🎄</p>
+        <div class="deco-wrap">
+            <span class="deco-tree">🎄</span>
+            <div class="deco-slot" data-slot="0"></div>
+            <div class="deco-slot" data-slot="1"></div>
+            <div class="deco-slot" data-slot="2"></div>
+            <div class="deco-slot" data-slot="3"></div>
+            <div class="deco-slot" data-slot="4"></div>
+            <div class="deco-slot" data-slot="5"></div>
+        </div>
+        <div class="toys" id="toys"></div>
+        <p id="decoResult" class="box-text"></p>
+        <button id="decoNextBtn" onclick="show('gift')" style="display:none">Забрать свой подарок 🎁</button>
     </div>
 </section>
 
@@ -733,6 +838,51 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
+
+/* ================= ПРОГРЕСС + СОХРАНЕНИЕ ================= */
+const SCREEN_ORDER = ['home','adventure','snowman','starRiddle','riddle','quiz','quizEnd','catchGame','boxGame','decorateTree','gift','ending','letter','compliment'];
+const PROGRESS_MAP = {
+    home: 0,
+    adventure: 1,
+    snowman: 1,
+    starRiddle: 1,
+    riddle: 2,
+    quiz: 3,
+    quizEnd: 3,
+    catchGame: 4,
+    boxGame: 5,
+    decorateTree: 6,
+    gift: 7,
+    ending: 8,
+    letter: 0,
+    compliment: 0
+};
+
+function updateProgress(id) {
+    const step = PROGRESS_MAP[id] ?? 0;
+    const total = 8;
+    const pct = Math.min(100, Math.round((step / total) * 100));
+    const fill = document.getElementById('progressFill');
+    const text = document.getElementById('progressText');
+    if (fill) fill.style.width = pct + '%';
+    if (text) text.textContent = step === 0 ? 'Шаг 1 из 8' : (step === 8 ? 'Готово! 🎉' : `Шаг ${step + 1} из ${total}`);
+}
+
+function saveProgress(id) {
+    try {
+        localStorage.setItem('snowyProgress', id);
+    } catch (e) {}
+}
+
+function loadProgress() {
+    try {
+        return localStorage.getItem('snowyProgress');
+    } catch (e) { return null; }
+}
+
+function clearProgress() {
+    try { localStorage.removeItem('snowyProgress'); } catch (e) {}
+}
 
 /* ЗВУКОВЫЕ ЭФФЕКТЫ (Web Audio API) */
 let audioCtx = null;
@@ -799,6 +949,10 @@ function sfxBox() {
     playTone(440, 0.12, 'triangle', 0.12, 0);
     playTone(660, 0.14, 'triangle', 0.12, 0.10);
 }
+function sfxHang() {
+    playTone(700, 0.08, 'sine', 0.14, 0);
+    playTone(1050, 0.10, 'sine', 0.14, 0.06);
+}
 
 /* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
 function show(id) {
@@ -829,6 +983,12 @@ function show(id) {
 
     if (id === 'boxGame') initBoxes();
     if (id === 'catchGame') resetCatchUI();
+    if (id === 'decorateTree') initDecorateTree();
+
+    updateProgress(id);
+    saveProgress(id);
+
+    if (id === 'letter') sfxLetter();
 }
 
 /* 100 КОМПЛИМЕНТОВ */
@@ -1324,6 +1484,7 @@ function openGift() {
     setTimeout(() => {
         show('ending');
         launchConfetti();
+        launchFireworks();
     }, 750);
 }
 
@@ -1384,7 +1545,7 @@ function addSnowToCards() {
         card.dataset.snowReady = '1';
         card.style.setProperty('--snow-level', '0px');
         card.addEventListener('click', (e) => {
-            if (e.target.closest('button, a, input, textarea, audio')) return;
+            if (e.target.closest('button, a, input, textarea, audio, .deco-slot, .toy, .box, .flake')) return;
             shakeOffSnow(card);
         });
     });
@@ -1432,6 +1593,34 @@ function launchConfetti() {
         piece.style.fontSize = (12 + Math.random() * 16) + 'px';
         document.body.appendChild(piece);
         setTimeout(() => piece.remove(), 5200);
+    }
+}
+
+/* ФЕЙЕРВЕРК */
+function launchFireworks() {
+    const colors = ['#ffe7a6', '#7fffd4', '#ff9ecb', '#d6e9ff', '#ffd166'];
+    for (let burst = 0; burst < 5; burst++) {
+        setTimeout(() => {
+            const cx = window.innerWidth * (0.2 + Math.random() * 0.6);
+            const cy = window.innerHeight * (0.2 + Math.random() * 0.3);
+            const count = 24 + Math.floor(Math.random() * 12);
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.className = 'firework-particle';
+                const angle = (Math.PI * 2 * i) / count;
+                const dist = 60 + Math.random() * 90;
+                p.style.left = cx + 'px';
+                p.style.top = cy + 'px';
+                p.style.background = color;
+                p.style.boxShadow = `0 0 10px ${color}`;
+                p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                p.style.setProperty('--dur', (1 + Math.random() * 0.6) + 's');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1800);
+            }
+        }, burst * 350);
     }
 }
 
@@ -1486,7 +1675,6 @@ function parallaxLoop() {
 parallaxLoop();
 
 /* ================= ИГРА 1: ПОЙМАЙ СНЕЖИНКУ ================= */
-let catchTimer = null;
 let catchSpawner = null;
 let catchCountdown = null;
 let catchScore = 0;
@@ -1494,7 +1682,6 @@ let catchTime = 20;
 let catchActive = false;
 
 function resetCatchUI() {
-    clearInterval(catchTimer);
     clearInterval(catchSpawner);
     clearInterval(catchCountdown);
     catchActive = false;
@@ -1602,8 +1789,59 @@ function openBox(i, box) {
     }
 }
 
+/* ================= ИГРА 3: НАРЯДИ ЁЛКУ ================= */
+let decoFilled = 0;
+
+function initDecorateTree() {
+    decoFilled = 0;
+    const toys = document.getElementById('toys');
+    const toysList = ['🔴', '🟡', '🔵', '🟢', '🟣', '⭐'];
+    toys.innerHTML = '';
+    document.querySelectorAll('#decorateTree .deco-slot').forEach(slot => {
+        slot.classList.remove('filled');
+        slot.textContent = '';
+    });
+    toysList.forEach((emoji, i) => {
+        const t = document.createElement('div');
+        t.className = 'toy';
+        t.textContent = emoji;
+        t.dataset.emoji = emoji;
+        t.onclick = () => {
+            if (t.classList.contains('used')) return;
+            const slot = document.querySelector(`#decorateTree .deco-slot[data-slot="${decoFilled}"]`);
+            if (!slot) return;
+            slot.textContent = emoji;
+            slot.classList.add('filled');
+            t.classList.add('used');
+            decoFilled++;
+            sfxHang();
+            if (decoFilled >= 6) {
+                document.getElementById('decoResult').textContent = 'Ёлочка нарядная! Красота! 🎄✨';
+                document.getElementById('decoNextBtn').style.display = 'block';
+                sfxCorrect();
+            }
+        };
+        toys.appendChild(t);
+    });
+    document.getElementById('decoResult').textContent = '';
+    document.getElementById('decoNextBtn').style.display = 'none';
+}
+
+/* ================= ЗАПУСК: ВОССТАНОВЛЕНИЕ ПРОГРЕССА ================= */
+function restoreProgress() {
+    const saved = loadProgress();
+    if (!saved || saved === 'home') {
+        updateProgress('home');
+        return;
+    }
+    if (document.getElementById(saved)) {
+        setTimeout(() => show(saved), 400);
+    }
+}
+
 setInterval(accumulateSnow, 1800);
 setTimeout(addSnowToCards, 100);
+setTimeout(restoreProgress, 300);
 </script>
 </body>
 </html>
