@@ -713,7 +713,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 #soundVolume { width: 76px; accent-color: #b9ddff; cursor: pointer; }
 #soundLabel { color: #e8f3ff; font-size: 11px; white-space: nowrap; }
 
-/* ===== ПАСХАЛКИ (СПРЯТАННЫЕ) ===== */
+/* ===== ПАСХАЛКИ (ВИДИМЫЕ НА ТЕЛЕФОНЕ) ===== */
 #secretsButton {
     position: fixed;
     top: 40px;
@@ -799,35 +799,34 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     color: rgba(255,231,166,.8);
 }
 
-/* СПРЯТАННЫЕ ПАСХАЛКИ */
+/* СПРЯТАННЫЕ ПАСХАЛКИ — ВИДИМЫЕ КРУЖОЧКИ */
 .secret-hotspot {
     position: absolute;
     z-index: 45;
-    width: 34px;
-    height: 34px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     cursor: pointer;
-    background: transparent;
-    opacity: 0;
-    transition: opacity .3s ease;
-}
-.secret-hotspot:hover, .secret-hotspot:active {
-    opacity: .7;
-    background: rgba(255,255,255,.15);
-    box-shadow: 0 0 12px rgba(255,230,130,.6);
-}
-.secret-hotspot .secret-emoji {
-    position: absolute;
-    inset: 0;
+    background: rgba(255,255,255,.06);
+    border: 1px dashed rgba(255,255,255,.18);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    opacity: 0;
-    transition: opacity .3s ease;
+    transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
-.secret-hotspot:hover .secret-emoji,
-.secret-hotspot:active .secret-emoji {
+.secret-hotspot:active, .secret-hotspot:hover {
+    background: rgba(255,230,130,.25);
+    box-shadow: 0 0 20px rgba(255,230,130,.8);
+    transform: scale(1.1);
+}
+.secret-hotspot .secret-emoji {
+    font-size: 26px;
+    opacity: .45;
+    transition: opacity .2s ease;
+}
+.secret-hotspot:active .secret-emoji,
+.secret-hotspot:hover .secret-emoji {
     opacity: 1;
 }
 
@@ -1312,7 +1311,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     </div>
 </div>
 
-<!-- СПРЯТАННЫЕ ПАСХАЛКИ (невидимые хотспоты) -->
+<!-- СПРЯТАННЫЕ ПАСХАЛКИ (видимые кружочки) -->
 <div class="secret-hotspot" id="hs-mitten" title="?" onclick="hitHotspot('mitten')"><span class="secret-emoji">🧤</span></div>
 <div class="secret-hotspot" id="hs-heart" title="?" onclick="hitHotspot('heart')"><span class="secret-emoji">💙</span></div>
 <div class="secret-hotspot" id="hs-penguin" title="?" onclick="hitHotspot('penguin')"><span class="secret-emoji">🐧</span></div>
@@ -1361,18 +1360,18 @@ function updateSecretsBadge() {
     }
 }
 const SECRET_META = [
-    { id: 'star',       icon: '⭐', name: 'Звезда на ёлке',        hint: 'На главной, на самой ёлке (нажми 5 раз)' },
-    { id: 'snowman',    icon: '☃️', name: 'Секрет снеговика',     hint: 'На экране встречи со снеговиком (5 кликов)' },
-    { id: 'flake',      icon: '❄️', name: 'Падающая снежинка',    hint: 'Иногда падает сверху на любом экране' },
-    { id: 'globe',      icon: '🏡', name: 'Снежный шар',          hint: 'Откроется после поимки падающей снежинки' },
-    { id: 'mitten',     icon: '🧤', name: 'Потерянная варежка',   hint: 'Спрятана в углу на одном из экранов' },
-    { id: 'heart',      icon: '💙', name: 'Ледяное сердечко',     hint: 'Спрятано на экране, нажми 5 раз' },
-    { id: 'box',        icon: '🎁', name: 'Невидимый подарок',    hint: 'Иногда появляется в игре «Найди подарок»' },
-    { id: 'penguin',    icon: '🐧', name: 'Маленький пингвин',    hint: 'Прячется в углу, убегает если не поймать' },
-    { id: 'envelope',   icon: '✉️', name: 'Секретное письмо',     hint: 'Спрятано на одном из экранов' },
-    { id: 'bell',       icon: '🔔', name: 'Волшебный колокольчик',hint: 'Спрятан, нажми 3 раза' },
-    { id: 'footprints', icon: '👣', name: 'Следы на снегу',       hint: 'Спрятаны в углу на одном из экранов' },
-    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок',        hint: 'Собери 7 маленьких снежинок на разных экранах' }
+    { id: 'star',       icon: '⭐', name: 'Звезда на ёлке',        hint: 'На главной, на самой верхушке ёлки — нажми 5 раз' },
+    { id: 'snowman',    icon: '☃️', name: 'Секрет снеговика',     hint: 'На экране «Неожиданная встреча» — нажми на снеговика 5 раз' },
+    { id: 'flake',      icon: '❄️', name: 'Падающая снежинка',    hint: 'Иногда падает сверху — успей нажать!' },
+    { id: 'globe',      icon: '🏡', name: 'Снежный шар',          hint: 'Откроется после поимки падающей снежинки — встряхни 5 раз' },
+    { id: 'mitten',     icon: '🧤', name: 'Потерянная варежка',   hint: 'В левом нижнем углу экрана (наведи/нажми)' },
+    { id: 'heart',      icon: '💙', name: 'Ледяное сердечко',     hint: 'В правом верхнем углу — нажми 5 раз' },
+    { id: 'box',        icon: '🎁', name: 'Невидимый подарок',    hint: 'В игре «Найди подарок» иногда особая коробка' },
+    { id: 'penguin',    icon: '🐧', name: 'Маленький пингвин',    hint: 'В левом верхнем углу — успей нажать!' },
+    { id: 'envelope',   icon: '✉️', name: 'Секретное письмо',     hint: 'В правом нижнем углу — нажми' },
+    { id: 'bell',       icon: '🔔', name: 'Волшебный колокольчик',hint: 'В левом верхнем углу — нажми 3 раза' },
+    { id: 'footprints', icon: '👣', name: 'Следы на снегу',       hint: 'В правом нижнем углу — нажми' },
+    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок',        hint: '7 маленьких снежинок по углам и краям экрана' }
 ];
 function renderSecretsList() {
     const list = document.getElementById('secretsList');
@@ -1417,7 +1416,7 @@ function showSecretNotification(id) {
     setTimeout(() => modal.remove(), 5000);
 }
 
-/* ===== СПРЯТАННЫЕ ПАСХАЛКИ ===== */
+/* ===== ПАСХАЛКИ ===== */
 let heartTaps = 0;
 let bellTaps = 0;
 let flakesCollected = 0;
@@ -1501,11 +1500,12 @@ const helperTips = [
     'Коробок девять, а подарок один — попробуй угадать! 🎁',
     'Игрушки на ёлке можно вешать в любом порядке 🎄',
     'Не забывай стряхивать снег с карточек — он растёт! ❄️',
-    'Где-то здесь спрятано что-то особенное... ❤️',
-    'Загляни в углы экранов — там могут прятаться секреты 🔍',
-    'Нажми на кнопку 🔍 слева вверху, чтобы увидеть коллекцию секретов',
-    'Некоторые секреты открываются только после нескольких нажатий',
-    'Попробуй нажать на звезду на ёлке — вдруг что-то случится ⭐'
+    'Нажми на ⭐ на ёлке — вдруг что-то случится!',
+    'Снеговик на экране встречи что-то скрывает — нажми на него несколько раз ☃️',
+    'Иногда сверху падает снежинка — успей её поймать ❄️',
+    'Загляни в углы экрана — там спрятаны секреты 🔍',
+    'Нажми 🔍 слева вверху — там коллекция всех секретов',
+    'Некоторые секреты открываются только после нескольких нажатий'
 ];
 let helperIndex = 0;
 function helperTip() {
@@ -2081,7 +2081,6 @@ function shakeSnowGlobe() {
 }
 
 /* ===== ИГРЫ ===== */
-/* ПОЙМАЙ СНЕЖИНКУ */
 let catchSpawner = null, catchCountdown = null, catchScore = 0, catchTime = 20, catchActive = false;
 function resetCatchUI() {
     clearInterval(catchSpawner); clearInterval(catchCountdown);
@@ -2139,7 +2138,6 @@ function endCatchGame() {
     sfxCorrect();
 }
 
-/* НАЙДИ ПОДАРОК */
 let boxGiftIndex = -1, boxOpened = false;
 function initBoxes() {
     boxGiftIndex = Math.floor(Math.random() * 9);
@@ -2174,7 +2172,6 @@ function openBox(i, box) {
     }
 }
 
-/* НАРЯДИ ЁЛКУ */
 let decoFilled = 0;
 function initDecorateTree() {
     decoFilled = 0;
@@ -2211,7 +2208,6 @@ function initDecorateTree() {
     document.getElementById('decoNextBtn').style.display = 'none';
 }
 
-/* СОБЕРИ ЁЛОЧКУ */
 let puzzleOrder = [];
 function initPuzzle() {
     puzzleOrder = ['⭐', '🎄', '🎁', '❄️', '🔔', '✨'];
@@ -2248,7 +2244,6 @@ function clickPuzzle(piece) {
     }
 }
 
-/* СНЕЖНЫЙ ТИР */
 let tirSpawner = null, tirCountdown = null, tirScore = 0, tirTime = 15, tirActive = false;
 function resetTirUI() {
     clearInterval(tirSpawner); clearInterval(tirCountdown);
@@ -2305,7 +2300,6 @@ function endTirGame() {
     sfxCorrect();
 }
 
-/* НАЙДИ ПАРУ */
 let memFirst = null, memLock = false, memMatched = 0;
 function initMemory() {
     memFirst = null; memLock = false; memMatched = 0;
@@ -2354,7 +2348,6 @@ function clickMemCard(card) {
     }
 }
 
-/* ЗАГАДАЙ ЖЕЛАНИЕ */
 const wishes = [
     'Пусть этот год принесёт нам ещё больше счастливых моментов вместе ❤️',
     'Пусть сбудутся все твои самые заветные мечты ✨',
@@ -2398,7 +2391,6 @@ setTimeout(addSnowToCards, 100);
 setTimeout(restoreProgress, 300);
 updateSecretsBadge();
 
-/* снег, звёзды, метеоры, параллакс, конфетти, фейерверк */
 function createSnow() {
     const snow = document.createElement('div');
     snow.className = 'snow';
