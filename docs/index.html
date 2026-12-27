@@ -713,7 +713,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 #soundVolume { width: 76px; accent-color: #b9ddff; cursor: pointer; }
 #soundLabel { color: #e8f3ff; font-size: 11px; white-space: nowrap; }
 
-/* ===== ПАСХАЛКИ ===== */
+/* ===== ПАСХАЛКИ (СПРЯТАННЫЕ) ===== */
 #secretsButton {
     position: fixed;
     top: 40px;
@@ -746,7 +746,6 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 }
 #secretsButton .badge.show { display: block; }
 
-/* Модальное окно коллекции */
 #secretsModal {
     display: none;
     position: fixed;
@@ -790,120 +789,54 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 .secret-item.found .secret-name { color: #ffe7a6; font-weight: bold; }
 .secret-item .secret-silhouette { font-size: 24px; color: rgba(255,255,255,.2); display: block; margin-bottom: 4px; }
 
-/* Секретная варежка */
-.secret-mitten {
-    position: fixed;
+/* СПРЯТАННЫЕ ПАСХАЛКИ */
+.secret-hotspot {
+    position: absolute;
     z-index: 45;
-    font-size: 30px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
     cursor: pointer;
-    user-select: none;
-    filter: drop-shadow(0 0 8px rgba(255,230,130,.8));
-    animation: mittenFloat 3s ease-in-out infinite;
+    background: transparent;
+    opacity: 0;
+    transition: opacity .3s ease;
 }
-@keyframes mittenFloat {
-    0%,100% { transform: translateY(0) rotate(-5deg); }
-    50% { transform: translateY(-8px) rotate(5deg); }
-}
-
-/* Ледяное сердечко */
-.secret-heart {
-    position: fixed;
-    z-index: 45;
-    font-size: 26px;
-    cursor: pointer;
-    user-select: none;
-    filter: drop-shadow(0 0 8px rgba(190,225,255,.9));
-    animation: heartPulse 2s ease-in-out infinite;
-}
-@keyframes heartPulse {
-    0%,100% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-}
-.secret-heart.melted {
-    animation: heartMelt .5s ease forwards;
-}
-@keyframes heartMelt {
-    to { opacity: 0; transform: scale(1.5) translateY(-10px); }
-}
-
-/* Пингвин */
-.secret-penguin {
-    position: fixed;
-    z-index: 45;
-    font-size: 34px;
-    cursor: pointer;
-    user-select: none;
-    filter: drop-shadow(0 0 8px rgba(200,235,255,.8));
-    transition: left 1s ease, top 1s ease;
-}
-.secret-penguin.runaway {
-    animation: penguinRun 1s ease forwards;
-}
-@keyframes penguinRun {
-    to { opacity: 0; transform: translateX(-100px); }
-}
-
-/* Колокольчик */
-.secret-bell {
-    position: fixed;
-    z-index: 45;
-    font-size: 28px;
-    cursor: pointer;
-    user-select: none;
-    filter: drop-shadow(0 0 8px rgba(255,230,130,.8));
-    animation: bellRing 2s ease-in-out infinite;
-}
-@keyframes bellRing {
-    0%,100% { transform: rotate(0); }
-    25% { transform: rotate(-15deg); }
-    75% { transform: rotate(15deg); }
-}
-
-/* Следы на снегу */
-.secret-footprint {
-    position: fixed;
-    z-index: 45;
-    font-size: 20px;
-    cursor: pointer;
-    user-select: none;
+.secret-hotspot:hover, .secret-hotspot:active {
     opacity: .7;
-    filter: drop-shadow(0 0 4px rgba(200,235,255,.6));
+    background: rgba(255,255,255,.15);
+    box-shadow: 0 0 12px rgba(255,230,130,.6);
 }
-.secret-footprint:hover { opacity: 1; }
-
-/* Секретное письмо (конверт) */
-.secret-envelope {
-    position: fixed;
-    z-index: 45;
-    font-size: 26px;
-    cursor: pointer;
-    user-select: none;
-    filter: drop-shadow(0 0 8px rgba(255,230,130,.8));
-    animation: envelopeFloat 3s ease-in-out infinite;
+.secret-hotspot .secret-emoji {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity .3s ease;
 }
-@keyframes envelopeFloat {
-    0%,100% { transform: translateY(0) rotate(-4deg); }
-    50% { transform: translateY(-6px) rotate(4deg); }
-}
-
-/* 7 снежинок */
-.secret-flake-small {
-    position: fixed;
-    z-index: 45;
-    font-size: 18px;
-    cursor: pointer;
-    user-select: none;
-    opacity: .85;
-    filter: drop-shadow(0 0 6px rgba(200,235,255,.8));
-}
-.secret-flake-small.collected {
-    animation: flakeCollect .4s ease forwards;
-}
-@keyframes flakeCollect {
-    to { opacity: 0; transform: scale(2); }
+.secret-hotspot:hover .secret-emoji,
+.secret-hotspot:active .secret-emoji {
+    opacity: 1;
 }
 
-/* Секретное окно сообщения */
+/* Скрытые пасхалки на экранах — позиции */
+#hs-mitten { left: 8%; bottom: 12%; }
+#hs-heart { right: 10%; top: 16%; }
+#hs-penguin { left: 6%; top: 22%; }
+#hs-envelope { right: 8%; bottom: 18%; }
+#hs-bell { left: 12%; top: 14%; }
+#hs-footprints { right: 12%; bottom: 14%; }
+#hs-flake1 { left: 18%; top: 32%; }
+#hs-flake2 { right: 18%; top: 34%; }
+#hs-flake3 { left: 50%; bottom: 8%; transform: translateX(-50%); }
+#hs-flake4 { left: 22%; bottom: 22%; }
+#hs-flake5 { right: 22%; top: 50%; }
+#hs-flake6 { left: 8%; top: 50%; }
+#hs-flake7 { right: 8%; top: 60%; }
+
+/* Секретные окна сообщений */
 .secret-modal {
     display: none;
     position: fixed;
@@ -1370,6 +1303,21 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     </div>
 </div>
 
+<!-- СПРЯТАННЫЕ ПАСХАЛКИ (невидимые хотспоты) -->
+<div class="secret-hotspot" id="hs-mitten" title="?" onclick="hitHotspot('mitten')"><span class="secret-emoji">🧤</span></div>
+<div class="secret-hotspot" id="hs-heart" title="?" onclick="hitHotspot('heart')"><span class="secret-emoji">💙</span></div>
+<div class="secret-hotspot" id="hs-penguin" title="?" onclick="hitHotspot('penguin')"><span class="secret-emoji">🐧</span></div>
+<div class="secret-hotspot" id="hs-envelope" title="?" onclick="hitHotspot('envelope')"><span class="secret-emoji">✉️</span></div>
+<div class="secret-hotspot" id="hs-bell" title="?" onclick="hitHotspot('bell')"><span class="secret-emoji">🔔</span></div>
+<div class="secret-hotspot" id="hs-footprints" title="?" onclick="hitHotspot('footprints')"><span class="secret-emoji">👣</span></div>
+<div class="secret-hotspot" id="hs-flake1" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
+<div class="secret-hotspot" id="hs-flake2" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
+<div class="secret-hotspot" id="hs-flake3" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
+<div class="secret-hotspot" id="hs-flake4" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
+<div class="secret-hotspot" id="hs-flake5" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
+<div class="secret-hotspot" id="hs-flake6" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
+<div class="secret-hotspot" id="hs-flake7" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
+
 <script>
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -1379,7 +1327,6 @@ window.addEventListener("DOMContentLoaded", syncSfxControls);
 /* ===== СИСТЕМА СЕКРЕТОВ ===== */
 const SECRETS_TOTAL = 12;
 const SECRETS_KEY = 'snowySecrets';
-
 function loadSecrets() {
     try {
         const raw = localStorage.getItem(SECRETS_KEY);
@@ -1387,15 +1334,9 @@ function loadSecrets() {
     } catch (e) {}
     return [];
 }
-function saveSecrets(list) {
-    try { localStorage.setItem(SECRETS_KEY, JSON.stringify(list)); } catch (e) {}
-}
+function saveSecrets(list) { try { localStorage.setItem(SECRETS_KEY, JSON.stringify(list)); } catch (e) {} }
 let foundSecrets = loadSecrets();
-
-function hasSecret(id) {
-    return foundSecrets.includes(id);
-}
-
+function hasSecret(id) { return foundSecrets.includes(id); }
 function findSecret(id) {
     if (hasSecret(id)) return;
     foundSecrets.push(id);
@@ -1403,7 +1344,6 @@ function findSecret(id) {
     updateSecretsBadge();
     showSecretNotification(id);
 }
-
 function updateSecretsBadge() {
     const badge = document.getElementById('secretsBadge');
     if (badge) {
@@ -1411,22 +1351,20 @@ function updateSecretsBadge() {
         badge.classList.toggle('show', foundSecrets.length > 0);
     }
 }
-
 const SECRET_META = [
-    { id: 'star',    icon: '⭐', name: 'Звезда на ёлке' },
-    { id: 'snowman', icon: '☃️', name: 'Секрет снеговика' },
-    { id: 'flake',   icon: '❄️', name: 'Падающая снежинка' },
-    { id: 'globe',   icon: '🏡', name: 'Снежный шар' },
-    { id: 'mitten',  icon: '🧤', name: 'Потерянная варежка' },
-    { id: 'heart',   icon: '💙', name: 'Ледяное сердечко' },
-    { id: 'box',     icon: '🎁', name: 'Невидимый подарок' },
-    { id: 'penguin', icon: '🐧', name: 'Маленький пингвин' },
-    { id: 'envelope',icon: '✉️', name: 'Секретное письмо' },
-    { id: 'bell',    icon: '🔔', name: 'Волшебный колокольчик' },
-    { id: 'footprints', icon: '👣', name: 'Следы на снегу' },
-    { id: 'sevenFlakes', icon: '✨', name: 'Семь снежинок' }
+    { id: 'star',      icon: '⭐', name: 'Звезда на ёлке' },
+    { id: 'snowman',   icon: '☃️', name: 'Секрет снеговика' },
+    { id: 'flake',     icon: '❄️', name: 'Падающая снежинка' },
+    { id: 'globe',     icon: '🏡', name: 'Снежный шар' },
+    { id: 'mitten',    icon: '🧤', name: 'Потерянная варежка' },
+    { id: 'heart',     icon: '💙', name: 'Ледяное сердечко' },
+    { id: 'box',       icon: '🎁', name: 'Невидимый подарок' },
+    { id: 'penguin',   icon: '🐧', name: 'Маленький пингвин' },
+    { id: 'envelope',  icon: '✉️', name: 'Секретное письмо' },
+    { id: 'bell',      icon: '🔔', name: 'Волшебный колокольчик' },
+    { id: 'footprints',icon: '👣', name: 'Следы на снегу' },
+    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок' }
 ];
-
 function renderSecretsList() {
     const list = document.getElementById('secretsList');
     if (!list) return;
@@ -1442,15 +1380,9 @@ function renderSecretsList() {
     });
     document.getElementById('secretsCount').textContent = foundSecrets.length;
 }
-
-function openSecrets() {
-    renderSecretsList();
-    document.getElementById('secretsModal').classList.add('show');
-}
-function closeSecrets() {
-    document.getElementById('secretsModal').classList.remove('show');
-}
-
+function openSecrets() { renderSecretsList(); document.getElementById('secretsModal').classList.add('show'); }
+function closeSecrets() { document.getElementById('secretsModal').classList.remove('show'); }
+function closeSecretModal(id) { const modal = document.getElementById(id); if (modal) modal.classList.remove('show'); }
 function showSecretNotification(id) {
     const meta = SECRET_META.find(m => m.id === id);
     if (!meta) return;
@@ -1472,12 +1404,84 @@ function showSecretNotification(id) {
     setTimeout(() => modal.remove(), 5000);
 }
 
-function closeSecretModal(id) {
-    const modal = document.getElementById(id);
-    if (modal) modal.classList.remove('show');
+/* ===== СПРЯТАННЫЕ ПАСХАЛКИ ===== */
+let heartTaps = 0;
+let bellTaps = 0;
+let flakesCollected = 0;
+
+function hitHotspot(id) {
+    if (id === 'sevenFlakes') {
+        flakesCollected++;
+        sfxCatch();
+        if (flakesCollected >= 7) {
+            findSecret('sevenFlakes');
+            showMiniModal('❄️✨', 'Семь снежинок', 'Ты собрала все семь снежинок! Они сложились в слова: «Спасибо, что ты есть. ❤️»');
+        } else {
+            showMiniModal('❄️', 'Снежинка', `Собрано ${flakesCollected} из 7. Ищи остальные!`);
+        }
+        return;
+    }
+    if (id === 'heart') {
+        heartTaps++;
+        sfxClick();
+        if (heartTaps >= 5) {
+            findSecret('heart');
+            showMiniModal('💙', 'Ледяное сердечко', 'Оно растаяло и открыло послание: «Ты растопила моё сердце. ❤️»');
+        } else {
+            showMiniModal('💙', 'Ледяное сердечко', `Нажми ещё ${5 - heartTaps} раз(а), чтобы растопить.`);
+        }
+        return;
+    }
+    if (id === 'bell') {
+        bellTaps++;
+        sfxClick();
+        playTone(1200 + bellTaps * 100, 0.15, 'sine', 0.1);
+        if (bellTaps >= 3) {
+            findSecret('bell');
+            showMiniModal('🔔', 'Волшебный колокольчик', 'Колокольчик звенит: «С Новым годом, любимая! ❤️»');
+        }
+        return;
+    }
+    if (id === 'mitten') {
+        findSecret('mitten');
+        showMiniModal('🧤', 'Потерянная варежка', 'Внутри записка: «Даже в самый холодный день согревает мысль о тебе. ❤️»');
+        return;
+    }
+    if (id === 'penguin') {
+        findSecret('penguin');
+        showMiniModal('🐧', 'Маленький пингвин', 'Пингвин передаёт: «Ты — моя самая тёплая зима. ❤️»');
+        return;
+    }
+    if (id === 'envelope') {
+        findSecret('envelope');
+        showMiniModal('✉️', 'Секретное письмо', '«Иногда самое важное — это не слова, а то, что ты рядом. ❤️»');
+        return;
+    }
+    if (id === 'footprints') {
+        findSecret('footprints');
+        showMiniModal('👣', 'Следы на снегу', 'Следы ведут к сюрпризу: «Я всегда найду дорогу к тебе. ❤️»');
+        return;
+    }
 }
 
-/* ================= СНЕГОВИК-ПОМОЩНИК ================= */
+function showMiniModal(icon, title, text) {
+    sfxGift();
+    const modal = document.createElement('div');
+    modal.className = 'secret-modal show';
+    modal.innerHTML = `
+        <div class="card">
+            <div class="emoji">${icon}</div>
+            <h2>${title}</h2>
+            <p>${text}</p>
+            <button class="secondary" type="button">Закрыть ❤️</button>
+        </div>
+    `;
+    modal.querySelector('button').onclick = () => modal.remove();
+    document.body.appendChild(modal);
+    setTimeout(() => modal.remove(), 8000);
+}
+
+/* ===== СНЕГОВИК-ПОМОЩНИК ===== */
 const helperTips = [
     'Нажимай на снежинки — они любят, когда их ловят! ❄️',
     'В викторине можно менять ответ до нажатия «Ответить». 😉',
@@ -2001,10 +2005,9 @@ function tapSnowmanSecret() {
     }
 }
 
-/* ===== СЕКРЕТНАЯ СНЕЖИНКА ===== */
+/* ===== ПАДАЮЩАЯ СНЕЖИНКА ===== */
 let secretSnowflakeFound = false;
 let globeShakes = 0;
-
 function revealSecretSnowflake() {
     if (secretSnowflakeFound || document.querySelector('.secret-modal.show')) return;
     const flake = document.getElementById('hiddenSnowflake');
@@ -2060,201 +2063,325 @@ function shakeSnowGlobe() {
     }
 }
 
-/* ===== НОВЫЕ ПАСХАЛКИ (8 штук) ===== */
-
-/* 5. Потерянная варежка */
-function spawnMitten() {
-    if (hasSecret('mitten')) return;
-    if (document.querySelector('.secret-mitten')) return;
-    const m = document.createElement('div');
-    m.className = 'secret-mitten';
-    m.textContent = '🧤';
-    m.style.left = (Math.random() * 80 + 10) + 'vw';
-    m.style.top = (Math.random() * 60 + 20) + 'vh';
-    m.onclick = () => {
-        findSecret('mitten');
-        showMiniModal('🧤', 'Потерянная варежка', 'Внутри записка: «Даже в самый холодный день согревает мысль о тебе. ❤️»');
-        m.remove();
-    };
-    document.body.appendChild(m);
-    setTimeout(() => { if (m.parentNode) m.remove(); }, 15000);
+/* ===== ИГРЫ (стандартные) ===== */
+/* ПОЙМАЙ СНЕЖИНКУ */
+let catchSpawner = null, catchCountdown = null, catchScore = 0, catchTime = 20, catchActive = false;
+function resetCatchUI() {
+    clearInterval(catchSpawner); clearInterval(catchCountdown);
+    catchActive = false; catchScore = 0; catchTime = 20;
+    document.getElementById('catchScore').textContent = '0';
+    document.getElementById('catchTimer').textContent = '20';
+    document.getElementById('catchResult').textContent = '';
+    document.getElementById('catchArea').innerHTML = '';
+    document.getElementById('catchStartBtn').style.display = 'block';
+    document.getElementById('catchNextBtn').style.display = 'none';
 }
-setInterval(spawnMitten, 30000);
-setTimeout(spawnMitten, 8000);
-
-/* 6. Ледяное сердечко */
-let heartTaps = 0;
-function spawnHeart() {
-    if (hasSecret('heart')) return;
-    if (document.querySelector('.secret-heart')) return;
-    const h = document.createElement('div');
-    h.className = 'secret-heart';
-    h.textContent = '💙';
-    h.style.left = (Math.random() * 80 + 10) + 'vw';
-    h.style.top = (Math.random() * 60 + 20) + 'vh';
-    h.onclick = () => {
-        heartTaps++;
-        sfxClick();
-        if (heartTaps >= 5) {
-            h.classList.add('melted');
-            findSecret('heart');
-            showMiniModal('💙', 'Ледяное сердечко', 'Оно растаяло и открыло послание: «Ты растопила моё сердце. ❤️»');
-            setTimeout(() => h.remove(), 500);
-        }
-    };
-    document.body.appendChild(h);
-    setTimeout(() => { if (h.parentNode) h.remove(); }, 20000);
+function startCatchGame() {
+    resetCatchUI();
+    catchActive = true;
+    document.getElementById('catchStartBtn').style.display = 'none';
+    catchSpawner = setInterval(() => {
+        if (!catchActive) return;
+        const area = document.getElementById('catchArea');
+        const flake = document.createElement('div');
+        flake.className = 'flake';
+        flake.textContent = Math.random() < 0.15 ? '⭐' : '❄️';
+        const left = Math.random() * 88 + 2;
+        flake.style.left = left + '%';
+        const dur = 2.2 + Math.random() * 2;
+        flake.style.animationDuration = dur + 's';
+        flake.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!catchActive) return;
+            catchScore += flake.textContent === '⭐' ? 3 : 1;
+            document.getElementById('catchScore').textContent = catchScore;
+            sfxCatch();
+            flake.remove();
+        });
+        area.appendChild(flake);
+        setTimeout(() => flake.remove(), dur * 1000 + 100);
+    }, 420);
+    catchCountdown = setInterval(() => {
+        catchTime--;
+        document.getElementById('catchTimer').textContent = catchTime;
+        if (catchTime <= 0) endCatchGame();
+    }, 1000);
 }
-setInterval(spawnHeart, 35000);
-setTimeout(spawnHeart, 12000);
+function endCatchGame() {
+    catchActive = false;
+    clearInterval(catchSpawner); clearInterval(catchCountdown);
+    document.getElementById('catchArea').innerHTML = '';
+    let text = '';
+    if (catchScore >= 25) text = 'Ого! Ты настоящая снежная фея! ❄️✨';
+    else if (catchScore >= 15) text = 'Отлично! Ловкость на высоте! ❤️';
+    else if (catchScore >= 8) text = 'Хорошо! Снежинки тебя любят ❄️';
+    else text = 'Ничего! Главное — весело! ❄️😊';
+    document.getElementById('catchResult').textContent = `Поймано: ${catchScore}. ${text}`;
+    document.getElementById('catchStartBtn').style.display = 'none';
+    document.getElementById('catchNextBtn').style.display = 'block';
+    sfxCorrect();
+}
 
-/* 7. Невидимый подарок (в игре «Найди подарок» иногда особенная коробка) */
-function maybeSpecialBox() {
-    if (hasSecret('box')) return;
-    if (Math.random() < 0.3 && !document.querySelector('.secret-envelope')) {
-        spawnEnvelope();
+/* НАЙДИ ПОДАРОК */
+let boxGiftIndex = -1, boxOpened = false;
+function initBoxes() {
+    boxGiftIndex = Math.floor(Math.random() * 9);
+    boxOpened = false;
+    document.getElementById('boxResult').textContent = '';
+    document.getElementById('boxNextBtn').style.display = 'none';
+    const boxes = document.getElementById('boxes');
+    boxes.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+        const box = document.createElement('div');
+        box.className = 'box';
+        box.textContent = '🎁';
+        box.dataset.index = i;
+        box.onclick = () => openBox(i, box);
+        boxes.appendChild(box);
+    }
+}
+function openBox(i, box) {
+    if (boxOpened) return;
+    if (i === boxGiftIndex) {
+        boxOpened = true;
+        box.classList.add('gift-found', 'opened');
+        box.textContent = '💖';
+        document.getElementById('boxResult').textContent = 'Ты нашла подарок! 🎁❤️';
+        document.getElementById('boxNextBtn').style.display = 'block';
+        sfxGift();
+    } else {
+        box.classList.add('opened');
+        box.textContent = '❄️';
+        document.getElementById('boxResult').textContent = 'Не тут! Попробуй ещё ❤️';
+        sfxBox();
     }
 }
 
-/* 8. Маленький пингвин */
-function spawnPenguin() {
-    if (hasSecret('penguin')) return;
-    if (document.querySelector('.secret-penguin')) return;
-    const p = document.createElement('div');
-    p.className = 'secret-penguin';
-    p.textContent = '🐧';
-    p.style.left = (Math.random() * 80 + 10) + 'vw';
-    p.style.top = (Math.random() * 60 + 20) + 'vh';
-    p.onclick = () => {
-        findSecret('penguin');
-        showMiniModal('🐧', 'Маленький пингвин', 'Пингвин передаёт: «Ты — моя самая тёплая зима. ❤️»');
-        p.remove();
-    };
-    document.body.appendChild(p);
-    setTimeout(() => {
-        if (p.parentNode) {
-            p.style.left = (Math.random() * 80 + 10) + 'vw';
-            p.style.top = (Math.random() * 60 + 20) + 'vh';
+/* НАРЯДИ ЁЛКУ */
+let decoFilled = 0;
+function initDecorateTree() {
+    decoFilled = 0;
+    const toys = document.getElementById('toys');
+    const toysList = ['🔴', '🟡', '🔵', '🟢', '🟣', '⭐'];
+    toys.innerHTML = '';
+    document.querySelectorAll('#decorateTree .deco-slot').forEach(slot => {
+        slot.classList.remove('filled');
+        slot.textContent = '';
+    });
+    toysList.forEach((emoji, i) => {
+        const t = document.createElement('div');
+        t.className = 'toy';
+        t.textContent = emoji;
+        t.dataset.emoji = emoji;
+        t.onclick = () => {
+            if (t.classList.contains('used')) return;
+            const slot = document.querySelector(`#decorateTree .deco-slot[data-slot="${decoFilled}"]`);
+            if (!slot) return;
+            slot.textContent = emoji;
+            slot.classList.add('filled');
+            t.classList.add('used');
+            decoFilled++;
+            sfxHang();
+            if (decoFilled >= 6) {
+                document.getElementById('decoResult').textContent = 'Ёлочка нарядная! Красота! 🎄✨';
+                document.getElementById('decoNextBtn').style.display = 'block';
+                sfxCorrect();
+            }
+        };
+        toys.appendChild(t);
+    });
+    document.getElementById('decoResult').textContent = '';
+    document.getElementById('decoNextBtn').style.display = 'none';
+}
+
+/* СОБЕРИ ЁЛОЧКУ */
+let puzzleOrder = [];
+function initPuzzle() {
+    puzzleOrder = ['⭐', '🎄', '🎁', '❄️', '🔔', '✨'];
+    const container = document.getElementById('puzzlePieces');
+    container.innerHTML = '';
+    const shuffled = [...puzzleOrder].sort(() => Math.random() - 0.5);
+    shuffled.forEach(emoji => {
+        const piece = document.createElement('div');
+        piece.className = 'puzzle-piece';
+        piece.textContent = emoji;
+        piece.dataset.emoji = emoji;
+        piece.onclick = () => clickPuzzle(piece);
+        container.appendChild(piece);
+    });
+    document.getElementById('puzzleResult').textContent = '';
+    document.getElementById('puzzleNextBtn').style.display = 'none';
+    window.puzzleStep = 0;
+}
+function clickPuzzle(piece) {
+    if (piece.classList.contains('done')) return;
+    const expected = puzzleOrder[window.puzzleStep];
+    if (piece.dataset.emoji === expected) {
+        piece.classList.add('done');
+        window.puzzleStep++;
+        sfxCorrect();
+        if (window.puzzleStep >= puzzleOrder.length) {
+            document.getElementById('puzzleResult').textContent = 'Ёлочка собрана! Красота! 🎄✨';
+            document.getElementById('puzzleNextBtn').style.display = 'block';
         }
-    }, 3000);
-    setTimeout(() => { if (p.parentNode) p.remove(); }, 15000);
+    } else {
+        piece.classList.add('wrong');
+        sfxWrong();
+        setTimeout(() => piece.classList.remove('wrong'), 400);
+    }
 }
-setInterval(spawnPenguin, 40000);
-setTimeout(spawnPenguin, 15000);
 
-/* 9. Секретное письмо (конверт) */
-function spawnEnvelope() {
-    if (hasSecret('envelope')) return;
-    if (document.querySelector('.secret-envelope')) return;
-    const e = document.createElement('div');
-    e.className = 'secret-envelope';
-    e.textContent = '✉️';
-    e.style.left = (Math.random() * 80 + 10) + 'vw';
-    e.style.top = (Math.random() * 60 + 20) + 'vh';
-    e.onclick = () => {
-        findSecret('envelope');
-        showMiniModal('✉️', 'Секретное письмо', '«Иногда самое важное — это не слова, а то, что ты рядом. ❤️»');
-        e.remove();
-    };
-    document.body.appendChild(e);
-    setTimeout(() => { if (e.parentNode) e.remove(); }, 18000);
+/* СНЕЖНЫЙ ТИР */
+let tirSpawner = null, tirCountdown = null, tirScore = 0, tirTime = 15, tirActive = false;
+function resetTirUI() {
+    clearInterval(tirSpawner); clearInterval(tirCountdown);
+    tirActive = false; tirScore = 0; tirTime = 15;
+    document.getElementById('tirScore').textContent = '0';
+    document.getElementById('tirTimer').textContent = '15';
+    document.getElementById('tirResult').textContent = '';
+    document.getElementById('tirArea').innerHTML = '';
+    document.getElementById('tirStartBtn').style.display = 'block';
+    document.getElementById('tirNextBtn').style.display = 'none';
 }
-setInterval(spawnEnvelope, 45000);
-setTimeout(spawnEnvelope, 18000);
+function startTirGame() {
+    resetTirUI();
+    tirActive = true;
+    document.getElementById('tirStartBtn').style.display = 'none';
+    tirSpawner = setInterval(() => {
+        if (!tirActive) return;
+        const area = document.getElementById('tirArea');
+        const target = document.createElement('div');
+        target.className = 'target';
+        target.textContent = Math.random() < 0.3 ? '🎯' : '❄️';
+        target.style.left = (Math.random() * 80 + 5) + '%';
+        target.style.top = (Math.random() * 70 + 5) + '%';
+        target.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!tirActive) return;
+            tirScore += target.textContent === '🎯' ? 3 : 1;
+            document.getElementById('tirScore').textContent = tirScore;
+            sfxHit();
+            target.classList.add('hit');
+            setTimeout(() => target.remove(), 300);
+        });
+        area.appendChild(target);
+        setTimeout(() => target.remove(), 1400);
+    }, 500);
+    tirCountdown = setInterval(() => {
+        tirTime--;
+        document.getElementById('tirTimer').textContent = tirTime;
+        if (tirTime <= 0) endTirGame();
+    }, 1000);
+}
+function endTirGame() {
+    tirActive = false;
+    clearInterval(tirSpawner); clearInterval(tirCountdown);
+    document.getElementById('tirArea').innerHTML = '';
+    let text = '';
+    if (tirScore >= 20) text = 'Снайпер! 🎯✨';
+    else if (tirScore >= 12) text = 'Отличная меткость! ❤️';
+    else if (tirScore >= 6) text = 'Хорошо! Ещё немного практики ❄️';
+    else text = 'Ничего! Главное — весело! ❄️';
+    document.getElementById('tirResult').textContent = `Попаданий: ${tirScore}. ${text}`;
+    document.getElementById('tirStartBtn').style.display = 'none';
+    document.getElementById('tirNextBtn').style.display = 'block';
+    sfxCorrect();
+}
 
-/* 10. Волшебный колокольчик */
-let bellTaps = 0;
-function spawnBell() {
-    if (hasSecret('bell')) return;
-    if (document.querySelector('.secret-bell')) return;
-    const b = document.createElement('div');
-    b.className = 'secret-bell';
-    b.textContent = '🔔';
-    b.style.left = (Math.random() * 80 + 10) + 'vw';
-    b.style.top = (Math.random() * 60 + 20) + 'vh';
-    b.onclick = () => {
-        bellTaps++;
-        sfxClick();
-        playTone(1200 + bellTaps * 100, 0.15, 'sine', 0.1);
-        if (bellTaps >= 3) {
-            findSecret('bell');
-            showMiniModal('🔔', 'Волшебный колокольчик', 'Колокольчик звенит: «С Новым годом, любимая! ❤️»');
-            b.remove();
+/* НАЙДИ ПАРУ */
+let memFirst = null, memLock = false, memMatched = 0;
+function initMemory() {
+    memFirst = null; memLock = false; memMatched = 0;
+    const symbols = ['❄️', '🎄', '🎁', '⭐', '🔔', '🕯️', '🧦', '🍊'];
+    const deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('memGrid');
+    grid.innerHTML = '';
+    deck.forEach((sym, i) => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.dataset.symbol = sym;
+        card.dataset.index = i;
+        card.textContent = '❔';
+        card.onclick = () => clickMemCard(card);
+        grid.appendChild(card);
+    });
+    document.getElementById('memResult').textContent = '';
+    document.getElementById('memNextBtn').style.display = 'none';
+}
+function clickMemCard(card) {
+    if (memLock || card.classList.contains('matched') || card.classList.contains('open')) return;
+    card.classList.add('open');
+    card.textContent = card.dataset.symbol;
+    if (!memFirst) { memFirst = card; return; }
+    if (memFirst.dataset.symbol === card.dataset.symbol) {
+        memFirst.classList.add('matched');
+        card.classList.add('matched');
+        memFirst = null;
+        memMatched++;
+        sfxCorrect();
+        if (memMatched === 8) {
+            document.getElementById('memResult').textContent = 'Все пары найдены! 🃏✨';
+            document.getElementById('memNextBtn').style.display = 'block';
         }
-    };
-    document.body.appendChild(b);
-    setTimeout(() => { if (b.parentNode) b.remove(); }, 16000);
+    } else {
+        memLock = true;
+        sfxWrong();
+        setTimeout(() => {
+            memFirst.classList.remove('open');
+            card.classList.remove('open');
+            memFirst.textContent = '❔';
+            card.textContent = '❔';
+            memFirst = null;
+            memLock = false;
+        }, 700);
+    }
 }
-setInterval(spawnBell, 50000);
-setTimeout(spawnBell, 20000);
 
-/* 11. Следы на снегу */
-function spawnFootprint() {
-    if (hasSecret('footprints')) return;
-    if (document.querySelector('.secret-footprint')) return;
-    const f = document.createElement('div');
-    f.className = 'secret-footprint';
-    f.textContent = '👣';
-    f.style.left = (Math.random() * 80 + 10) + 'vw';
-    f.style.top = (Math.random() * 60 + 20) + 'vh';
-    f.onclick = () => {
-        findSecret('footprints');
-        showMiniModal('👣', 'Следы на снегу', 'Следы ведут к сюрпризу: «Я всегда найду дорогу к тебе. ❤️»');
-        f.remove();
-    };
-    document.body.appendChild(f);
-    setTimeout(() => { if (f.parentNode) f.remove(); }, 14000);
+/* ЗАГАДАЙ ЖЕЛАНИЕ */
+const wishes = [
+    'Пусть этот год принесёт нам ещё больше счастливых моментов вместе ❤️',
+    'Пусть сбудутся все твои самые заветные мечты ✨',
+    'Пусть каждый день будет наполнен улыбками и теплом 🌟',
+    'Пусть впереди нас ждёт ещё много приключений 🎄',
+    'Пусть твои глаза всегда светятся счастьем 💫',
+    'Пусть этот год будет для тебя волшебным ❄️'
+];
+function resetWish() {
+    const star = document.getElementById('wishStar');
+    star.classList.remove('lit');
+    document.getElementById('wishText').textContent = '';
+    document.getElementById('wishNextBtn').style.display = 'none';
+    window.wishIndex = Math.floor(Math.random() * wishes.length);
 }
-setInterval(spawnFootprint, 55000);
-setTimeout(spawnFootprint, 22000);
-
-/* 12. Семь снежинок */
-let flakesCollected = 0;
-function spawnSmallFlake() {
-    if (hasSecret('sevenFlakes')) return;
-    if (document.querySelector('.secret-flake-small')) return;
-    const f = document.createElement('div');
-    f.className = 'secret-flake-small';
-    f.textContent = '❄️';
-    f.style.left = (Math.random() * 85 + 5) + 'vw';
-    f.style.top = (Math.random() * 70 + 10) + 'vh';
-    f.onclick = () => {
-        flakesCollected++;
-        sfxCatch();
-        f.classList.add('collected');
-        setTimeout(() => f.remove(), 400);
-        if (flakesCollected >= 7) {
-            findSecret('sevenFlakes');
-            showMiniModal('❄️✨', 'Семь снежинок', 'Ты собрала все семь снежинок! Они сложились в слова: «Спасибо, что ты есть. ❤️»');
-        } else {
-            showMiniModal('❄️', 'Снежинка', `Собрано ${flakesCollected} из 7. Продолжай!`);
-        }
-    };
-    document.body.appendChild(f);
-    setTimeout(() => { if (f.parentNode) f.remove(); }, 16000);
-}
-setInterval(spawnSmallFlake, 25000);
-setTimeout(spawnSmallFlake, 6000);
-
-/* Мини-модалка для пасхалок */
-function showMiniModal(icon, title, text) {
+function wishStarClick() {
+    const star = document.getElementById('wishStar');
+    if (star.classList.contains('lit')) return;
+    star.classList.add('lit');
     sfxGift();
-    const modal = document.createElement('div');
-    modal.className = 'secret-modal show';
-    modal.innerHTML = `
-        <div class="card">
-            <div class="emoji">${icon}</div>
-            <h2>${title}</h2>
-            <p>${text}</p>
-            <button class="secondary" type="button">Закрыть ❤️</button>
-        </div>
-    `;
-    modal.querySelector('button').onclick = () => modal.remove();
-    document.body.appendChild(modal);
-    setTimeout(() => modal.remove(), 8000);
+    document.getElementById('wishText').textContent = wishes[window.wishIndex];
+    document.getElementById('wishNextBtn').style.display = 'block';
 }
 
-/* СНЕГОПАД */
+/* ================= ЗАПУСК ================= */
+function restoreProgress() {
+    const saved = loadProgress();
+    if (!saved || saved === 'home') { updateProgress('home'); return; }
+    if (document.getElementById(saved)) setTimeout(() => show(saved), 400);
+}
+
+setInterval(accumulateSnow, 1800);
+setTimeout(revealSecretSnowflake, 12000);
+setInterval(revealSecretSnowflake, 24000);
+document.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target?.id === 'snowGlobeBall') {
+        event.preventDefault(); shakeSnowGlobe();
+    }
+});
+setTimeout(addSnowToCards, 100);
+setTimeout(restoreProgress, 300);
+updateSecretsBadge();
+
+/* снег, звёзды, метеоры, параллакс, конфетти, фейерверк */
 function createSnow() {
     const snow = document.createElement('div');
     snow.className = 'snow';
@@ -2267,7 +2394,6 @@ function createSnow() {
 }
 setInterval(createSnow, 350);
 
-/* ЗВЁЗДЫ */
 function createStars() {
     const stars = document.getElementById('stars');
     if (!stars) return;
@@ -2286,7 +2412,6 @@ function createStars() {
 }
 createStars();
 
-/* МЕТЕОРЫ */
 function spawnMeteor() {
     const m = document.createElement('div');
     m.className = 'meteor';
@@ -2302,14 +2427,13 @@ function spawnMeteor() {
 setInterval(spawnMeteor, 7000);
 setTimeout(spawnMeteor, 2000);
 
-/* СНЕГ НА КАРТОЧКАХ */
 function addSnowToCards() {
     document.querySelectorAll('.card').forEach(card => {
         if (card.dataset.snowReady) return;
         card.dataset.snowReady = '1';
         card.style.setProperty('--snow-level', '0px');
         card.addEventListener('click', (e) => {
-            if (e.target.closest('button, a, input, textarea, audio, .deco-slot, .toy, .box, .flake, .puzzle-piece, .target, .mem-card, .wish-star')) return;
+            if (e.target.closest('button, a, input, textarea, audio, .deco-slot, .toy, .box, .flake, .puzzle-piece, .target, .mem-card, .wish-star, .secret-hotspot')) return;
             shakeOffSnow(card);
         });
     });
@@ -2397,7 +2521,6 @@ function flashButton() {
 }
 setInterval(flashButton, 4000);
 
-/* ПАРАЛЛАКС */
 let parallaxY = 0, parallaxX = 0, targetX = 0, targetY = 0;
 window.addEventListener('scroll', () => { parallaxY = window.scrollY; });
 window.addEventListener('mousemove', (e) => {
@@ -2413,328 +2536,6 @@ function parallaxLoop() {
     requestAnimationFrame(parallaxLoop);
 }
 parallaxLoop();
-
-/* ================= ИГРА 1: ПОЙМАЙ СНЕЖИНКУ ================= */
-let catchSpawner = null, catchCountdown = null, catchScore = 0, catchTime = 20, catchActive = false;
-function resetCatchUI() {
-    clearInterval(catchSpawner);
-    clearInterval(catchCountdown);
-    catchActive = false; catchScore = 0; catchTime = 20;
-    document.getElementById('catchScore').textContent = '0';
-    document.getElementById('catchTimer').textContent = '20';
-    document.getElementById('catchResult').textContent = '';
-    document.getElementById('catchArea').innerHTML = '';
-    document.getElementById('catchStartBtn').style.display = 'block';
-    document.getElementById('catchNextBtn').style.display = 'none';
-}
-function startCatchGame() {
-    resetCatchUI();
-    catchActive = true;
-    document.getElementById('catchStartBtn').style.display = 'none';
-    catchSpawner = setInterval(() => {
-        if (!catchActive) return;
-        const area = document.getElementById('catchArea');
-        const flake = document.createElement('div');
-        flake.className = 'flake';
-        flake.textContent = Math.random() < 0.15 ? '⭐' : '❄️';
-        const left = Math.random() * 88 + 2;
-        flake.style.left = left + '%';
-        const dur = 2.2 + Math.random() * 2;
-        flake.style.animationDuration = dur + 's';
-        flake.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!catchActive) return;
-            catchScore += flake.textContent === '⭐' ? 3 : 1;
-            document.getElementById('catchScore').textContent = catchScore;
-            sfxCatch();
-            flake.remove();
-        });
-        area.appendChild(flake);
-        setTimeout(() => flake.remove(), dur * 1000 + 100);
-    }, 420);
-    catchCountdown = setInterval(() => {
-        catchTime--;
-        document.getElementById('catchTimer').textContent = catchTime;
-        if (catchTime <= 0) endCatchGame();
-    }, 1000);
-}
-function endCatchGame() {
-    catchActive = false;
-    clearInterval(catchSpawner);
-    clearInterval(catchCountdown);
-    document.getElementById('catchArea').innerHTML = '';
-    let text = '';
-    if (catchScore >= 25) text = 'Ого! Ты настоящая снежная фея! ❄️✨';
-    else if (catchScore >= 15) text = 'Отлично! Ловкость на высоте! ❤️';
-    else if (catchScore >= 8) text = 'Хорошо! Снежинки тебя любят ❄️';
-    else text = 'Ничего! Главное — весело! ❄️😊';
-    document.getElementById('catchResult').textContent = `Поймано: ${catchScore}. ${text}`;
-    document.getElementById('catchStartBtn').style.display = 'none';
-    document.getElementById('catchNextBtn').style.display = 'block';
-    sfxCorrect();
-}
-
-/* ================= ИГРА 2: НАЙДИ ПОДАРОК ================= */
-let boxGiftIndex = -1, boxOpened = false;
-function initBoxes() {
-    boxGiftIndex = Math.floor(Math.random() * 9);
-    boxOpened = false;
-    document.getElementById('boxResult').textContent = '';
-    document.getElementById('boxNextBtn').style.display = 'none';
-    const boxes = document.getElementById('boxes');
-    boxes.innerHTML = '';
-    for (let i = 0; i < 9; i++) {
-        const box = document.createElement('div');
-        box.className = 'box';
-        box.textContent = '🎁';
-        box.dataset.index = i;
-        box.onclick = () => openBox(i, box);
-        boxes.appendChild(box);
-    }
-    maybeSpecialBox();
-}
-function openBox(i, box) {
-    if (boxOpened) return;
-    if (i === boxGiftIndex) {
-        boxOpened = true;
-        box.classList.add('gift-found', 'opened');
-        box.textContent = '💖';
-        document.getElementById('boxResult').textContent = 'Ты нашла подарок! 🎁❤️';
-        document.getElementById('boxNextBtn').style.display = 'block';
-        sfxGift();
-    } else {
-        box.classList.add('opened');
-        box.textContent = '❄️';
-        document.getElementById('boxResult').textContent = 'Не тут! Попробуй ещё ❤️';
-        sfxBox();
-    }
-}
-
-/* ================= ИГРА 3: НАРЯДИ ЁЛКУ ================= */
-let decoFilled = 0;
-function initDecorateTree() {
-    decoFilled = 0;
-    const toys = document.getElementById('toys');
-    const toysList = ['🔴', '🟡', '🔵', '🟢', '🟣', '⭐'];
-    toys.innerHTML = '';
-    document.querySelectorAll('#decorateTree .deco-slot').forEach(slot => {
-        slot.classList.remove('filled');
-        slot.textContent = '';
-    });
-    toysList.forEach((emoji, i) => {
-        const t = document.createElement('div');
-        t.className = 'toy';
-        t.textContent = emoji;
-        t.dataset.emoji = emoji;
-        t.onclick = () => {
-            if (t.classList.contains('used')) return;
-            const slot = document.querySelector(`#decorateTree .deco-slot[data-slot="${decoFilled}"]`);
-            if (!slot) return;
-            slot.textContent = emoji;
-            slot.classList.add('filled');
-            t.classList.add('used');
-            decoFilled++;
-            sfxHang();
-            if (decoFilled >= 6) {
-                document.getElementById('decoResult').textContent = 'Ёлочка нарядная! Красота! 🎄✨';
-                document.getElementById('decoNextBtn').style.display = 'block';
-                sfxCorrect();
-            }
-        };
-        toys.appendChild(t);
-    });
-    document.getElementById('decoResult').textContent = '';
-    document.getElementById('decoNextBtn').style.display = 'none';
-}
-
-/* ================= ИГРА 4: СОБЕРИ ЁЛОЧКУ ================= */
-let puzzleOrder = [];
-function initPuzzle() {
-    puzzleOrder = ['⭐', '🎄', '🎁', '❄️', '🔔', '✨'];
-    const container = document.getElementById('puzzlePieces');
-    container.innerHTML = '';
-    const shuffled = [...puzzleOrder].sort(() => Math.random() - 0.5);
-    shuffled.forEach(emoji => {
-        const piece = document.createElement('div');
-        piece.className = 'puzzle-piece';
-        piece.textContent = emoji;
-        piece.dataset.emoji = emoji;
-        piece.onclick = () => clickPuzzle(piece);
-        container.appendChild(piece);
-    });
-    document.getElementById('puzzleResult').textContent = '';
-    document.getElementById('puzzleNextBtn').style.display = 'none';
-    window.puzzleStep = 0;
-}
-function clickPuzzle(piece) {
-    if (piece.classList.contains('done')) return;
-    const expected = puzzleOrder[window.puzzleStep];
-    if (piece.dataset.emoji === expected) {
-        piece.classList.add('done');
-        window.puzzleStep++;
-        sfxCorrect();
-        if (window.puzzleStep >= puzzleOrder.length) {
-            document.getElementById('puzzleResult').textContent = 'Ёлочка собрана! Красота! 🎄✨';
-            document.getElementById('puzzleNextBtn').style.display = 'block';
-        }
-    } else {
-        piece.classList.add('wrong');
-        sfxWrong();
-        setTimeout(() => piece.classList.remove('wrong'), 400);
-    }
-}
-
-/* ================= ИГРА 5: СНЕЖНЫЙ ТИР ================= */
-let tirSpawner = null, tirCountdown = null, tirScore = 0, tirTime = 15, tirActive = false;
-function resetTirUI() {
-    clearInterval(tirSpawner);
-    clearInterval(tirCountdown);
-    tirActive = false; tirScore = 0; tirTime = 15;
-    document.getElementById('tirScore').textContent = '0';
-    document.getElementById('tirTimer').textContent = '15';
-    document.getElementById('tirResult').textContent = '';
-    document.getElementById('tirArea').innerHTML = '';
-    document.getElementById('tirStartBtn').style.display = 'block';
-    document.getElementById('tirNextBtn').style.display = 'none';
-}
-function startTirGame() {
-    resetTirUI();
-    tirActive = true;
-    document.getElementById('tirStartBtn').style.display = 'none';
-    tirSpawner = setInterval(() => {
-        if (!tirActive) return;
-        const area = document.getElementById('tirArea');
-        const target = document.createElement('div');
-        target.className = 'target';
-        target.textContent = Math.random() < 0.3 ? '🎯' : '❄️';
-        target.style.left = (Math.random() * 80 + 5) + '%';
-        target.style.top = (Math.random() * 70 + 5) + '%';
-        target.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!tirActive) return;
-            tirScore += target.textContent === '🎯' ? 3 : 1;
-            document.getElementById('tirScore').textContent = tirScore;
-            sfxHit();
-            target.classList.add('hit');
-            setTimeout(() => target.remove(), 300);
-        });
-        area.appendChild(target);
-        setTimeout(() => target.remove(), 1400);
-    }, 500);
-    tirCountdown = setInterval(() => {
-        tirTime--;
-        document.getElementById('tirTimer').textContent = tirTime;
-        if (tirTime <= 0) endTirGame();
-    }, 1000);
-}
-function endTirGame() {
-    tirActive = false;
-    clearInterval(tirSpawner);
-    clearInterval(tirCountdown);
-    document.getElementById('tirArea').innerHTML = '';
-    let text = '';
-    if (tirScore >= 20) text = 'Снайпер! 🎯✨';
-    else if (tirScore >= 12) text = 'Отличная меткость! ❤️';
-    else if (tirScore >= 6) text = 'Хорошо! Ещё немного практики ❄️';
-    else text = 'Ничего! Главное — весело! ❄️';
-    document.getElementById('tirResult').textContent = `Попаданий: ${tirScore}. ${text}`;
-    document.getElementById('tirStartBtn').style.display = 'none';
-    document.getElementById('tirNextBtn').style.display = 'block';
-    sfxCorrect();
-}
-
-/* ================= ИГРА 6: НАЙДИ ПАРУ ================= */
-let memFirst = null, memLock = false, memMatched = 0;
-function initMemory() {
-    memFirst = null; memLock = false; memMatched = 0;
-    const symbols = ['❄️', '🎄', '🎁', '⭐', '🔔', '🕯️', '🧦', '🍊'];
-    const deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
-    const grid = document.getElementById('memGrid');
-    grid.innerHTML = '';
-    deck.forEach((sym, i) => {
-        const card = document.createElement('div');
-        card.className = 'mem-card';
-        card.dataset.symbol = sym;
-        card.dataset.index = i;
-        card.textContent = '❔';
-        card.onclick = () => clickMemCard(card);
-        grid.appendChild(card);
-    });
-    document.getElementById('memResult').textContent = '';
-    document.getElementById('memNextBtn').style.display = 'none';
-}
-function clickMemCard(card) {
-    if (memLock || card.classList.contains('matched') || card.classList.contains('open')) return;
-    card.classList.add('open');
-    card.textContent = card.dataset.symbol;
-    if (!memFirst) { memFirst = card; return; }
-    if (memFirst.dataset.symbol === card.dataset.symbol) {
-        memFirst.classList.add('matched');
-        card.classList.add('matched');
-        memFirst = null;
-        memMatched++;
-        sfxCorrect();
-        if (memMatched === 8) {
-            document.getElementById('memResult').textContent = 'Все пары найдены! 🃏✨';
-            document.getElementById('memNextBtn').style.display = 'block';
-        }
-    } else {
-        memLock = true;
-        sfxWrong();
-        setTimeout(() => {
-            memFirst.classList.remove('open');
-            card.classList.remove('open');
-            memFirst.textContent = '❔';
-            card.textContent = '❔';
-            memFirst = null;
-            memLock = false;
-        }, 700);
-    }
-}
-
-/* ================= ИГРА 7: ЗАГАДАЙ ЖЕЛАНИЕ ================= */
-const wishes = [
-    'Пусть этот год принесёт нам ещё больше счастливых моментов вместе ❤️',
-    'Пусть сбудутся все твои самые заветные мечты ✨',
-    'Пусть каждый день будет наполнен улыбками и теплом 🌟',
-    'Пусть впереди нас ждёт ещё много приключений 🎄',
-    'Пусть твои глаза всегда светятся счастьем 💫',
-    'Пусть этот год будет для тебя волшебным ❄️'
-];
-function resetWish() {
-    const star = document.getElementById('wishStar');
-    star.classList.remove('lit');
-    document.getElementById('wishText').textContent = '';
-    document.getElementById('wishNextBtn').style.display = 'none';
-    window.wishIndex = Math.floor(Math.random() * wishes.length);
-}
-function wishStarClick() {
-    const star = document.getElementById('wishStar');
-    if (star.classList.contains('lit')) return;
-    star.classList.add('lit');
-    sfxGift();
-    document.getElementById('wishText').textContent = wishes[window.wishIndex];
-    document.getElementById('wishNextBtn').style.display = 'block';
-}
-
-/* ================= ЗАПУСК ================= */
-function restoreProgress() {
-    const saved = loadProgress();
-    if (!saved || saved === 'home') { updateProgress('home'); return; }
-    if (document.getElementById(saved)) setTimeout(() => show(saved), 400);
-}
-
-setInterval(accumulateSnow, 1800);
-setTimeout(revealSecretSnowflake, 12000);
-setInterval(revealSecretSnowflake, 24000);
-document.addEventListener('keydown', event => {
-    if ((event.key === 'Enter' || event.key === ' ') && event.target?.id === 'snowGlobeBall') {
-        event.preventDefault(); shakeSnowGlobe();
-    }
-});
-setTimeout(addSnowToCards, 100);
-setTimeout(restoreProgress, 300);
-updateSecretsBadge();
 </script>
 </body>
 </html>
