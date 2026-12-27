@@ -788,6 +788,16 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 .secret-item .secret-name { color: #d6e9ff; }
 .secret-item.found .secret-name { color: #ffe7a6; font-weight: bold; }
 .secret-item .secret-silhouette { font-size: 24px; color: rgba(255,255,255,.2); display: block; margin-bottom: 4px; }
+.secret-hint {
+    display: block;
+    font-size: 11px;
+    color: rgba(214,233,255,.65);
+    margin-top: 4px;
+    line-height: 1.3;
+}
+.secret-item.found .secret-hint {
+    color: rgba(255,231,166,.8);
+}
 
 /* СПРЯТАННЫЕ ПАСХАЛКИ */
 .secret-hotspot {
@@ -821,7 +831,6 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     opacity: 1;
 }
 
-/* Скрытые пасхалки на экранах — позиции */
 #hs-mitten { left: 8%; bottom: 12%; }
 #hs-heart { right: 10%; top: 16%; }
 #hs-penguin { left: 6%; top: 22%; }
@@ -1352,18 +1361,18 @@ function updateSecretsBadge() {
     }
 }
 const SECRET_META = [
-    { id: 'star',      icon: '⭐', name: 'Звезда на ёлке' },
-    { id: 'snowman',   icon: '☃️', name: 'Секрет снеговика' },
-    { id: 'flake',     icon: '❄️', name: 'Падающая снежинка' },
-    { id: 'globe',     icon: '🏡', name: 'Снежный шар' },
-    { id: 'mitten',    icon: '🧤', name: 'Потерянная варежка' },
-    { id: 'heart',     icon: '💙', name: 'Ледяное сердечко' },
-    { id: 'box',       icon: '🎁', name: 'Невидимый подарок' },
-    { id: 'penguin',   icon: '🐧', name: 'Маленький пингвин' },
-    { id: 'envelope',  icon: '✉️', name: 'Секретное письмо' },
-    { id: 'bell',      icon: '🔔', name: 'Волшебный колокольчик' },
-    { id: 'footprints',icon: '👣', name: 'Следы на снегу' },
-    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок' }
+    { id: 'star',       icon: '⭐', name: 'Звезда на ёлке',        hint: 'На главной, на самой ёлке (нажми 5 раз)' },
+    { id: 'snowman',    icon: '☃️', name: 'Секрет снеговика',     hint: 'На экране встречи со снеговиком (5 кликов)' },
+    { id: 'flake',      icon: '❄️', name: 'Падающая снежинка',    hint: 'Иногда падает сверху на любом экране' },
+    { id: 'globe',      icon: '🏡', name: 'Снежный шар',          hint: 'Откроется после поимки падающей снежинки' },
+    { id: 'mitten',     icon: '🧤', name: 'Потерянная варежка',   hint: 'Спрятана в углу на одном из экранов' },
+    { id: 'heart',      icon: '💙', name: 'Ледяное сердечко',     hint: 'Спрятано на экране, нажми 5 раз' },
+    { id: 'box',        icon: '🎁', name: 'Невидимый подарок',    hint: 'Иногда появляется в игре «Найди подарок»' },
+    { id: 'penguin',    icon: '🐧', name: 'Маленький пингвин',    hint: 'Прячется в углу, убегает если не поймать' },
+    { id: 'envelope',   icon: '✉️', name: 'Секретное письмо',     hint: 'Спрятано на одном из экранов' },
+    { id: 'bell',       icon: '🔔', name: 'Волшебный колокольчик',hint: 'Спрятан, нажми 3 раза' },
+    { id: 'footprints', icon: '👣', name: 'Следы на снегу',       hint: 'Спрятаны в углу на одном из экранов' },
+    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок',        hint: 'Собери 7 маленьких снежинок на разных экранах' }
 ];
 function renderSecretsList() {
     const list = document.getElementById('secretsList');
@@ -1374,8 +1383,12 @@ function renderSecretsList() {
         const item = document.createElement('div');
         item.className = 'secret-item' + (found ? ' found' : '');
         item.innerHTML = found
-            ? `<span class="secret-icon">${meta.icon}</span><span class="secret-name">${meta.name}</span>`
-            : `<span class="secret-silhouette">❔</span><span class="secret-name">???</span>`;
+            ? `<span class="secret-icon">${meta.icon}</span>
+               <span class="secret-name">${meta.name}</span>
+               <span class="secret-hint">${meta.hint}</span>`
+            : `<span class="secret-silhouette">❔</span>
+               <span class="secret-name">???</span>
+               <span class="secret-hint">${meta.hint}</span>`;
         list.appendChild(item);
     });
     document.getElementById('secretsCount').textContent = foundSecrets.length;
@@ -1488,7 +1501,11 @@ const helperTips = [
     'Коробок девять, а подарок один — попробуй угадать! 🎁',
     'Игрушки на ёлке можно вешать в любом порядке 🎄',
     'Не забывай стряхивать снег с карточек — он растёт! ❄️',
-    'Где-то здесь спрятано что-то особенное... ❤️'
+    'Где-то здесь спрятано что-то особенное... ❤️',
+    'Загляни в углы экранов — там могут прятаться секреты 🔍',
+    'Нажми на кнопку 🔍 слева вверху, чтобы увидеть коллекцию секретов',
+    'Некоторые секреты открываются только после нескольких нажатий',
+    'Попробуй нажать на звезду на ёлке — вдруг что-то случится ⭐'
 ];
 let helperIndex = 0;
 function helperTip() {
@@ -2063,7 +2080,7 @@ function shakeSnowGlobe() {
     }
 }
 
-/* ===== ИГРЫ (стандартные) ===== */
+/* ===== ИГРЫ ===== */
 /* ПОЙМАЙ СНЕЖИНКУ */
 let catchSpawner = null, catchCountdown = null, catchScore = 0, catchTime = 20, catchActive = false;
 function resetCatchUI() {
