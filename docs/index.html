@@ -247,7 +247,7 @@ button.auto-flash::after {
 #memoryGame button { background: #4a9b7a; }
 #wishGame button { background: #5bb88e; }
 
-.screen { display: none; }
+.screen { display: none; position: relative; }
 .screen.active { display: block; animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
 
 @keyframes screenIn {
@@ -713,7 +713,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 #soundVolume { width: 76px; accent-color: #b9ddff; cursor: pointer; }
 #soundLabel { color: #e8f3ff; font-size: 11px; white-space: nowrap; }
 
-/* ===== ПАСХАЛКИ (ВИДИМЫЕ НА ТЕЛЕФОНЕ) ===== */
+/* ===== ПАСХАЛКИ ===== */
 #secretsButton {
     position: fixed;
     top: 40px;
@@ -803,8 +803,8 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 .secret-hotspot {
     position: absolute;
     z-index: 45;
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     cursor: pointer;
     background: rgba(255,255,255,.06);
@@ -821,28 +821,14 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     transform: scale(1.1);
 }
 .secret-hotspot .secret-emoji {
-    font-size: 26px;
-    opacity: .45;
+    font-size: 24px;
+    opacity: .6;
     transition: opacity .2s ease;
 }
 .secret-hotspot:active .secret-emoji,
 .secret-hotspot:hover .secret-emoji {
     opacity: 1;
 }
-
-#hs-mitten { left: 8%; bottom: 12%; }
-#hs-heart { right: 10%; top: 16%; }
-#hs-penguin { left: 6%; top: 22%; }
-#hs-envelope { right: 8%; bottom: 18%; }
-#hs-bell { left: 12%; top: 14%; }
-#hs-footprints { right: 12%; bottom: 14%; }
-#hs-flake1 { left: 18%; top: 32%; }
-#hs-flake2 { right: 18%; top: 34%; }
-#hs-flake3 { left: 50%; bottom: 8%; transform: translateX(-50%); }
-#hs-flake4 { left: 22%; bottom: 22%; }
-#hs-flake5 { right: 22%; top: 50%; }
-#hs-flake6 { left: 8%; top: 50%; }
-#hs-flake7 { right: 8%; top: 60%; }
 
 /* Секретные окна сообщений */
 .secret-modal {
@@ -1020,6 +1006,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <button onclick="show('snowman')">🌲 В заснеженный парк</button>
         <button onclick="show('riddle')">🏙 На праздничную площадь</button>
     </div>
+    <div class="secret-hotspot" id="hs-mitten" title="?" onclick="hitHotspot('mitten')" style="left: 8%; bottom: 12%;"><span class="secret-emoji">🧤</span></div>
 </section>
 
 <!-- ВСТРЕЧА СО СНЕГОВИКОМ -->
@@ -1035,6 +1022,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 
         <button onclick="show('starRiddle')">❤️ Конечно, поможем!</button>
     </div>
+    <div class="secret-hotspot" id="hs-bell" title="?" onclick="hitHotspot('bell')" style="left: 12%; top: 14%;"><span class="secret-emoji">🔔</span></div>
 </section>
 
 <div id="snowmanSecretMessage" class="secret-modal">
@@ -1071,6 +1059,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 
         <p id="starResult"></p>
     </div>
+    <div class="secret-hotspot" id="hs-heart" title="?" onclick="hitHotspot('heart')" style="right: 10%; top: 16%;"><span class="secret-emoji">💙</span></div>
 </section>
 
 <!-- ЗАГАДКА -->
@@ -1083,6 +1072,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <button onclick="answerRiddle(false)">🌧 Дождь</button>
         <p id="riddleResult"></p>
     </div>
+    <div class="secret-hotspot" id="hs-footprints" title="?" onclick="hitHotspot('footprints')" style="right: 12%; bottom: 14%;"><span class="secret-emoji">👣</span></div>
 </section>
 
 <!-- ВИКТОРИНА -->
@@ -1112,6 +1102,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
             Следующий вопрос →
         </button>
     </div>
+    <div class="secret-hotspot" id="hs-penguin" title="?" onclick="hitHotspot('penguin')" style="left: 6%; top: 22%;"><span class="secret-emoji">🐧</span></div>
 </section>
 
 <!-- РЕЗУЛЬТАТ -->
@@ -1140,6 +1131,8 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <button id="catchStartBtn" onclick="startCatchGame()">Начать игру ❄️</button>
         <button id="catchNextBtn" onclick="show('boxGame')" style="display:none">Дальше — найти подарок 🎁</button>
     </div>
+    <div class="secret-hotspot" id="hs-flake1" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 18%; top: 32%;"><span class="secret-emoji">❄️</span></div>
+    <div class="secret-hotspot" id="hs-flake2" title="?" onclick="hitHotspot('sevenFlakes')" style="right: 18%; top: 34%;"><span class="secret-emoji">❄️</span></div>
 </section>
 
 <!-- ИГРА 2: НАЙДИ ПОДАРОК -->
@@ -1173,6 +1166,8 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="decoResult" class="box-text"></p>
         <button id="decoNextBtn" onclick="show('puzzleTree')" style="display:none">Дальше — собери ёлочку 🧩</button>
     </div>
+    <div class="secret-hotspot" id="hs-flake3" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 50%; bottom: 8%; transform: translateX(-50%);"><span class="secret-emoji">❄️</span></div>
+    <div class="secret-hotspot" id="hs-flake4" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 22%; bottom: 22%;"><span class="secret-emoji">❄️</span></div>
 </section>
 
 <!-- ИГРА 4: СОБЕРИ ЁЛОЧКУ -->
@@ -1185,6 +1180,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="puzzleResult" class="box-text"></p>
         <button id="puzzleNextBtn" onclick="show('snowTir')" style="display:none">Дальше — снежный тир ❄️</button>
     </div>
+    <div class="secret-hotspot" id="hs-flake5" title="?" onclick="hitHotspot('sevenFlakes')" style="right: 22%; top: 50%;"><span class="secret-emoji">❄️</span></div>
 </section>
 
 <!-- ИГРА 5: СНЕЖНЫЙ ТИР -->
@@ -1200,6 +1196,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <button id="tirStartBtn" onclick="startTirGame()">Начать игру 🎯</button>
         <button id="tirNextBtn" onclick="show('memoryGame')" style="display:none">Дальше — найди пару 🃏</button>
     </div>
+    <div class="secret-hotspot" id="hs-flake6" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 8%; top: 50%;"><span class="secret-emoji">❄️</span></div>
 </section>
 
 <!-- ИГРА 6: НАЙДИ ПАРУ -->
@@ -1212,6 +1209,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="memResult" class="box-text"></p>
         <button id="memNextBtn" onclick="show('wishGame')" style="display:none">Дальше — загадай желание 🌟</button>
     </div>
+    <div class="secret-hotspot" id="hs-flake7" title="?" onclick="hitHotspot('sevenFlakes')" style="right: 8%; top: 60%;"><span class="secret-emoji">❄️</span></div>
 </section>
 
 <!-- ИГРА 7: ЗАГАДАЙ ЖЕЛАНИЕ -->
@@ -1311,21 +1309,6 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     </div>
 </div>
 
-<!-- СПРЯТАННЫЕ ПАСХАЛКИ (видимые кружочки) -->
-<div class="secret-hotspot" id="hs-mitten" title="?" onclick="hitHotspot('mitten')"><span class="secret-emoji">🧤</span></div>
-<div class="secret-hotspot" id="hs-heart" title="?" onclick="hitHotspot('heart')"><span class="secret-emoji">💙</span></div>
-<div class="secret-hotspot" id="hs-penguin" title="?" onclick="hitHotspot('penguin')"><span class="secret-emoji">🐧</span></div>
-<div class="secret-hotspot" id="hs-envelope" title="?" onclick="hitHotspot('envelope')"><span class="secret-emoji">✉️</span></div>
-<div class="secret-hotspot" id="hs-bell" title="?" onclick="hitHotspot('bell')"><span class="secret-emoji">🔔</span></div>
-<div class="secret-hotspot" id="hs-footprints" title="?" onclick="hitHotspot('footprints')"><span class="secret-emoji">👣</span></div>
-<div class="secret-hotspot" id="hs-flake1" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
-<div class="secret-hotspot" id="hs-flake2" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
-<div class="secret-hotspot" id="hs-flake3" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
-<div class="secret-hotspot" id="hs-flake4" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
-<div class="secret-hotspot" id="hs-flake5" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
-<div class="secret-hotspot" id="hs-flake6" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
-<div class="secret-hotspot" id="hs-flake7" title="?" onclick="hitHotspot('sevenFlakes')"><span class="secret-emoji">❄️</span></div>
-
 <script>
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -1364,14 +1347,14 @@ const SECRET_META = [
     { id: 'snowman',    icon: '☃️', name: 'Секрет снеговика',     hint: 'На экране «Неожиданная встреча» — нажми на снеговика 5 раз' },
     { id: 'flake',      icon: '❄️', name: 'Падающая снежинка',    hint: 'Иногда падает сверху — успей нажать!' },
     { id: 'globe',      icon: '🏡', name: 'Снежный шар',          hint: 'Откроется после поимки падающей снежинки — встряхни 5 раз' },
-    { id: 'mitten',     icon: '🧤', name: 'Потерянная варежка',   hint: 'В левом нижнем углу экрана (наведи/нажми)' },
-    { id: 'heart',      icon: '💙', name: 'Ледяное сердечко',     hint: 'В правом верхнем углу — нажми 5 раз' },
+    { id: 'mitten',     icon: '🧤', name: 'Потерянная варежка',   hint: 'На экране «Наш маленький мир» (adventure), в углу' },
+    { id: 'heart',      icon: '💙', name: 'Ледяное сердечко',     hint: 'На экране «Тайна звёздочки», в правом верхнем углу — нажми 5 раз' },
     { id: 'box',        icon: '🎁', name: 'Невидимый подарок',    hint: 'В игре «Найди подарок» иногда особая коробка' },
-    { id: 'penguin',    icon: '🐧', name: 'Маленький пингвин',    hint: 'В левом верхнем углу — успей нажать!' },
-    { id: 'envelope',   icon: '✉️', name: 'Секретное письмо',     hint: 'В правом нижнем углу — нажми' },
-    { id: 'bell',       icon: '🔔', name: 'Волшебный колокольчик',hint: 'В левом верхнем углу — нажми 3 раза' },
-    { id: 'footprints', icon: '👣', name: 'Следы на снегу',       hint: 'В правом нижнем углу — нажми' },
-    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок',        hint: '7 маленьких снежинок по углам и краям экрана' }
+    { id: 'penguin',    icon: '🐧', name: 'Маленький пингвин',    hint: 'На экране викторины, в левом верхнем углу' },
+    { id: 'envelope',   icon: '✉️', name: 'Секретное письмо',     hint: 'На экране «Найди подарок», в правом нижнем углу' },
+    { id: 'bell',       icon: '🔔', name: 'Волшебный колокольчик',hint: 'На экране встречи со снеговиком, в левом верхнем углу — нажми 3 раза' },
+    { id: 'footprints', icon: '👣', name: 'Следы на снегу',       hint: 'На экране «Первая загадка», в правом нижнем углу' },
+    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок',        hint: '7 маленьких снежинок на разных игровых экранах' }
 ];
 function renderSecretsList() {
     const list = document.getElementById('secretsList');
