@@ -773,6 +773,40 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ПАНЕЛЬ ЗВУКОВ */
+#soundControls {
+    position: fixed;
+    left: 12px;
+    bottom: 14px;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border: 1px solid rgba(220,240,255,.25);
+    border-radius: 22px;
+    background: rgba(8,20,38,.78);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 18px rgba(0,0,0,.2);
+}
+#soundToggle {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    font-size: 17px;
+    background: rgba(255,255,255,.13);
+}
+#soundVolume {
+    width: 76px;
+    accent-color: #b9ddff;
+    cursor: pointer;
+}
+#soundLabel { color: #e8f3ff; font-size: 11px; white-space: nowrap; }
+
 </style>
 </head>
 
@@ -788,6 +822,12 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 
 <div id="progressBar"><div id="progressFill"></div></div>
 <div id="progressText">Шаг 1 из 12</div>
+
+<div id="soundControls" aria-label="Настройки звуков">
+    <button id="soundToggle" type="button" onclick="toggleSfx()" title="Включить или выключить звуки">🔊</button>
+    <span id="soundLabel">Звуки</span>
+    <input id="soundVolume" type="range" min="0" max="100" value="55" aria-label="Громкость звуков" oninput="setSfxVolume(this.value)">
+</div>
 
 <div class="container">
 
@@ -1091,6 +1131,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
+window.addEventListener("DOMContentLoaded", syncSfxControls);
 
 /* СНЕГОВИК-ПОМОЩНИК */
 const helperTips = [
@@ -1184,19 +1225,27 @@ function loadProgress() {
 
 /* ЗВУКОВЫЕ ЭФФЕКТЫ (Web Audio API) */
 let audioCtx = null;
+let sfxEnabled = true;
+let sfxVolume = 0.55;
+
+try {
+    const savedSfx = localStorage.getItem('snowySfxEnabled');
+    if (savedSfx !== null) sfxEnabled = savedSfx === 'true';
+    const savedVolume = localStorage.getItem('snowySfxVolume');
+    if (savedVolume !== null) sfxVolume = Math.max(0, Math.min(1, Number(savedVolume)));
+} catch (e) {}
 
 function getAudioCtx() {
     if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
 }
 
 function playTone(freq, duration = 0.15, type = 'sine', volume = 0.15, delay = 0) {
+    if (!sfxEnabled || sfxVolume <= 0) return;
     const ctx = getAudioCtx();
     if (!ctx) return;
     const osc = ctx.createOscillator();
@@ -1204,8 +1253,9 @@ function playTone(freq, duration = 0.15, type = 'sine', volume = 0.15, delay = 0
     osc.type = type;
     osc.frequency.value = freq;
     const start = ctx.currentTime + delay;
+    const peak = Math.max(0.0001, volume * sfxVolume);
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(volume, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -1213,52 +1263,106 @@ function playTone(freq, duration = 0.15, type = 'sine', volume = 0.15, delay = 0
     osc.stop(start + duration + 0.05);
 }
 
-function sfxClick() { playTone(660, 0.08, 'triangle', 0.12); }
-function sfxSelect() { playTone(520, 0.10, 'sine', 0.14); }
+/* Тихий шум — для шелеста бумаги и стряхивания снега. */
+function playSoftNoise(duration = 0.22, volume = 0.035, filterFrequency = 1800) {
+    if (!sfxEnabled || sfxVolume <= 0) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const source = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    filter.type = 'lowpass';
+    filter.frequency.value = filterFrequency;
+    gain.gain.setValueAtTime(volume * sfxVolume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+}
+
+function syncSfxControls() {
+    const toggle = document.getElementById('soundToggle');
+    const slider = document.getElementById('soundVolume');
+    const label = document.getElementById('soundLabel');
+    if (toggle) toggle.textContent = sfxEnabled ? '🔊' : '🔇';
+    if (slider) slider.value = String(Math.round(sfxVolume * 100));
+    if (label) label.textContent = sfxEnabled ? 'Звуки' : 'Выключены';
+}
+function toggleSfx() {
+    sfxEnabled = !sfxEnabled;
+    try { localStorage.setItem('snowySfxEnabled', String(sfxEnabled)); } catch (e) {}
+    syncSfxControls();
+    if (sfxEnabled) sfxSelect();
+}
+function setSfxVolume(value) {
+    sfxVolume = Math.max(0, Math.min(1, Number(value) / 100));
+    try { localStorage.setItem('snowySfxVolume', String(sfxVolume)); } catch (e) {}
+}
+
+function sfxClick() { playTone(740, 0.045, 'sine', 0.045); }
+function sfxSelect() { playTone(587, 0.09, 'sine', 0.075); playTone(784, 0.12, 'sine', 0.055, 0.055); }
+function sfxTransition() {
+    playTone(659, 0.16, 'sine', 0.055, 0);
+    playTone(880, 0.20, 'sine', 0.05, 0.075);
+    playTone(1175, 0.25, 'sine', 0.04, 0.15);
+}
 function sfxCorrect() {
-    playTone(660, 0.12, 'sine', 0.16, 0);
-    playTone(880, 0.16, 'sine', 0.16, 0.10);
-    playTone(1100, 0.22, 'sine', 0.14, 0.22);
+    playTone(659, 0.12, 'sine', 0.09, 0);
+    playTone(880, 0.16, 'sine', 0.085, 0.10);
+    playTone(1175, 0.24, 'sine', 0.075, 0.22);
 }
 function sfxWrong() {
-    playTone(300, 0.18, 'sawtooth', 0.12, 0);
-    playTone(220, 0.24, 'sawtooth', 0.12, 0.12);
+    playTone(330, 0.13, 'sine', 0.055, 0);
+    playTone(277, 0.16, 'sine', 0.045, 0.10);
 }
 function sfxGift() {
-    playTone(523, 0.12, 'triangle', 0.14, 0);
-    playTone(659, 0.12, 'triangle', 0.14, 0.10);
-    playTone(784, 0.12, 'triangle', 0.14, 0.20);
-    playTone(1046, 0.30, 'triangle', 0.16, 0.30);
+    playTone(523, 0.16, 'sine', 0.075, 0);
+    playTone(659, 0.16, 'sine', 0.075, 0.10);
+    playTone(784, 0.18, 'sine', 0.07, 0.20);
+    playTone(1046, 0.38, 'sine', 0.085, 0.31);
+    playTone(1318, 0.42, 'sine', 0.045, 0.42);
 }
-function sfxSnow() { playTone(1200, 0.06, 'sine', 0.08); }
+function sfxSnow() {
+    playSoftNoise(0.28, 0.045, 2400);
+    playTone(1175, 0.12, 'sine', 0.035, 0.04);
+    playTone(1568, 0.16, 'sine', 0.03, 0.13);
+}
 function sfxCompliment() {
-    playTone(784, 0.10, 'sine', 0.14, 0);
-    playTone(988, 0.14, 'sine', 0.14, 0.08);
+    playTone(784, 0.11, 'sine', 0.075, 0);
+    playTone(988, 0.16, 'sine', 0.07, 0.09);
 }
 function sfxLetter() {
-    playTone(587, 0.12, 'triangle', 0.12, 0);
-    playTone(698, 0.14, 'triangle', 0.12, 0.10);
+    playSoftNoise(0.42, 0.045, 1300);
+    playTone(587, 0.14, 'triangle', 0.045, 0.12);
+    playTone(698, 0.18, 'sine', 0.04, 0.23);
 }
 function sfxCatch() {
-    playTone(880, 0.08, 'sine', 0.14, 0);
-    playTone(1320, 0.10, 'sine', 0.12, 0.05);
+    playTone(880, 0.08, 'sine', 0.07, 0);
+    playTone(1320, 0.12, 'sine', 0.06, 0.05);
 }
 function sfxBox() {
-    playTone(440, 0.12, 'triangle', 0.12, 0);
-    playTone(660, 0.14, 'triangle', 0.12, 0.10);
+    playSoftNoise(0.16, 0.025, 900);
+    playTone(440, 0.12, 'triangle', 0.06, 0.04);
+    playTone(660, 0.16, 'sine', 0.06, 0.14);
 }
 function sfxHang() {
-    playTone(700, 0.08, 'sine', 0.14, 0);
-    playTone(1050, 0.10, 'sine', 0.14, 0.06);
+    playTone(700, 0.10, 'sine', 0.06, 0);
+    playTone(1050, 0.15, 'sine', 0.055, 0.07);
 }
 function sfxHit() {
-    playTone(900, 0.08, 'square', 0.12, 0);
-    playTone(1200, 0.10, 'square', 0.10, 0.06);
+    playTone(900, 0.07, 'triangle', 0.055, 0);
+    playTone(1200, 0.09, 'sine', 0.045, 0.05);
 }
 
 /* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
 function show(id) {
-    sfxClick();
+    sfxTransition();
     document.querySelectorAll('.screen').forEach(screen => {
         screen.classList.remove('active');
     });
