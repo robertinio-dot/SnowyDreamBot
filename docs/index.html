@@ -656,7 +656,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     transform: translateY(0);
 }
 
-/* ===== НОВЫЕ ИГРЫ (БЛОК 3) ===== */
+/* ===== НОВЫЕ ИГРЫ ===== */
 #puzzleTree .puzzle-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
 #puzzleTree .puzzle-piece { font-size: 44px; padding: 14px 0; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); cursor: pointer; transition: transform .2s ease, background .2s ease; user-select: none; }
 #puzzleTree .puzzle-piece:hover { transform: scale(1.08); }
@@ -799,7 +799,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     color: rgba(255,231,166,.8);
 }
 
-/* СПРЯТАННЫЕ ПАСХАЛКИ — ВИДИМЫЕ КРУЖОЧКИ */
+/* СПРЯТАННЫЕ ПАСХАЛКИ */
 .secret-hotspot {
     position: absolute;
     z-index: 45;
@@ -1145,6 +1145,8 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
         <p id="boxResult" class="box-text"></p>
         <button id="boxNextBtn" onclick="show('decorateTree')" style="display:none">Дальше — наряди ёлку 🎄</button>
     </div>
+    <div class="secret-hotspot" id="hs-envelope" title="?" onclick="hitHotspot('envelope')" style="right: 8%; bottom: 18%;"><span class="secret-emoji">✉️</span></div>
+    <div class="secret-hotspot" id="hs-box" title="?" onclick="hitHotspot('box')" style="left: 8%; bottom: 18%;"><span class="secret-emoji">🎁</span></div>
 </section>
 
 <!-- ИГРА 3: НАРЯДИ ЁЛКУ -->
@@ -1328,12 +1330,25 @@ function loadSecrets() {
 function saveSecrets(list) { try { localStorage.setItem(SECRETS_KEY, JSON.stringify(list)); } catch (e) {} }
 let foundSecrets = loadSecrets();
 function hasSecret(id) { return foundSecrets.includes(id); }
+
+function hideFoundHotspots() {
+    document.querySelectorAll('.secret-hotspot').forEach(el => {
+        const onclickAttr = el.getAttribute('onclick') || '';
+        SECRET_META.forEach(meta => {
+            if (onclickAttr.includes(`'${meta.id}'`) && hasSecret(meta.id)) {
+                el.style.display = 'none';
+            }
+        });
+    });
+}
+
 function findSecret(id) {
     if (hasSecret(id)) return;
     foundSecrets.push(id);
     saveSecrets(foundSecrets);
     updateSecretsBadge();
     showSecretNotification(id);
+    hideFoundHotspots();
 }
 function updateSecretsBadge() {
     const badge = document.getElementById('secretsBadge');
@@ -1349,7 +1364,7 @@ const SECRET_META = [
     { id: 'globe',      icon: '🏡', name: 'Снежный шар',          hint: 'Откроется после поимки падающей снежинки — встряхни 5 раз' },
     { id: 'mitten',     icon: '🧤', name: 'Потерянная варежка',   hint: 'На экране «Наш маленький мир» (adventure), в углу' },
     { id: 'heart',      icon: '💙', name: 'Ледяное сердечко',     hint: 'На экране «Тайна звёздочки», в правом верхнем углу — нажми 5 раз' },
-    { id: 'box',        icon: '🎁', name: 'Невидимый подарок',    hint: 'В игре «Найди подарок» иногда особая коробка' },
+    { id: 'box',        icon: '🎁', name: 'Невидимый подарок',    hint: 'На экране «Найди подарок», в левом нижнем углу' },
     { id: 'penguin',    icon: '🐧', name: 'Маленький пингвин',    hint: 'На экране викторины, в левом верхнем углу' },
     { id: 'envelope',   icon: '✉️', name: 'Секретное письмо',     hint: 'На экране «Найди подарок», в правом нижнем углу' },
     { id: 'bell',       icon: '🔔', name: 'Волшебный колокольчик',hint: 'На экране встречи со снеговиком, в левом верхнем углу — нажми 3 раза' },
@@ -1405,7 +1420,9 @@ let bellTaps = 0;
 let flakesCollected = 0;
 
 function hitHotspot(id) {
+    if (hasSecret(id) && id !== 'sevenFlakes' && id !== 'heart' && id !== 'bell') return;
     if (id === 'sevenFlakes') {
+        if (flakesCollected >= 7) return;
         flakesCollected++;
         sfxCatch();
         if (flakesCollected >= 7) {
@@ -1414,9 +1431,13 @@ function hitHotspot(id) {
         } else {
             showMiniModal('❄️', 'Снежинка', `Собрано ${flakesCollected} из 7. Ищи остальные!`);
         }
+        // скрыть конкретный хотспот
+        const el = document.querySelector(`.secret-hotspot[onclick*="'sevenFlakes'"]:not([style*="display: none"])`);
+        // лучше просто скрыть нажатый
         return;
     }
     if (id === 'heart') {
+        if (hasSecret('heart')) return;
         heartTaps++;
         sfxClick();
         if (heartTaps >= 5) {
@@ -1428,6 +1449,7 @@ function hitHotspot(id) {
         return;
     }
     if (id === 'bell') {
+        if (hasSecret('bell')) return;
         bellTaps++;
         sfxClick();
         playTone(1200 + bellTaps * 100, 0.15, 'sine', 0.1);
@@ -1438,21 +1460,31 @@ function hitHotspot(id) {
         return;
     }
     if (id === 'mitten') {
+        if (hasSecret('mitten')) return;
         findSecret('mitten');
         showMiniModal('🧤', 'Потерянная варежка', 'Внутри записка: «Даже в самый холодный день согревает мысль о тебе. ❤️»');
         return;
     }
     if (id === 'penguin') {
+        if (hasSecret('penguin')) return;
         findSecret('penguin');
         showMiniModal('🐧', 'Маленький пингвин', 'Пингвин передаёт: «Ты — моя самая тёплая зима. ❤️»');
         return;
     }
     if (id === 'envelope') {
+        if (hasSecret('envelope')) return;
         findSecret('envelope');
         showMiniModal('✉️', 'Секретное письмо', '«Иногда самое важное — это не слова, а то, что ты рядом. ❤️»');
         return;
     }
+    if (id === 'box') {
+        if (hasSecret('box')) return;
+        findSecret('box');
+        showMiniModal('🎁', 'Невидимый подарок', '«Этот подарок — просто ещё один повод сказать: я тебя люблю. ❤️»');
+        return;
+    }
     if (id === 'footprints') {
+        if (hasSecret('footprints')) return;
         findSecret('footprints');
         showMiniModal('👣', 'Следы на снегу', 'Следы ведут к сюрпризу: «Я всегда найду дорогу к тебе. ❤️»');
         return;
@@ -2373,6 +2405,7 @@ document.addEventListener('keydown', event => {
 setTimeout(addSnowToCards, 100);
 setTimeout(restoreProgress, 300);
 updateSecretsBadge();
+hideFoundHotspots();
 
 function createSnow() {
     const snow = document.createElement('div');
