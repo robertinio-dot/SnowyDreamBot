@@ -2548,7 +2548,7 @@ function wishStarClick() {
 
 /* ================= 3D СНЕЖНЫЙ ЗАБЕГ ================= */
 let snowRunScene, snowRunCamera, snowRunRenderer;
-let snowRunPlayer, snowRunPlayerLight;
+let snowRunPlayer;
 let snowRunZombies = [];
 let snowRunHearts = [];
 let snowRunBonuses = [];
@@ -2570,7 +2570,11 @@ let snowRunState = {
     zombiesSpawned: 0,
     freezeTimer: 0,
     shield: 0,
-    boostTimer: 0
+    boostTimer: 0,
+    critChance: 0.1,
+    critMult: 1.5,
+    regen: 0,
+    magnet: 1
 };
 let snowRunJoystick = { active: false, dx: 0, dy: 0, pointerId: null };
 let snowRunCurrentLevel = 1;
@@ -2591,6 +2595,7 @@ function prepareSnowRun() {
     if (!window.THREE) {
         document.getElementById('snowRunOverlayTitle').textContent = '3D недоступно';
         document.getElementById('snowRunOverlayText').textContent = 'Не удалось загрузить Three.js. Проверь интернет и обнови страницу.';
+        document.getElementById('snowRunOverlay').classList.add('show');
         return;
     }
     if (!snowRunRenderer) initSnowRunScene();
@@ -2609,7 +2614,11 @@ function prepareSnowRun() {
         zombiesSpawned: 0,
         freezeTimer: 0,
         shield: 0,
-        boostTimer: 0
+        boostTimer: 0,
+        critChance: 0.1,
+        critMult: 1.5,
+        regen: 0,
+        magnet: 1
     };
     updateSnowRunHUD();
     document.getElementById('snowRunOverlayTitle').textContent = 'Снежный забег';
@@ -2641,14 +2650,12 @@ function initSnowRunScene() {
     dir.position.set(5, 12, 6);
     snowRunScene.add(dir);
 
-    // Снежная площадка
     const groundGeo = new THREE.CircleGeometry(18, 64);
     const groundMat = new THREE.MeshStandardMaterial({ color: 0xdfeefc, roughness: 0.9 });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
     snowRunScene.add(ground);
 
-    // Ёлки по краям
     const treeMat = new THREE.MeshStandardMaterial({ color: 0x2f7a5c, roughness: 0.8 });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5b3a1a });
     for (let i = 0; i < 10; i++) {
@@ -2665,7 +2672,6 @@ function initSnowRunScene() {
         snowRunTrees.push({ trunk, crown });
     }
 
-    // Игрок
     snowRunPlayer = new THREE.Group();
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0x4a9b7a, roughness: 0.6 });
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 0.9, 4, 12), bodyMat);
@@ -2684,7 +2690,6 @@ function initSnowRunScene() {
     snowRunPlayer.position.set(0, 0, 0);
     snowRunScene.add(snowRunPlayer);
 
-    // Снег
     const snowGeo = new THREE.BufferGeometry();
     const snowCount = 300;
     const positions = new Float32Array(snowCount * 3);
@@ -2699,7 +2704,6 @@ function initSnowRunScene() {
     snow.name = 'snowPoints';
     snowRunScene.add(snow);
 
-    // Обновление размера
     function resize() {
         if (!snowRunRenderer) return;
         const w = shell.clientWidth, h = shell.clientHeight;
@@ -2709,7 +2713,6 @@ function initSnowRunScene() {
     }
     window.addEventListener('resize', resize);
 
-    // Джойстик
     const joy = document.getElementById('snowJoy');
     const knob = document.getElementById('snowJoyKnob');
     const joyRadius = 40;
@@ -2754,6 +2757,7 @@ function initSnowRunScene() {
 
 function startSnowRun() {
     if (!window.THREE) return;
+    if (!snowRunRenderer) initSnowRunScene();
     snowRunRunning = true;
     snowRunLastTime = performance.now();
     snowRunJoystick.dx = 0;
@@ -2846,12 +2850,12 @@ function snowRunLoop(now) {
     const dt = Math.min(0.05, (now - snowRunLastTime) / 1000);
     snowRunLastTime = now;
 
-    // Управление
     const dx = snowRunJoystick.dx;
     const dy = snowRunJoystick.dy;
     if (snowRunPlayer) {
-        snowRunPlayer.position.x += dx * snowRunState.speed * dt;
-        snowRunPlayer.position.z += dy * snowRunState.speed * dt;
+        const speedMult = snowRunState.boostTimer > 0 ? 1.6 : 1;
+        snowRunPlayer.position.x += dx * snowRunState.speed * speedMult * dt;
+        snowRunPlayer.position.z += dy * snowRunState.speed * speedMult * dt;
         const r = Math.hypot(snowRunPlayer.position.x, snowRunPlayer.position.z);
         if (r > 15) {
             snowRunPlayer.position.x = (snowRunPlayer.position.x / r) * 15;
@@ -2862,12 +2866,10 @@ function snowRunLoop(now) {
         }
     }
 
-    // Камера
     snowRunCamera.position.x = (snowRunPlayer ? snowRunPlayer.position.x : 0) * 0.4;
     snowRunCamera.position.z = 12 + (snowRunPlayer ? snowRunPlayer.position.z : 0) * 0.4;
     snowRunCamera.lookAt(snowRunPlayer ? snowRunPlayer.position.x : 0, 1, snowRunPlayer ? snowRunPlayer.position.z : 0);
 
-    // Спавн зомби
     snowRunState.spawnTimer -= dt;
     if (snowRunState.spawnTimer <= 0 && snowRunState.zombiesSpawned < snowRunState.zombiesToSpawn) {
         spawnZombieSnowRun();
@@ -2875,16 +2877,17 @@ function snowRunLoop(now) {
         snowRunState.spawnTimer = snowRunState.spawnInterval;
     }
 
-    // Бонусы
     if (Math.random() < dt * 0.15 && snowRunBonuses.length < 2) {
         spawnBonusSnowRun();
     }
 
-    // Заморозка
     if (snowRunState.freezeTimer > 0) snowRunState.freezeTimer -= dt;
     if (snowRunState.boostTimer > 0) snowRunState.boostTimer -= dt;
+    if (snowRunState.shield > 0) snowRunState.shield -= dt;
+    if (snowRunState.regen > 0) {
+        snowRunState.hp = Math.min(snowRunState.maxHp, snowRunState.hp + snowRunState.regen * dt);
+    }
 
-    // Атака
     snowRunState.attackCooldown -= dt;
     if (snowRunState.attackCooldown <= 0) {
         let nearest = null;
@@ -2894,8 +2897,12 @@ function snowRunLoop(now) {
             if (d < nearestDist) { nearestDist = d; nearest = z; }
         });
         if (nearest && nearestDist < snowRunState.attackRange) {
-            nearest.userData.hp -= snowRunState.damage;
+            let dmg = snowRunState.damage;
+            let crit = Math.random() < snowRunState.critChance;
+            if (crit) dmg *= snowRunState.critMult;
+            nearest.userData.hp -= dmg;
             sfxHit();
+            if (crit) showSnowRunMsg('Крит! 💥');
             snowRunState.attackCooldown = 0.45;
             if (nearest.userData.hp <= 0) {
                 snowRunScene.remove(nearest);
@@ -2905,7 +2912,6 @@ function snowRunLoop(now) {
         }
     }
 
-    // Зомби идут к игроку
     const freezeFactor = snowRunState.freezeTimer > 0 ? 0.2 : 1;
     snowRunZombies.forEach(z => {
         const dx2 = snowRunPlayer.position.x - z.position.x;
@@ -2915,18 +2921,17 @@ function snowRunLoop(now) {
         z.position.z += (dz2 / dist) * z.userData.speed * freezeFactor * dt;
         if (dist < 1.1) {
             if (snowRunState.shield > 0) {
-                snowRunState.shield -= dt;
+                // щит
             } else {
                 snowRunState.hp -= z.userData.damage * dt;
             }
         }
     });
 
-    // Сердечки
     snowRunHearts.forEach((h, i) => {
         h.rotation.y += dt * 1.5;
         const dist = Math.hypot(h.position.x - snowRunPlayer.position.x, h.position.z - snowRunPlayer.position.z);
-        if (dist < 1) {
+        if (dist < 1 + snowRunState.magnet * 0.5) {
             snowRunState.hearts++;
             sfxCatch();
             snowRunScene.remove(h);
@@ -2936,7 +2941,6 @@ function snowRunLoop(now) {
         }
     });
 
-    // Бонусы
     snowRunBonuses.forEach((b, i) => {
         b.rotation.y += dt * 2;
         const dist = Math.hypot(b.position.x - snowRunPlayer.position.x, b.position.z - snowRunPlayer.position.z);
@@ -2954,7 +2958,6 @@ function snowRunLoop(now) {
         }
     });
 
-    // Снег
     const snowPoints = snowRunScene.getObjectByName('snowPoints');
     if (snowPoints) {
         const pos = snowPoints.geometry.attributes.position;
@@ -3025,12 +3028,18 @@ function showSnowRunOverlay(title, text, btnText, onBtn) {
 
 function showSnowRunUpgrade() {
     const upgrades = [
-        { id: 'dmg', name: 'Урон +25%', desc: 'Каждый удар сильнее', apply: () => { snowRunState.damage = Math.round(snowRunState.damage * 1.25); } },
-        { id: 'spd', name: 'Скорость +15%', desc: 'Быстрее бегаешь', apply: () => { snowRunState.speed *= 1.15; } },
-        { id: 'hp',  name: 'Здоровье +20', desc: 'Больше жизней', apply: () => { snowRunState.maxHp += 20; snowRunState.hp = snowRunState.maxHp; } },
-        { id: 'range', name: 'Радиус атаки +20%', desc: 'Бьёшь дальше', apply: () => { snowRunState.attackRange *= 1.2; } },
-        { id: 'heal', name: 'Лечение', desc: 'Восстановить здоровье', apply: () => { snowRunState.hp = snowRunState.maxHp; } },
-        { id: 'freeze', name: 'Заморозка', desc: 'Зомби замедляются', apply: () => { snowRunState.freezeTimer = 5; } }
+        { id: 'dmg',   name: 'Урон +25%',        desc: 'Каждый удар сильнее',           apply: () => { snowRunState.damage = Math.round(snowRunState.damage * 1.25); } },
+        { id: 'spd',   name: 'Скорость +15%',    desc: 'Быстрее бегаешь',               apply: () => { snowRunState.speed *= 1.15; } },
+        { id: 'hp',    name: 'Здоровье +20',     desc: 'Больше жизней',                 apply: () => { snowRunState.maxHp += 20; snowRunState.hp = snowRunState.maxHp; } },
+        { id: 'range', name: 'Радиус атаки +20%',desc: 'Бьёшь дальше',                  apply: () => { snowRunState.attackRange *= 1.2; } },
+        { id: 'heal',  name: 'Лечение',          desc: 'Восстановить здоровье',         apply: () => { snowRunState.hp = snowRunState.maxHp; } },
+        { id: 'freeze',name: 'Заморозка',        desc: 'Зомби замедляются',             apply: () => { snowRunState.freezeTimer = 5; } },
+        { id: 'crit',  name: 'Крит +10%',        desc: 'Шанс ударить сильнее',          apply: () => { snowRunState.critChance += 0.1; } },
+        { id: 'critm', name: 'Крит-урон +25%',   desc: 'Криты бьют больнее',            apply: () => { snowRunState.critMult += 0.25; } },
+        { id: 'regen', name: 'Регенерация +2/с', desc: 'Здоровье восстанавливается',    apply: () => { snowRunState.regen += 2; } },
+        { id: 'magnet',name: 'Магнит +50%',      desc: 'Сердечки ближе притягиваются',  apply: () => { snowRunState.magnet += 0.5; } },
+        { id: 'atkspd',name: 'Скорость атаки',   desc: 'Бьёшь чаще',                    apply: () => { snowRunState.attackCooldown *= 0.8; } },
+        { id: 'shield',name: 'Щит 5 сек',        desc: 'Защита от урона',               apply: () => { snowRunState.shield = 5; } }
     ];
     const shuffled = upgrades.sort(() => Math.random() - 0.5).slice(0, 3);
     const overlay = document.getElementById('snowRunOverlay');
@@ -3062,9 +3071,8 @@ function showSnowRunUpgrade() {
 
 /* ================= ЗАПУСК ================= */
 function restoreProgress() {
-    const saved = loadProgress();
-    if (!saved || saved === 'home') { updateProgress('home'); return; }
-    if (document.getElementById(saved)) setTimeout(() => show(saved), 400);
+    // Всегда главный экран при открытии
+    show('home');
 }
 
 setInterval(accumulateSnow, 1800);
