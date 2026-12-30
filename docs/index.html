@@ -905,6 +905,46 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     100% { transform: translate3d(-18px, 110vh, 0) rotate(360deg); opacity: 0; }
 }
 
+
+#snowRunPauseBtn{
+    /* Кнопка в свободном промежутке между колонками HUD, как на разметке */
+    position:absolute; top:16px; left:54.3%; right:auto; transform:translateX(-50%);
+    z-index:20; pointer-events:auto; width:30px; height:30px; min-width:30px;
+    padding:0; margin:0; display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,255,255,.42); border-radius:8px;
+    background:rgba(8,24,42,.72); color:#fff; font-size:12px; line-height:1;
+    font-weight:700; backdrop-filter:blur(5px); box-shadow:0 2px 8px rgba(0,0,0,.22);
+    cursor:pointer; touch-action:manipulation;
+}
+#snowRunPauseBtn:active{transform:scale(.94)}
+#snowRunHealthHud{
+    /* Шкала здоровья занимает место прежнего окна урона в правой колонке HUD */
+    box-sizing:border-box; width:100%; min-width:154px; min-height:0;
+    font-size:11px; padding:3px 7px; text-align:center;
+    color:#d6e9ff; background:rgba(8,20,38,.65) !important;
+    border:1px solid rgba(220,240,255,.2); border-radius:12px;
+    box-shadow:none; text-shadow:0 2px 8px rgba(0,0,0,.6);
+    pointer-events:none; display:block !important; visibility:visible !important; opacity:1 !important;
+}
+#snowRunHealthHud .hud-hp{
+    display:block !important; visibility:visible !important; opacity:1 !important;
+    width:100% !important; height:7px !important; margin-top:2px !important;
+    border-radius:4px; overflow:hidden; background:rgba(255,255,255,.15) !important;
+    box-shadow:none;
+}
+#snowRunHealthHud #snowRunHpFill{
+    display:block !important; visibility:visible !important; opacity:1 !important;
+    height:100% !important; width:100%; min-width:0; border-radius:4px;
+    background:linear-gradient(90deg,#ff6b8b,#ffb3c6) !important;
+    box-shadow:none;
+}
+#snowRunHUD{top:12px !important;}
+.snow-run-modal{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,10,24,.84);backdrop-filter:blur(10px)}
+.snow-run-modal.show{display:flex}
+.snow-run-modal .card{width:min(100%,440px);max-height:90%;overflow:auto;margin:0;text-align:center}
+.snow-run-modal button{display:block;width:100%;margin:9px 0}
+#snowRunDifficultyPanel{margin-top:12px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2)}
+
 /* ===== СНЕЖНЫЙ ЗАБЕГ (3D) ===== */
 #snowRun { padding: 0; }
 #snowRun .game-shell {
@@ -922,6 +962,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     display: block;
     width: 100%;
     height: 100%;
+    touch-action: none;
 }
 #snowRunHUD {
     position: absolute;
@@ -933,7 +974,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     align-items: flex-start;
     pointer-events: none;
     z-index: 10;
-    font-size: 13px;
+    font-size: 11px;
     color: #d6e9ff;
     text-shadow: 0 2px 8px rgba(0,0,0,.6);
 }
@@ -941,18 +982,18 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
 #snowRunHUD .hud-right {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
 }
 #snowRunHUD .hud-pill {
     background: rgba(8,20,38,.65);
     border: 1px solid rgba(220,240,255,.2);
     border-radius: 12px;
-    padding: 4px 10px;
+    padding: 3px 7px;
     backdrop-filter: blur(6px);
 }
 #snowRunHUD .hud-hp {
-    width: 140px;
-    height: 8px;
+    width: 154px;
+    height: 7px;
     border-radius: 4px;
     background: rgba(255,255,255,.15);
     overflow: hidden;
@@ -1014,6 +1055,22 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
     color: rgba(255,255,255,.75);
     font-weight: normal;
 }
+#snowRunFx { position:absolute; inset:0; z-index:9; pointer-events:none; opacity:0; transition:opacity .08s linear; }
+#snowRunFx.damage { background:radial-gradient(ellipse at center, transparent 48%, rgba(255,20,35,.58) 100%); }
+#snowRunFx.heal { background:radial-gradient(ellipse at center, transparent 55%, rgba(255,105,180,.16) 100%); }
+#snowRunProgress { min-width:190px; }
+#snowRunXpTrack { height:7px; background:rgba(255,255,255,.16); border-radius:8px; overflow:hidden; margin-top:4px; }
+#snowRunXpFill { height:100%; width:0%; background:linear-gradient(90deg,#78dfff,#d5faff); transition:width .2s; }
+#snowRunUpgrades { position:absolute; right:10px; bottom:10px; z-index:13; display:flex; flex-direction:column; gap:5px; width:175px; }
+#snowRunUpgrades button { margin:0; padding:7px 9px; font-size:11px; line-height:1.2; background:rgba(20,42,66,.86); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(5px); }
+#snowRunUpgrades button:disabled { opacity:.48; }
+#snowRunChoiceOverlay, #snowRunWaveOverlay { position:absolute; inset:0; z-index:25; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(3,10,24,.82); backdrop-filter:blur(9px); opacity:0; transition:opacity .55s ease; }
+#snowRunChoiceOverlay.show, #snowRunWaveOverlay.show { opacity:1; }
+#snowRunChoiceOverlay .card, #snowRunWaveOverlay .card { width:min(100%,430px); margin:0; }
+#snowRunChoiceTimer { font-size:13px; opacity:.8; }
+.snow-choice { display:block; width:100%; margin:8px 0; text-align:left; }
+.snow-choice small { display:block; opacity:.75; font-weight:400; margin-top:3px; }
+#snowRunWaveTitle { font-size:clamp(28px,6vw,46px); text-shadow:0 0 24px rgba(145,220,255,.55); }
 #snowRunMsg {
     position: absolute;
     top: 50%;
@@ -1360,17 +1417,19 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
             <canvas id="snowRunCanvas"></canvas>
             <div id="snowRunHUD">
                 <div class="hud-left">
-                    <div class="hud-pill">Уровень: <span id="snowRunLevel">1</span>/10</div>
+                    <div class="hud-pill">🌊 Волна: <span id="snowRunWave">1</span></div>
+                    <div class="hud-pill" id="snowRunProgress">Опыт: <span id="snowRunXp">0</span>/<span id="snowRunXpNeed">10</span> · бонусное ❤️ за 10 XP<div id="snowRunXpTrack"><div id="snowRunXpFill"></div></div></div>
                     <div class="hud-pill">❤️ Сердечки: <span id="snowRunHearts">0</span></div>
-                    <div class="hud-pill">Здоровье
+                </div>
+                <div class="hud-right">
+                    <div class="hud-pill">🎯 Осталось убить: <span id="snowRunZombies">0</span></div>
+                    <div id="snowRunHealthHud" class="hud-pill">
+                        Здоровье
                         <div class="hud-hp"><div id="snowRunHpFill"></div></div>
                     </div>
                 </div>
-                <div class="hud-right">
-                    <div class="hud-pill">💀 Зомби: <span id="snowRunZombies">0</span></div>
-                    <div class="hud-pill">⚔️ Урон: <span id="snowRunDamage">10</span></div>
-                </div>
             </div>
+            <button id="snowRunPauseBtn" type="button" onclick="pauseSnowRun()" aria-label="Пауза" title="Пауза">Ⅱ</button>
             <div id="snowJoy"><div id="snowJoyKnob"></div></div>
             <div id="snowRunOverlay" class="secret-modal show">
                 <div class="card">
@@ -1380,6 +1439,40 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
                     <button id="snowRunToHomeBtn" class="secondary" onclick="show('home')">На главную 🏠</button>
                 </div>
             </div>
+            <div id="snowRunChoiceOverlay">
+                <div class="card">
+                    <h2>✨ Выбери улучшение</h2>
+                    <p id="snowRunChoiceDescription">Собери сердечки, чтобы открыть улучшение. Время остановлено — выбери одно усиление.</p>
+                    <p id="snowRunChoiceTimer">Выбор: 10 секунд</p>
+                    <div id="snowRunChoiceList"></div>
+                </div>
+            </div>
+            <div id="snowRunPauseOverlay" class="snow-run-modal">
+                <div class="card">
+                    <h2>⏸ Пауза</h2>
+                    <button onclick="resumeSnowRun()">▶ Продолжить</button>
+                    <button class="secondary" onclick="openSnowRunDifficulty()">🥶 Слишком тяжело?</button>
+                    <button class="secondary" onclick="confirmSnowRunMenu()">🏠 Главное меню</button>
+                    <div id="snowRunDifficultyPanel" style="display:none">
+                        <p>Выбери сложность. Рост сложности с волнами сохранится.</p>
+                        <button onclick="setSnowRunDifficulty('easy')">Легко — зомби менее сообразительные</button>
+                        <button onclick="setSnowRunDifficulty('normal')">Нормально — как сейчас</button>
+                        <button onclick="setSnowRunDifficulty('hard')">Сложно — умные и напористые зомби</button>
+                        <button class="secondary" onclick="closeSnowRunDifficulty()">Назад</button>
+                    </div>
+                </div>
+            </div>
+            <div id="snowRunMenuConfirm" class="snow-run-modal">
+                <div class="card">
+                    <h2>Вернуться в главное меню?</h2>
+                    <p>Внимание: текущий забег и весь его прогресс будут сброшены.</p>
+                    <button onclick="leaveSnowRunToMenu()">Да, сбросить забег</button>
+                    <button class="secondary" onclick="cancelSnowRunMenu()">Нет, продолжить забег</button>
+                </div>
+            </div>
+            <div id="snowRunWaveOverlay"><div class="card"><div id="snowRunWaveTitle">ВОЛНА 2</div><p>Приготовься! ❄️</p></div></div>
+            <div id="snowRunFx"></div>
+            <div id="snowRunUpgrades"><div class="hud-pill" id="snowRunShopHint">Ещё 5 ❤️ до выбора улучшения</div></div>
             <div id="snowRunMsg"></div>
         </div>
     </div>
@@ -1833,13 +1926,18 @@ function show(id) {
     screen.classList.add('active');
     if (!screen.classList.contains('first-show')) screen.classList.add('first-show');
     document.querySelectorAll('.home-button').forEach(btn => btn.remove());
-    if (id !== 'home') {
+    // В «Снежном забеге» отдельная кнопка домой не нужна: выход доступен из меню паузы.
+    if (id !== 'home' && id !== 'snowRun') {
         const button = document.createElement('button');
         button.className = 'home-button';
         button.textContent = '🏠';
         button.title = 'На главную';
         button.onclick = () => show('home');
         document.body.appendChild(button);
+    }
+    if (id === 'snowRun') {
+        const flake = document.getElementById('hiddenSnowflake');
+        if (flake) { flake.style.display = 'none'; flake.dataset.falling = 'false'; }
     }
     window.scrollTo(0, 0);
     if (id === 'boxGame') initBoxes();
@@ -2200,6 +2298,12 @@ function tapSnowmanSecret() {
 let secretSnowflakeFound = hasSecret('flake');
 let globeShakes = 0;
 function revealSecretSnowflake() {
+    // Секретная снежинка не должна появляться поверх мини-игры «Снежный забег».
+    if (document.getElementById('snowRun')?.classList.contains('active')) {
+        const hidden = document.getElementById('hiddenSnowflake');
+        if (hidden) { hidden.style.display = 'none'; hidden.dataset.falling = 'false'; }
+        return;
+    }
     if (secretSnowflakeFound || hasSecret('flake') || document.querySelector('.secret-modal.show')) return;
     const flake = document.getElementById('hiddenSnowflake');
     if (!flake) return;
@@ -2553,35 +2657,105 @@ let snowRunCamera = null;
 let snowRunPlayer = null;
 let snowRunZombies = [];
 let snowRunHearts = [];
+let snowRunProjectiles = [];
+let snowRunWeatherGroup = null;
+let snowRunWeatherType = 'snow';
+let snowRunBossSpawned = false;
+let snowRunBossDefeated = false;
+let snowRunWeatherTimer = 0;
 let snowRunClock = null;
 let snowRunAnimationId = null;
 let snowRunActive = false;
+let snowRunCountdownTimer = null;
+let snowRunDamageTexts = [];
+let snowRunObstacles = [];
+let snowRunFxTimer = null;
+let snowRunChoiceTimer = null;
+let snowRunChoiceSeconds = 10;
+let snowRunChoiceOpen = false;
+let snowRunResumeTimer = null;
+let snowRunWaveTransitionTimer = null;
+let snowRunWaveRemaining = 0;
+let snowRunWave = 1;
+let snowRunObstacleGroup = null;
+let snowRunSpecialWave = 0;
+let snowRunUncleSpawned = false;
+let snowRunPaused = false;
+let snowRunDifficulty = 'normal';
+let snowRunAudioContext = null;
+let snowRunUpgradeCount = 0;
+function getSnowRunHeartCost(){ return 5 * (snowRunUpgradeCount + 1); }
 
 const snowRunState = {
-    level: 1,
-    maxLevel: 10,
+    wave: 1,
     hp: 100,
     maxHp: 100,
     hearts: 0,
     damage: 10,
     zombiesKilled: 0,
     spawnTimer: 0,
-    heartTimer: 0
+    heartTimer: 0,
+    xp: 0, xpNeed: 10, speedBonus: 1, damageUpgrade: 0, critChance: 0.18, magnetRadius: 1.0, regenBonus: 0, attackRadius: 2.8, snowballLevel: 0, snowballDamage: 14, snowballCooldown: 0
 };
 
 const snowRunJoy = { active: false, dx: 0, dy: 0, touchId: null };
+const snowRunKeys = { up: false, down: false, left: false, right: false };
+window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','w'].includes(k)) snowRunKeys.up = true;
+    if (['arrowdown','s'].includes(k)) snowRunKeys.down = true;
+    if (['arrowleft','a'].includes(k)) snowRunKeys.left = true;
+    if (['arrowright','d'].includes(k)) snowRunKeys.right = true;
+    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+});
+window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','w'].includes(k)) snowRunKeys.up = false;
+    if (['arrowdown','s'].includes(k)) snowRunKeys.down = false;
+    if (['arrowleft','a'].includes(k)) snowRunKeys.left = false;
+    if (['arrowright','d'].includes(k)) snowRunKeys.right = false;
+});
+
+document.addEventListener('click',e=>{if(e.target.closest('#snowRun button')) snowRunSound('click');});
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('snowRun')?.classList.contains('active')) { if (snowRunPaused) resumeSnowRun(); else pauseSnowRun(); } });
+
+function snowRunSound(kind='click') {
+    try {
+        const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+        if(!snowRunAudioContext) snowRunAudioContext=new AC();
+        if(snowRunAudioContext.state==='suspended') snowRunAudioContext.resume();
+        const now=snowRunAudioContext.currentTime;
+        const cfg={click:[520,.045,'sine'],start:[660,.13,'triangle'],pause:[260,.10,'sine'],upgrade:[880,.16,'triangle'],wave:[440,.22,'sawtooth'],damage:[145,.09,'square'],heart:[740,.12,'sine'],shoot:[390,.06,'triangle'],menu:[220,.12,'sine']};
+        const [freq,dur,type]=cfg[kind]||cfg.click; const o=snowRunAudioContext.createOscillator(),g=snowRunAudioContext.createGain();
+        o.type=type;o.frequency.setValueAtTime(freq,now);if(kind==='upgrade'||kind==='heart')o.frequency.exponentialRampToValueAtTime(freq*1.45,now+dur);
+        g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.055,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+        o.connect(g);g.connect(snowRunAudioContext.destination);o.start(now);o.stop(now+dur+.02);
+    } catch(e) {}
+}
+function pauseSnowRun(){ if(!snowRunActive||snowRunPaused||snowRunChoiceOpen)return; snowRunPaused=true;snowRunActive=false;if(snowRunAnimationId!==null){cancelAnimationFrame(snowRunAnimationId);snowRunAnimationId=null;}if(snowRunClock)snowRunClock.stop();document.getElementById('snowRunPauseOverlay')?.classList.add('show');snowRunSound('pause'); }
+function resumeSnowRun(){ if(!snowRunPaused)return;snowRunPaused=false;document.getElementById('snowRunPauseOverlay')?.classList.remove('show');document.getElementById('snowRunDifficultyPanel').style.display='none';snowRunActive=true;if(snowRunClock)snowRunClock.start();if(snowRunAnimationId===null)snowRunLoop();snowRunSound('start'); }
+function openSnowRunDifficulty(){document.getElementById('snowRunDifficultyPanel').style.display='block';snowRunSound('click');}
+function closeSnowRunDifficulty(){document.getElementById('snowRunDifficultyPanel').style.display='none';snowRunSound('click');}
+function setSnowRunDifficulty(level){snowRunDifficulty=level;const names={easy:'Лёгкая',normal:'Нормальная',hard:'Сложная'};snowRunMsg('Сложность: '+names[level],1400);snowRunSound('upgrade');closeSnowRunDifficulty();}
+function confirmSnowRunMenu(){document.getElementById('snowRunMenuConfirm')?.classList.add('show');snowRunSound('click');}
+function cancelSnowRunMenu(){document.getElementById('snowRunMenuConfirm')?.classList.remove('show');snowRunSound('click');}
+function leaveSnowRunToMenu(){snowRunSound('menu');snowRunPaused=false;snowRunActive=false;if(snowRunAnimationId!==null)cancelAnimationFrame(snowRunAnimationId);snowRunAnimationId=null;clearInterval(snowRunCountdownTimer);clearInterval(snowRunChoiceTimer);clearTimeout(snowRunResumeTimer);clearTimeout(snowRunWaveTransitionTimer);document.getElementById('snowRunPauseOverlay')?.classList.remove('show');document.getElementById('snowRunMenuConfirm')?.classList.remove('show');prepareSnowRun();show('home');}
 
 function updateSnowRunHUD() {
-    const lvl = document.getElementById('snowRunLevel');
+    const waveEl = document.getElementById('snowRunWave');
+    if (waveEl) waveEl.textContent = snowRunWave;
     const hearts = document.getElementById('snowRunHearts');
     const hpFill = document.getElementById('snowRunHpFill');
     const zombies = document.getElementById('snowRunZombies');
     const dmg = document.getElementById('snowRunDamage');
-    if (lvl) lvl.textContent = snowRunState.level;
+    const xp = document.getElementById('snowRunXp'); const need = document.getElementById('snowRunXpNeed'); const fill = document.getElementById('snowRunXpFill');
     if (hearts) hearts.textContent = snowRunState.hearts;
     if (hpFill) hpFill.style.width = Math.max(0, (snowRunState.hp / snowRunState.maxHp) * 100) + '%';
-    if (zombies) zombies.textContent = snowRunState.zombiesKilled;
+    if (zombies) zombies.textContent = Math.max(0, snowRunWaveRemaining + snowRunZombies.length);
     if (dmg) dmg.textContent = snowRunState.damage;
+    if (xp) xp.textContent = snowRunState.xp; if (need) need.textContent = snowRunState.xpNeed; if (fill) fill.style.width = Math.min(100, snowRunState.xp / snowRunState.xpNeed * 100) + '%';
+    const cost=getSnowRunHeartCost();
+    const shopHint=document.getElementById('snowRunShopHint'); if(shopHint) shopHint.textContent=`Ещё ${Math.max(0,cost-snowRunState.hearts)} ❤️ · следующее улучшение: ${cost}`;
 }
 
 function snowRunMsg(text, duration = 1800) {
@@ -2599,13 +2773,16 @@ function prepareSnowRun() {
         overlay.style.display = 'flex';
         overlay.classList.add('show');
     }
-    snowRunState.level = 1;
+    snowRunUpgradeCount = 0;
+    snowRunChoiceOpen = false; clearInterval(snowRunChoiceTimer); clearTimeout(snowRunResumeTimer); clearTimeout(snowRunWaveTransitionTimer);
+    snowRunWave = 1; snowRunState.wave = 1; snowRunWaveRemaining = 0;
+    snowRunSpecialWave = 2 + Math.floor(Math.random() * 9); snowRunUncleSpawned = false; snowRunUpgradeCount = 0;
     snowRunState.hp = snowRunState.maxHp;
     snowRunState.hearts = 0;
     snowRunState.damage = 10;
     snowRunState.zombiesKilled = 0;
     snowRunState.spawnTimer = 0;
-    snowRunState.heartTimer = 0;
+    snowRunState.heartTimer = 0; snowRunState.xp = 0; snowRunState.xpNeed = 10; snowRunState.speedBonus = 1; snowRunState.damageUpgrade = 0; snowRunState.critChance = 0.18; snowRunState.magnetRadius = 1.0; snowRunState.regenBonus = 0; snowRunState.attackRadius=2.8; snowRunState.snowballLevel=0; snowRunState.snowballDamage=14; snowRunState.snowballCooldown=0; snowRunProjectiles=[]; snowRunBossSpawned=false; snowRunBossDefeated=false;
     snowRunActive = false;
     updateSnowRunHUD();
     initSnowRunJoy();
@@ -2655,34 +2832,44 @@ function initSnowRunScene() {
     const canvas = document.getElementById('snowRunCanvas');
     if (!canvas || !window.THREE) return;
     snowRunRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    snowRunRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    snowRunRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    snowRunRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    snowRunRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    snowRunRenderer.toneMappingExposure = 1.18;
+    snowRunRenderer.shadowMap.enabled = true;
+    snowRunRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
     snowRunRenderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
     snowRunScene = new THREE.Scene();
     snowRunScene.background = new THREE.Color(0x0a1a2f);
-    snowRunScene.fog = new THREE.Fog(0x0a1a2f, 12, 40);
+    snowRunScene.fog = new THREE.Fog(0x0a1a2f, 24, 78);
 
-    snowRunCamera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-    snowRunCamera.position.set(0, 6, 10);
+    snowRunCamera = new THREE.PerspectiveCamera(48, canvas.clientWidth / canvas.clientHeight, 0.1, 180);
+    snowRunCamera.position.set(0, 6.2, 8.4);
     snowRunCamera.lookAt(0, 0, 0);
 
-    const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x203040, 0.9);
+    const hemi = new THREE.HemisphereLight(0xc9e8ff, 0x34445b, 1.25);
     snowRunScene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xffffff, 0.8);
-    dir.position.set(5, 10, 7);
+    const dir = new THREE.DirectionalLight(0xfff3dc, 2.0);
+    dir.position.set(-7, 14, 9);
+    dir.castShadow = true;
+    dir.shadow.mapSize.set(1024, 1024);
+    dir.shadow.camera.left = -45; dir.shadow.camera.right = 45;
+    dir.shadow.camera.top = 45; dir.shadow.camera.bottom = -45;
     snowRunScene.add(dir);
 
     const groundMat = new THREE.MeshStandardMaterial({ color: 0xdfefff, roughness: 0.9 });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), groundMat);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.01;
+    ground.receiveShadow = true;
     snowRunScene.add(ground);
 
     const treeMat = new THREE.MeshStandardMaterial({ color: 0x2e6b4f });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a3b22 });
-    for (let i = 0; i < 24; i++) {
-        const angle = (i / 24) * Math.PI * 2;
-        const r = 18 + Math.random() * 10;
+    for (let i = 0; i < 48; i++) {
+        const angle = (i / 48) * Math.PI * 2;
+        const r = 34 + Math.random() * 13;
         const x = Math.cos(angle) * r;
         const z = Math.sin(angle) * r;
         const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.5, 8), treeMat);
@@ -2693,9 +2880,50 @@ function initSnowRunScene() {
         snowRunScene.add(trunk);
     }
 
-    const playerMat = new THREE.MeshStandardMaterial({ color: 0xffd166 });
-    snowRunPlayer = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), playerMat);
-    snowRunPlayer.position.set(0, 0.55, 0);
+    addSnowRunHouses();
+
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0xb9d7e8, roughness: 1 });
+    const path = new THREE.Mesh(new THREE.RingGeometry(7, 9, 64), pathMat);
+    path.rotation.x = -Math.PI / 2; path.position.y = 0.015; snowRunScene.add(path);
+    createSnowRunObstacles();
+    const snowPatchMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:1});
+    for(let i=0;i<55;i++){ const a=Math.random()*Math.PI*2,r=10+Math.random()*31; const patch=new THREE.Mesh(new THREE.CircleGeometry(.25+Math.random()*.55,10),snowPatchMat); patch.rotation.x=-Math.PI/2; patch.position.set(Math.cos(a)*r,.025,Math.sin(a)*r); snowRunScene.add(patch); }
+
+    // Объёмный персонаж: снеговик-путешественник с шапкой, шарфом и лицом.
+    snowRunPlayer = new THREE.Group();
+    const snowWhite = new THREE.MeshStandardMaterial({ color: 0xf4fbff, roughness: 0.72 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: 0xe9a83b, roughness: 0.55 });
+    const scarfMat = new THREE.MeshStandardMaterial({ color: 0xd93658, roughness: 0.5 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x18263d, roughness: 0.4 });
+    const noseMat = new THREE.MeshStandardMaterial({ color: 0xff8738, roughness: 0.55 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.48, 24, 18), snowWhite);
+    body.scale.set(0.92, 1.05, 0.82); body.position.y = 0.55; snowRunPlayer.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), snowWhite);
+    head.position.set(0, 1.22, 0); snowRunPlayer.add(head);
+    const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.43, 0.18, 24), coatMat);
+    coat.position.y = 0.78; snowRunPlayer.add(coat);
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.075, 10, 24), scarfMat);
+    scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.02; snowRunPlayer.add(scarf);
+    const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.38, 0.09), scarfMat);
+    scarfTail.position.set(0.2, 0.79, 0.27); scarfTail.rotation.z = -0.22; snowRunPlayer.add(scarfTail);
+    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.09, 24), darkMat);
+    hatBrim.position.y = 1.53; snowRunPlayer.add(hatBrim);
+    const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.27, 0.32, 20), darkMat);
+    hatTop.position.y = 1.72; snowRunPlayer.add(hatTop);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), snowWhite);
+    pom.position.set(0, 1.92, 0); snowRunPlayer.add(pom);
+    for (const ex of [-0.12, 0.12]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), darkMat);
+        eye.position.set(ex, 1.27, 0.29); snowRunPlayer.add(eye);
+    }
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.28, 12), noseMat);
+    nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.17, 0.38); snowRunPlayer.add(nose);
+    for (const bx of [-0.12, 0.12]) {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.55, 10), darkMat);
+        arm.position.set(bx * 3.2, 0.65, 0); arm.rotation.z = bx < 0 ? -0.65 : 0.65; snowRunPlayer.add(arm);
+    }
+    snowRunPlayer.position.set(0, 0, 0);
+    snowRunPlayer.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     snowRunScene.add(snowRunPlayer);
 
     snowRunClock = new THREE.Clock();
@@ -2710,18 +2938,134 @@ function initSnowRunScene() {
     });
 }
 
+function createSnowRunObstacles() {
+    if (!snowRunScene) return;
+    if (snowRunObstacleGroup) snowRunScene.remove(snowRunObstacleGroup);
+    snowRunObstacleGroup = new THREE.Group(); snowRunObstacles = [];
+    const rockMat = new THREE.MeshStandardMaterial({color:0x71879a,roughness:.92});
+    const iceMat = new THREE.MeshPhysicalMaterial({color:0x8de4f5,roughness:.12,metalness:.08,transparent:true,opacity:.78,transmission:.12});
+    const woodMat = new THREE.MeshStandardMaterial({color:0x76513a,roughness:.9});
+    const whiteMat = new THREE.MeshStandardMaterial({color:0xe9f3fa,roughness:.55});
+    const darkMat = new THREE.MeshStandardMaterial({color:0x26394b,metalness:.25,roughness:.35});
+    const crateMat = new THREE.MeshStandardMaterial({color:0x9b6940,roughness:.95});
+    const driftMat = new THREE.MeshStandardMaterial({color:0xf5fbff,roughness:1});
+    const used=[];
+    for(let i=0;i<27;i++) {
+        let x,z,tries=0;
+        do { x=(Math.random()*2-1)*43; z=(Math.random()*2-1)*43; tries++; }
+        while(tries<30 && (Math.hypot(x,z)<7 || used.some(q=>Math.hypot(x-q.x,z-q.z)<3.4)));
+        used.push({x,z});
+        const roll=Math.random(); const type=roll<.34?'rock':roll<.56?'ice':roll<.73?'log':roll<.81?'fridge':roll<.91?'crate':'snowdrift';
+        let mesh, radius=0, blocking=true;
+        if(type==='rock') { mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.8+Math.random()*.55,1),rockMat); mesh.position.y=.55; radius=1.15; }
+        if(type==='ice') { mesh=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.2,.22,8),iceMat); mesh.position.y=.12; mesh.rotation.y=Math.random()*Math.PI; blocking=false; }
+        if(type==='log') { mesh=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,2.7,10),woodMat); mesh.rotation.z=Math.PI/2; mesh.position.y=.38; radius=1.55; }
+        if(type==='crate') { mesh=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.05,1.2),crateMat); mesh.position.y=.53; radius=1.05; }
+        if(type==='snowdrift') { mesh=new THREE.Mesh(new THREE.SphereGeometry(1.0,12,8),driftMat); mesh.scale.set(1.35,.55,.9); mesh.position.y=.42; radius=.95; }
+        if(type==='fridge') {
+            mesh=new THREE.Group();
+            const body=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.15,1.05),whiteMat); body.position.y=1.08; body.castShadow=true; mesh.add(body);
+            const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.45,.07),new THREE.MeshStandardMaterial({color:0xb8cbd8,metalness:.35,roughness:.3})); door.position.set(0,1.37,.57); mesh.add(door);
+            const handle=new THREE.Mesh(new THREE.BoxGeometry(.07,.55,.09),darkMat); handle.position.set(.48,1.32,.64); mesh.add(handle);
+            const freezer=new THREE.Mesh(new THREE.BoxGeometry(1.25,.48,.07),darkMat); freezer.position.set(0,.62,.57); mesh.add(freezer); radius=1.18;
+        }
+        mesh.position.x=x; mesh.position.z=z; mesh.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+        snowRunObstacleGroup.add(mesh);
+        if(blocking) snowRunObstacles.push({mesh,radius,type});
+    }
+    // Дядя Толя — редкое уникальное препятствие, появляется только в одной случайной волне за забег.
+    if (snowRunWave === snowRunSpecialWave && !snowRunUncleSpawned) {
+        let ux, uz, tries = 0;
+        do { const a=Math.random()*Math.PI*2, r=13+Math.random()*27; ux=Math.cos(a)*r; uz=Math.sin(a)*r; tries++; }
+        while (tries<40 && (Math.hypot(ux,uz)<9 || used.some(q=>Math.hypot(ux-q.x,uz-q.z)<2.8)));
+        const uncle = new THREE.Group();
+        const stumpMat = new THREE.MeshStandardMaterial({color:0x68432c,roughness:.98});
+        const stump = new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.72,9),stumpMat);
+        stump.position.set(-.35,.36,-.75); stump.rotation.z=.12; uncle.add(stump);
+        const stumpTop = new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.08,9),new THREE.MeshStandardMaterial({color:0xb78655,roughness:1}));
+        stumpTop.position.set(-.35,.75,-.75); uncle.add(stumpTop);
+        const coat = new THREE.MeshStandardMaterial({color:0x6b3d2c,roughness:.95});
+        const pants = new THREE.MeshStandardMaterial({color:0x253d62,roughness:.9});
+        const skin = new THREE.MeshStandardMaterial({color:0xd9a17c,roughness:.85});
+        const boot = new THREE.MeshStandardMaterial({color:0x171b22,roughness:.8});
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,5,10),coat); torso.rotation.z=Math.PI/2; torso.position.set(0,.42,0); uncle.add(torso);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin); head.position.set(.62,.46,.02); uncle.add(head);
+        const leg1 = new THREE.Mesh(new THREE.CapsuleGeometry(.13,.5,4,8),pants); leg1.rotation.z=Math.PI/2; leg1.position.set(-.65,.25,.25); uncle.add(leg1);
+        const leg2 = leg1.clone(); leg2.position.z=-.25; uncle.add(leg2);
+        const arm1 = new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,4,8),coat); arm1.rotation.z=.8; arm1.position.set(.15,.55,.42); uncle.add(arm1);
+        const arm2 = arm1.clone(); arm2.position.z=-.42; arm2.rotation.z=-.8; uncle.add(arm2);
+        const boot1 = new THREE.Mesh(new THREE.BoxGeometry(.32,.18,.2),boot); boot1.position.set(-1.0,.16,.25); uncle.add(boot1);
+        const boot2 = boot1.clone(); boot2.position.z=-.25; uncle.add(boot2);
+        uncle.position.set(ux,0,uz); uncle.rotation.y=Math.random()*Math.PI*2;
+        uncle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+        snowRunObstacleGroup.add(uncle); snowRunObstacles.push({mesh:uncle,radius:1.55,type:'uncle'});
+        snowRunUncleSpawned=true;
+        snowRunMsg('Осторожно… Дядя Толя на пути! 😵‍💫',2400);
+    }
+    snowRunScene.add(snowRunObstacleGroup);
+}
+
 function spawnSnowRunZombie() {
     if (!snowRunScene) return;
     const angle = Math.random() * Math.PI * 2;
-    const r = 14 + Math.random() * 6;
+    const r = 24 + Math.random() * 10;
     const x = Math.cos(angle) * r;
     const z = Math.sin(angle) * r;
-    const mat = new THREE.MeshStandardMaterial({ color: 0x6b8e5a });
-    const zombie = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 0.9, 4, 8), mat);
-    zombie.position.set(x, 0.9, z);
-    zombie.userData = { hp: 30 + snowRunState.level * 10, speed: 1.2 + snowRunState.level * 0.15 };
+    const isBoss = snowRunWave === 10;
+    if(isBoss && snowRunBossSpawned) return;
+    const zombie = new THREE.Group();
+    const skin = new THREE.MeshStandardMaterial({ color: 0x76a77b, roughness: 0.85 });
+    const ragged = new THREE.MeshStandardMaterial({ color: 0x344c49, roughness: 0.9 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xff405d, emissive: 0x8c1025, emissiveIntensity: 0.7 });
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.43, 0.9, 10), ragged);
+    torso.position.y = 0.88; zombie.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), skin);
+    head.position.y = 1.55; zombie.add(head);
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.3), ragged);
+    jaw.position.set(0, 1.34, 0.2); zombie.add(jaw);
+    for (const ex of [-0.13, 0.13]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), eyeMat);
+        eye.position.set(ex, 1.59, 0.29); zombie.add(eye);
+    }
+    for (const side of [-1, 1]) {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.68, 8), skin);
+        arm.position.set(side * 0.43, 0.98, 0.02);
+        arm.rotation.z = side * -0.8; zombie.add(arm);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.48, 8), ragged);
+        leg.position.set(side * 0.17, 0.25, 0); zombie.add(leg);
+    }
+    zombie.position.set(x, 0, z);
+    zombie.userData = { hp: (isBoss ? 900 : 30 + snowRunWave * 11) * (1 + snowRunWave*.035), maxHp: isBoss ? 900 : 30 + snowRunWave * 11, speed: isBoss ? 1.35 : (1.05 + snowRunWave * 0.095), phase: Math.random() * 6, attackTimer: 0, boss:isBoss, strafe:Math.random()<.5?-1:1 };
+    if(isBoss){ zombie.scale.setScalar(2.15); zombie.userData.speed=1.2; const bossCrown=new THREE.Mesh(new THREE.ConeGeometry(.48,.75,7),new THREE.MeshStandardMaterial({color:0x9b273a,metalness:.25,roughness:.5})); bossCrown.position.y=2.12; zombie.add(bossCrown); const bossGlow=new THREE.PointLight(0xff3d50,1.8,7); bossGlow.position.y=1.8; zombie.add(bossGlow); snowRunBossSpawned=true; snowRunMsg('⚠️ БОСС ДЕСЯТОЙ ВОЛНЫ!',2600); }
+    zombie.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     snowRunScene.add(zombie);
     snowRunZombies.push(zombie);
+    updateSnowRunHUD();
+}
+
+function fireSnowRunSnowball() {
+    if(!snowRunScene || !snowRunPlayer || snowRunState.snowballLevel<=0 || snowRunState.snowballCooldown>0) return;
+    snowRunState.snowballCooldown=Math.max(.32,.85-snowRunState.snowballLevel*.12);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.22+snowRunState.snowballLevel*.025,14,12),new THREE.MeshStandardMaterial({color:0xf5fdff,roughness:.42,emissive:0x8bcfff,emissiveIntensity:.18}));
+    const dir=new THREE.Vector3(Math.sin(snowRunPlayer.rotation.y),0,Math.cos(snowRunPlayer.rotation.y));
+    ball.position.copy(snowRunPlayer.position).add(new THREE.Vector3(0,1.15,0)).addScaledVector(dir,.75);
+    ball.userData.velocity=dir.multiplyScalar(15); ball.userData.life=2.1; ball.userData.damage=snowRunState.snowballDamage+snowRunState.snowballLevel*3;
+    ball.castShadow=true; snowRunScene.add(ball); snowRunProjectiles.push(ball);
+}
+function addSnowRunHouses(){
+    const group=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0x76513f,roughness:.9}); const roof=new THREE.MeshStandardMaterial({color:0x293d54,roughness:.8}); const windowMat=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa43a,emissiveIntensity:1.6});
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=62+(i%3)*3,x=Math.cos(a)*r,z=Math.sin(a)*r; const house=new THREE.Group(); const body=new THREE.Mesh(new THREE.BoxGeometry(7,5,6),wall); body.position.y=2.5; house.add(body); const top=new THREE.Mesh(new THREE.ConeGeometry(5.3,3.2,4),roof); top.rotation.y=Math.PI/4; top.position.y=6.4; house.add(top); for(const wx of [-1.8,1.8]){const w=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.15,.12),windowMat);w.position.set(wx,2.9,3.08);house.add(w);} const chimney=new THREE.Mesh(new THREE.BoxGeometry(.8,2,.8),wall);chimney.position.set(2.2,7,0);house.add(chimney); const smokeMat=new THREE.MeshBasicMaterial({color:0xd9e6ef,transparent:true,opacity:.32}); const smoke=new THREE.Group(); for(let si=0;si<4;si++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.28+si*.07,8,7),smokeMat.clone());puff.position.set(2.2+Math.sin(si)*.18,8.15+si*.48,Math.cos(si)*.12);puff.material.opacity=.28-si*.045;smoke.add(puff);} house.add(smoke); house.position.set(x,0,z); house.rotation.y=-a+Math.PI; group.add(house);}
+    snowRunScene.add(group);
+}
+function setSnowRunWeather(){
+    if(!snowRunScene) return; if(snowRunWeatherGroup) snowRunScene.remove(snowRunWeatherGroup); snowRunWeatherGroup=new THREE.Group();
+    const roll=Math.random(); snowRunWeatherType=roll<.13?'day':roll<.34?'rain':'snow';
+    const count=snowRunWeatherType==='rain'?230:150; const positions=[];
+    for(let i=0;i<count;i++) positions.push((Math.random()-.5)*95,Math.random()*22+3,(Math.random()-.5)*95);
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    const mat=new THREE.PointsMaterial({color:snowRunWeatherType==='rain'?0x9bc8e8:0xffffff,size:snowRunWeatherType==='rain'?.075:.13,transparent:true,opacity:snowRunWeatherType==='day'?.15:.72});
+    const particles=new THREE.Points(geo,mat); snowRunWeatherGroup.add(particles); snowRunWeatherGroup.userData.particles=particles; snowRunScene.add(snowRunWeatherGroup);
+    if(snowRunWeatherType==='day'){snowRunScene.background=new THREE.Color(0x9cc8e8);snowRunScene.fog.color.set(0xb9d9ed);snowRunMsg('☀️ Редкий ясный день — зомби менее активны',2300);} else if(snowRunWeatherType==='rain'){snowRunScene.background=new THREE.Color(0x263c55);snowRunScene.fog.color.set(0x344c65);snowRunMsg('🌧️ Начался тихий зимний дождь',1800);} else {snowRunScene.background=new THREE.Color(0x0a1a2f);snowRunScene.fog.color.set(0x0a1a2f);snowRunMsg('❄️ Пошёл снег',1500);}
 }
 
 function spawnSnowRunHeart() {
@@ -2730,38 +3074,200 @@ function spawnSnowRunHeart() {
     const r = 6 + Math.random() * 10;
     const x = Math.cos(angle) * r;
     const z = Math.sin(angle) * r;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xff6b8b, emissive: 0xff6b8b, emissiveIntensity: 0.4 });
-    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), mat);
-    heart.position.set(x, 0.7, z);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xff315f, emissive: 0x9d1238, emissiveIntensity: 0.32, roughness: 0.28, metalness: 0.05 });
+    const heart = new THREE.Group();
+    // Настоящий силуэт сердца, выдавленный в объём, а не шарики с конусом.
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -0.42);
+    shape.bezierCurveTo(-0.18, -0.22, -0.62, 0.08, -0.48, 0.38);
+    shape.bezierCurveTo(-0.36, 0.68, -0.04, 0.62, 0, 0.34);
+    shape.bezierCurveTo(0.12, 0.68, 0.48, 0.62, 0.52, 0.34);
+    shape.bezierCurveTo(0.58, 0.05, 0.18, -0.25, 0, -0.42);
+    const heartMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.18, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.045, bevelThickness: 0.045, curveSegments: 16 }), mat);
+    heartMesh.scale.set(0.72, 0.72, 0.72);
+    heartMesh.position.z = -0.09;
+    heart.add(heartMesh);
+    heart.position.set(x, 0.95, z);
+    heart.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     snowRunScene.add(heart);
     snowRunHearts.push(heart);
 }
 
+function flashSnowRunFx(type) {
+    const el=document.getElementById('snowRunFx'); if(!el) return;
+    el.className=type; el.style.opacity=type==='damage'?'1':'.7';
+    clearTimeout(snowRunFxTimer); snowRunFxTimer=setTimeout(()=>{el.style.opacity='0';}, type==='damage'?500:420);
+}
+const snowRunUpgradeDefs = [
+    {id:'damage',name:'Ледяной удар',desc:'+5 к урону каждого попадания',icon:'⚔️'},
+    {id:'health',name:'Снежная броня',desc:'+25 к максимуму здоровья и лечение на 25',icon:'💗'},
+    {id:'speed',name:'Вихрь',desc:'+12% к скорости передвижения',icon:'💨'},
+    {id:'critical',name:'Острые сосульки',desc:'+8% к шансу критического удара',icon:'✨'},
+    {id:'magnet',name:'Сердечный магнит',desc:'Собирать сердечки с большего расстояния',icon:'🧲'},
+    {id:'regen',name:'Тёплый шарф',desc:'Постепенно восстанавливает здоровье',icon:'🧣'},
+    {id:'radius',name:'Морозное кольцо',desc:'+0,6 к радиусу ближней атаки',icon:'❄️'},
+    {id:'snowball',name:'Снежкомёт',desc:'Снеговик стреляет снежками туда, куда смотрит',icon:'⛄'},
+    {id:'snowballPower',name:'Тяжёлые снежки',desc:'+8 урона снежками',icon:'💥'}
+];
+let snowRunCurrentChoices = [];
+function applySnowRunUpgrade(type) {
+    if(type==='damage'){snowRunState.damage+=5;return 'Урон увеличен на 5 ⚔️';}
+    if(type==='health'){snowRunState.maxHp+=25;snowRunState.hp=Math.min(snowRunState.maxHp,snowRunState.hp+25);flashSnowRunFx('heal');return 'Здоровье и броня усилены 💗';}
+    if(type==='speed'){snowRunState.speedBonus=Math.min(2.0,snowRunState.speedBonus*1.12);return 'Скорость увеличена на 12% 💨';}
+    if(type==='critical'){snowRunState.critChance=Math.min(.65,snowRunState.critChance+.08);return 'Шанс критического удара увеличен ✨';}
+    if(type==='magnet'){snowRunState.magnetRadius=Math.min(3.2,snowRunState.magnetRadius+.45);return 'Радиус сбора сердечек увеличен 🧲';}
+    if(type==='regen'){snowRunState.regenBonus=Math.min(8,snowRunState.regenBonus+1.5);return 'Шарф лечит тебя со временем 🧣';}
+    if(type==='radius'){snowRunState.attackRadius=Math.min(5.2,snowRunState.attackRadius+.6);return 'Радиус ближней атаки увеличен ❄️';}
+    if(type==='snowball'){snowRunState.snowballLevel=Math.min(3,snowRunState.snowballLevel+1);return 'Снежкомёт усилен: теперь стреляешь снежками ⛄';}
+    if(type==='snowballPower'){snowRunState.snowballDamage+=8;return 'Урон снежков увеличен 💥';}
+    return 'Улучшение получено!';
+}
+function buySnowRunUpgrade(type) {
+    const cost=getSnowRunHeartCost();
+    if(snowRunState.hearts<cost || !snowRunActive) return;
+    snowRunState.hearts-=cost;
+    snowRunUpgradeCount++;
+    snowRunMsg(applySnowRunUpgrade(type),1700);
+    updateSnowRunHUD();
+}
+function gainSnowRunXp(amount=1) {
+    snowRunState.xp+=amount;
+    while(snowRunState.xp>=snowRunState.xpNeed){
+        snowRunState.xp-=snowRunState.xpNeed;
+        snowRunState.hearts++;
+        snowRunMsg('Опыт заполнен: бонусное сердечко ❤️',1500);
+    }
+    updateSnowRunHUD();
+}
+
 function startSnowRun() {
+    snowRunPaused=false; snowRunSound('start');
     const overlay = document.getElementById('snowRunOverlay');
     if (overlay) { overlay.style.display = 'none'; overlay.classList.remove('show'); }
     if (!snowRunRenderer) initSnowRunScene();
-    snowRunState.level = 1;
+    if (snowRunCountdownTimer) clearInterval(snowRunCountdownTimer);
+    snowRunUpgradeCount = 0;
+    snowRunChoiceOpen = false; clearInterval(snowRunChoiceTimer); clearTimeout(snowRunResumeTimer); clearTimeout(snowRunWaveTransitionTimer);
+    snowRunWave = 1; snowRunState.wave = 1; snowRunWaveRemaining = 0;
+    snowRunSpecialWave = 2 + Math.floor(Math.random() * 9); snowRunUncleSpawned = false; snowRunUpgradeCount = 0;
+    snowRunState.maxHp = 100;
     snowRunState.hp = snowRunState.maxHp;
     snowRunState.hearts = 0;
     snowRunState.damage = 10;
     snowRunState.zombiesKilled = 0;
     snowRunState.spawnTimer = 0;
-    snowRunState.heartTimer = 0;
+    snowRunState.heartTimer = 0; snowRunState.xp = 0; snowRunState.xpNeed = 10; snowRunState.speedBonus = 1; snowRunState.damageUpgrade = 0; snowRunState.critChance = 0.18; snowRunState.magnetRadius = 1.0; snowRunState.regenBonus = 0; snowRunState.attackRadius=2.8; snowRunState.snowballLevel=0; snowRunState.snowballDamage=14; snowRunState.snowballCooldown=0; snowRunProjectiles=[]; snowRunBossSpawned=false; snowRunBossDefeated=false;
     snowRunZombies.forEach(z => snowRunScene.remove(z));
     snowRunHearts.forEach(h => snowRunScene.remove(h));
-    snowRunZombies = [];
-    snowRunHearts = [];
-    if (snowRunPlayer) snowRunPlayer.position.set(0, 0.55, 0);
-    snowRunActive = true;
+    snowRunDamageTexts.forEach(t => snowRunScene.remove(t));
+    snowRunZombies = []; snowRunHearts = []; snowRunDamageTexts = [];
+    createSnowRunObstacles();
+    if (snowRunPlayer) { snowRunPlayer.position.set(0, 0, 0); snowRunPlayer.rotation.y = 0; }
+    snowRunActive = false;
     updateSnowRunHUD();
-    snowRunMsg('Побежали! ❄️', 1200);
     if (snowRunAnimationId) cancelAnimationFrame(snowRunAnimationId);
-    snowRunLoop();
+    let seconds = 5;
+    snowRunMsg(`Старт через ${seconds}…`, 5200);
+    snowRunCountdownTimer = setInterval(() => {
+        seconds--;
+        if (seconds > 0) snowRunMsg(`Старт через ${seconds}…`, 1100);
+        else {
+            clearInterval(snowRunCountdownTimer); snowRunCountdownTimer = null;
+            snowRunActive = true;
+            if (snowRunClock) snowRunClock.start();
+            beginSnowRunWave(1);
+            snowRunMsg('Побежали! ❄️', 1200);
+            snowRunLoop();
+        }
+    }, 1000);
+}
+
+function beginSnowRunWave(wave) {
+    snowRunSound('wave');
+    snowRunWave = wave; snowRunState.wave = wave;
+    snowRunWaveRemaining = wave === 10 ? 1 : 4 + wave * 2;
+    setSnowRunWeather();
+    snowRunState.spawnTimer = 0;
+    createSnowRunObstacles();
+    const el=document.getElementById('snowRunWaveOverlay');
+    const title=document.getElementById('snowRunWaveTitle');
+    if(title) title.textContent=`ВОЛНА ${wave}`;
+    if(el){el.style.display='flex';requestAnimationFrame(()=>el.classList.add('show'));}
+    clearTimeout(snowRunWaveTransitionTimer);
+    snowRunWaveTransitionTimer=setTimeout(()=>{if(el){el.classList.remove('show');setTimeout(()=>el.style.display='none',560);}},1450);
+}
+function openSnowRunChoice() {
+    const cost=getSnowRunHeartCost();
+    const el=document.getElementById('snowRunChoiceOverlay');
+    // Не останавливаем игру, если интерфейс выбора по какой-то причине отсутствует.
+    if (!snowRunActive || snowRunChoiceOpen || snowRunState.hearts < cost || !el) return;
+    snowRunChoiceOpen = true;
+    snowRunActive=false;
+    if (snowRunAnimationId !== null) { cancelAnimationFrame(snowRunAnimationId); snowRunAnimationId = null; }
+    snowRunState.hearts-=cost;
+    const desc=document.getElementById('snowRunChoiceDescription');
+    if(desc) desc.textContent=`Потрачено ${cost} ❤️. Следующее улучшение будет стоить ${cost+5} ❤️.`;
+    snowRunCurrentChoices=[...snowRunUpgradeDefs].sort(()=>Math.random()-.5).slice(0,3);
+    const list=document.getElementById('snowRunChoiceList');
+    if(list) list.innerHTML=snowRunCurrentChoices.map(o=>`<button class="snow-choice" onclick="chooseSnowRunUpgrade('${o.id}')">${o.icon} ${o.name}<small>${o.desc}</small></button>`).join('');
+    el.style.display='flex'; requestAnimationFrame(()=>el.classList.add('show'));
+    snowRunChoiceSeconds=10;
+    const label=document.getElementById('snowRunChoiceTimer');
+    if(label) label.textContent='Выбор: 10 секунд';
+    clearInterval(snowRunChoiceTimer);
+    snowRunChoiceTimer=setInterval(()=>{
+        snowRunChoiceSeconds--;
+        if(label) label.textContent=`Выбор: ${snowRunChoiceSeconds} секунд`;
+        if(snowRunChoiceSeconds<=0){clearInterval(snowRunChoiceTimer);chooseSnowRunUpgrade(snowRunCurrentChoices[0].id);}
+    },1000);
+    updateSnowRunHUD();
+}
+
+function chooseSnowRunUpgrade(type) {
+    if(!snowRunChoiceOpen || !snowRunCurrentChoices.some(o=>o.id===type)) return;
+    snowRunChoiceOpen = false;
+    clearInterval(snowRunChoiceTimer); snowRunChoiceTimer=null;
+    snowRunSound('upgrade');
+    const message=applySnowRunUpgrade(type);
+    snowRunUpgradeCount++;
+    updateSnowRunHUD();
+    const el=document.getElementById('snowRunChoiceOverlay');
+    if(el){el.classList.remove('show');setTimeout(()=>el.style.display='none',550);}
+    snowRunMsg(message,1700);
+    clearTimeout(snowRunResumeTimer);
+    snowRunResumeTimer=setTimeout(()=>{
+        if(!snowRunPlayer || snowRunActive) return;
+        if(el) el.style.display='none';
+        snowRunActive=true;
+        if(snowRunClock){snowRunClock.stop();snowRunClock.start();}
+        if(snowRunAnimationId===null) snowRunLoop();
+    },580);
+}
+
+function showSnowRunDamage(position, amount, critical = false) {
+    if (!snowRunScene) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    ctx.font = critical ? 'bold 58px Arial' : 'bold 48px Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(20,12,25,.85)';
+    const label = critical ? `КРИТ! ${amount}` : `-${amount}`;
+    ctx.strokeText(label, 128, 62);
+    ctx.fillStyle = critical ? '#ffe45c' : '#ffffff';
+    ctx.fillText(label, 128, 62);
+    const texture = new THREE.CanvasTexture(canvas);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
+    sprite.position.copy(position); sprite.position.y += 2.2;
+    sprite.scale.set(2.2, 1.1, 1);
+    sprite.userData.life = 0.85;
+    snowRunScene.add(sprite); snowRunDamageTexts.push(sprite);
 }
 
 function endSnowRun(victory) {
     snowRunActive = false;
+    clearInterval(snowRunChoiceTimer); snowRunChoiceTimer=null;
+    if (snowRunCountdownTimer) { clearInterval(snowRunCountdownTimer); snowRunCountdownTimer = null; }
     if (snowRunAnimationId) cancelAnimationFrame(snowRunAnimationId);
     snowRunAnimationId = null;
     const overlay = document.getElementById('snowRunOverlay');
@@ -2781,44 +3287,105 @@ function endSnowRun(victory) {
 }
 
 function snowRunLoop() {
-    if (!snowRunActive) return;
+    if (!snowRunActive) { snowRunAnimationId = null; return; }
     snowRunAnimationId = requestAnimationFrame(snowRunLoop);
     const dt = Math.min(snowRunClock.getDelta(), 0.05);
 
     if (snowRunPlayer) {
-        const speed = 5.5;
-        snowRunPlayer.position.x += snowRunJoy.dx * speed * dt;
-        snowRunPlayer.position.z -= snowRunJoy.dy * speed * dt;
-        snowRunPlayer.position.x = Math.max(-18, Math.min(18, snowRunPlayer.position.x));
-        snowRunPlayer.position.z = Math.max(-18, Math.min(18, snowRunPlayer.position.z));
-        snowRunPlayer.rotation.y += dt * 2;
+        const speed = 5.5 * snowRunState.speedBonus;
+        // Вверх джойстика (dy < 0) теперь действительно ведёт вперёд, от камеры.
+        const keyX = (snowRunKeys.right ? 1 : 0) - (snowRunKeys.left ? 1 : 0);
+        const keyY = (snowRunKeys.down ? 1 : 0) - (snowRunKeys.up ? 1 : 0);
+        const moveX = snowRunJoy.dx || keyX;
+        const moveY = snowRunJoy.dy || keyY;
+        snowRunPlayer.position.x += moveX * speed * dt;
+        snowRunPlayer.position.z += moveY * speed * dt;
+        if (Math.abs(moveX) + Math.abs(moveY) > 0.05) {
+            snowRunPlayer.rotation.y = Math.atan2(moveX, moveY);
+            snowRunPlayer.position.y = Math.abs(Math.sin(performance.now() * 0.012)) * 0.07;
+        } else {
+            snowRunPlayer.position.y = 0;
+        }
+        snowRunPlayer.position.x = Math.max(-46, Math.min(46, snowRunPlayer.position.x));
+        snowRunPlayer.position.z = Math.max(-46, Math.min(46, snowRunPlayer.position.z));
+        // Камни, брёвна и холодильники блокируют путь; по ледяным пятнам можно идти.
+        for(const ob of snowRunObstacles){ const dx=snowRunPlayer.position.x-ob.mesh.position.x, dz=snowRunPlayer.position.z-ob.mesh.position.z; const d=Math.hypot(dx,dz), min=ob.radius+.55; if(d<min && d>.001){snowRunPlayer.position.x=ob.mesh.position.x+dx/d*min; snowRunPlayer.position.z=ob.mesh.position.z+dz/d*min;} }
     }
 
-    snowRunState.spawnTimer += dt;
-    const spawnEvery = Math.max(0.7, 2.2 - snowRunState.level * 0.15);
-    if (snowRunState.spawnTimer > spawnEvery && snowRunZombies.length < 8 + snowRunState.level) {
-        snowRunState.spawnTimer = 0;
-        spawnSnowRunZombie();
+    if(snowRunState.snowballCooldown>0) snowRunState.snowballCooldown-=dt;
+    if(snowRunState.snowballLevel>0) fireSnowRunSnowball();
+    for(let i=snowRunProjectiles.length-1;i>=0;i--){const b=snowRunProjectiles[i];b.position.addScaledVector(b.userData.velocity,dt);b.userData.life-=dt;let hit=false;for(let j=snowRunZombies.length-1;j>=0;j--){const z=snowRunZombies[j];if(b.position.distanceTo(z.position.clone().add(new THREE.Vector3(0,1,0)))<1.25*(z.userData.boss?2:1)){const critical=Math.random()<snowRunState.critChance;const amount=Math.round(b.userData.damage*(critical?2:1));z.userData.hp-=amount;showSnowRunDamage(z.position.clone(),amount,critical);hit=true;if(z.userData.hp<=0){snowRunScene.remove(z);snowRunZombies.splice(j,1);snowRunState.zombiesKilled++;gainSnowRunXp(2);if(z.userData.boss)snowRunBossDefeated=true;}break;}}if(hit||b.userData.life<=0){snowRunScene.remove(b);snowRunProjectiles.splice(i,1);}}
+    updateSnowRunHUD();
+    if(snowRunWeatherGroup?.userData.particles){const arr=snowRunWeatherGroup.userData.particles.geometry.attributes.position.array;for(let i=1;i<arr.length;i+=3){arr[i]-=dt*(snowRunWeatherType==='rain'?13:3.2);if(arr[i]<0)arr[i]=22;}snowRunWeatherGroup.userData.particles.geometry.attributes.position.needsUpdate=true;}
+
+    if (snowRunWaveRemaining > 0) {
+        snowRunState.spawnTimer += dt;
+        const spawnEvery = Math.max(.42, 1.25 - snowRunWave * .045);
+        if (snowRunState.spawnTimer >= spawnEvery) {
+            snowRunState.spawnTimer = 0; spawnSnowRunZombie(); snowRunWaveRemaining--;
+        }
+    } else if (snowRunZombies.length === 0) {
+        snowRunActive = false;
+        if (snowRunAnimationId !== null) { cancelAnimationFrame(snowRunAnimationId); snowRunAnimationId = null; }
+        updateSnowRunHUD();
+        if (snowRunWave >= 10) { endSnowRun(true); return; }
+        const nextWave = snowRunWave + 1;
+        const el = document.getElementById('snowRunWaveOverlay');
+        const title = document.getElementById('snowRunWaveTitle');
+        const message = el?.querySelector('p');
+        let seconds = 5;
+        if (title) title.textContent = `ВОЛНА ${nextWave}`;
+        if (message) message.textContent = `Все зомби повержены! Следующая волна через ${seconds}…`;
+        if (el) { el.style.display = 'flex'; el.classList.remove('show'); requestAnimationFrame(() => el.classList.add('show')); }
+        clearTimeout(snowRunWaveTransitionTimer);
+        snowRunWaveTransitionTimer = setTimeout(function startNextWave() {
+            if (el) { el.classList.remove('show'); el.style.display = 'none'; }
+            if (message) message.textContent = 'Приготовься! ❄️';
+            if (snowRunPlayer && !snowRunActive && !snowRunPaused && !snowRunChoiceOpen) {
+                beginSnowRunWave(nextWave);
+                snowRunActive = true;
+                if (snowRunClock) snowRunClock.start();
+                if (snowRunAnimationId === null) snowRunLoop();
+            }
+        }, 5000);
+        return;
     }
 
+    if (snowRunState.regenBonus > 0 && snowRunState.hp < snowRunState.maxHp) {
+        snowRunState.hp=Math.min(snowRunState.maxHp,snowRunState.hp+snowRunState.regenBonus*dt);
+        updateSnowRunHUD();
+    }
     snowRunState.heartTimer += dt;
     if (snowRunState.heartTimer > 4 && snowRunHearts.length < 3) {
         snowRunState.heartTimer = 0;
         spawnSnowRunHeart();
     }
 
-    snowRunZombies.forEach((z, idx) => {
-        if (!snowRunPlayer) return;
+    for (let idx = snowRunZombies.length - 1; idx >= 0; idx--) {
+        const z = snowRunZombies[idx];
+        if (!snowRunPlayer) continue;
+        z.userData.phase += dt * 5;
+        z.rotation.z = Math.sin(z.userData.phase) * 0.055;
         const dir = new THREE.Vector3().subVectors(snowRunPlayer.position, z.position);
         dir.y = 0;
         const dist = dir.length();
         if (dist > 0.1) {
             dir.normalize();
-            z.position.addScaledVector(dir, z.userData.speed * dt);
+            const weatherSlow = snowRunWeatherType==='day' ? .72 : 1;
+            const difficultySpeed = snowRunDifficulty==='easy' ? .78 : snowRunDifficulty==='hard' ? 1.16 : 1;
+            const chaseSpeed=z.userData.speed*weatherSlow*difficultySpeed;
+            const side=new THREE.Vector3(-dir.z,0,dir.x);
+            let steer=0; for(const ob of snowRunObstacles){const ox=z.position.x-ob.mesh.position.x, oz=z.position.z-ob.mesh.position.z, od=Math.hypot(ox,oz); if(od<ob.radius+1.8 && od>.01) steer += (ob.radius+1.8-od)*.55*(ox*(-dir.z)+oz*dir.x>=0?1:-1);}
+            const smartFactor=snowRunDifficulty==='easy'?0:snowRunDifficulty==='hard'?1.45:1;
+            if(snowRunWave>=4 && Math.abs(steer)>.01) dir.addScaledVector(side,Math.max(-.9,Math.min(.9,steer*smartFactor))).normalize();
+            if(snowRunDifficulty==='easy'){dir.x+=Math.sin(z.userData.phase*1.7)*.12;dir.z+=Math.cos(z.userData.phase*1.3)*.12;dir.normalize();}
+            if(snowRunDifficulty==='hard' && snowRunWave>=5){dir.addScaledVector(side,Math.sin(z.userData.phase*1.8)*.10).normalize();}
+            z.position.addScaledVector(dir, chaseSpeed * dt);
             z.lookAt(snowRunPlayer.position.x, z.position.y, snowRunPlayer.position.z);
         }
         if (dist < 1.1) {
-            snowRunState.hp -= 15 * dt * 3;
+            const oldHp=snowRunState.hp; snowRunState.hp -= 15 * dt * 2.2;
+            if(Math.floor(oldHp/5)!==Math.floor(snowRunState.hp/5)) flashSnowRunFx('damage');
             updateSnowRunHUD();
             if (snowRunState.hp <= 0) {
                 snowRunState.hp = 0;
@@ -2826,46 +3393,62 @@ function snowRunLoop() {
                 endSnowRun(false);
             }
         }
-        if (dist < 2.2) {
-            z.userData.hp -= snowRunState.damage * dt * 2;
+        if (dist < snowRunState.attackRadius) {
+            z.userData.attackTimer -= dt;
+            if (z.userData.attackTimer <= 0) {
+                z.userData.attackTimer = z.userData.boss ? .28 : Math.max(.22,(.48-snowRunWave*.018)*(snowRunDifficulty==='easy'?1.35:snowRunDifficulty==='hard'?.78:1));
+                const critical = Math.random() < snowRunState.critChance;
+                const hit = Math.round(snowRunState.damage * (critical ? 2 : 1));
+                z.userData.hp -= hit;
+                if(z.userData.boss && z.userData.hp<=0) snowRunBossDefeated=true;
+                showSnowRunDamage(z.position.clone(), hit, critical); snowRunSound('damage');
+            }
             if (z.userData.hp <= 0) {
                 snowRunScene.remove(z);
                 snowRunZombies.splice(idx, 1);
                 snowRunState.zombiesKilled++;
+                gainSnowRunXp(2);
                 updateSnowRunHUD();
+                if (snowRunState.hearts >= getSnowRunHeartCost()) { openSnowRunChoice(); return; }
             }
         }
-    });
+    }
 
-    snowRunHearts.forEach((h, idx) => {
+    for (let idx = snowRunHearts.length - 1; idx >= 0; idx--) {
+        const h = snowRunHearts[idx];
         if (!snowRunPlayer) return;
-        h.rotation.y += dt * 2;
+        h.rotation.y += dt * 2.4;
+        h.position.y = 0.85 + Math.sin(performance.now() * 0.003 + idx) * 0.12;
         const dist = h.position.distanceTo(snowRunPlayer.position);
-        if (dist < 1.0) {
+        if (dist < snowRunState.magnetRadius) {
             snowRunScene.remove(h);
             snowRunHearts.splice(idx, 1);
-            snowRunState.hearts++;
-            snowRunState.hp = Math.min(snowRunState.maxHp, snowRunState.hp + 20);
+            snowRunState.hearts++; snowRunSound('heart');
+            const oldHp=snowRunState.hp; snowRunState.hp = Math.min(snowRunState.maxHp, snowRunState.hp + 20);
+            if(snowRunState.hp>oldHp) flashSnowRunFx('heal');
+            gainSnowRunXp(1);
             sfxCorrect();
             updateSnowRunHUD();
+            if (snowRunState.hearts >= getSnowRunHeartCost()) { openSnowRunChoice(); return; }
         }
-    });
-
-    if (snowRunState.zombiesKilled >= snowRunState.level * 5 && snowRunState.level < snowRunState.maxLevel) {
-        snowRunState.level++;
-        snowRunState.damage += 5;
-        snowRunMsg(`Уровень ${snowRunState.level}! ❄️`, 1500);
-        updateSnowRunHUD();
     }
-    if (snowRunState.level >= snowRunState.maxLevel && snowRunState.zombiesKilled >= snowRunState.maxLevel * 5) {
-        endSnowRun(true);
-        return;
+
+    for (let i = snowRunDamageTexts.length - 1; i >= 0; i--) {
+        const t = snowRunDamageTexts[i];
+        t.userData.life -= dt;
+        t.position.y += dt * 0.8;
+        t.material.opacity = Math.max(0, t.userData.life / 0.85);
+        if (t.userData.life <= 0) { snowRunScene.remove(t); t.material.map.dispose(); t.material.dispose(); snowRunDamageTexts.splice(i, 1); }
     }
 
     if (snowRunPlayer && snowRunCamera) {
-        snowRunCamera.position.x += (snowRunPlayer.position.x * 0.4 - snowRunCamera.position.x) * 0.05;
-        snowRunCamera.position.z += (snowRunPlayer.position.z + 10 - snowRunCamera.position.z) * 0.05;
-        snowRunCamera.lookAt(snowRunPlayer.position.x, 0.6, snowRunPlayer.position.z);
+        // Возвращён прежний классический ракурс камеры за снеговиком.
+        const cameraTargetX = snowRunPlayer.position.x;
+        const cameraTargetZ = snowRunPlayer.position.z + 10;
+        snowRunCamera.position.x += (cameraTargetX - snowRunCamera.position.x) * 0.08;
+        snowRunCamera.position.y += (6 - snowRunCamera.position.y) * 0.08;
+        snowRunCamera.position.z += (cameraTargetZ - snowRunCamera.position.z) * 0.08;
+        snowRunCamera.lookAt(snowRunPlayer.position.x, 0.65, snowRunPlayer.position.z - 1.0);
     }
 
     if (snowRunRenderer && snowRunScene && snowRunCamera) {
@@ -2940,6 +3523,7 @@ setTimeout(spawnMeteor, 2000);
 
 function addSnowToCards() {
     document.querySelectorAll('.card').forEach(card => {
+        if (card.closest('#snowRun')) return;
         if (card.dataset.snowReady) return;
         card.dataset.snowReady = '1';
         card.style.setProperty('--snow-level', '0px');
@@ -2952,6 +3536,7 @@ function addSnowToCards() {
 function accumulateSnow() {
     addSnowToCards();
     document.querySelectorAll('.card').forEach(card => {
+        if (card.closest('#snowRun')) return;
         const level = Math.min(22, Number(card.dataset.snowLevel || 0) + 1);
         card.dataset.snowLevel = String(level);
         card.style.setProperty('--snow-level', (level * 0.75) + 'px');
@@ -3050,3 +3635,6 @@ parallaxLoop();
 </script>
 </body>
 </html>
+
+
+
