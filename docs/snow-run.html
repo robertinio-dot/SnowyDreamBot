@@ -1450,6 +1450,7 @@ footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
             <div id="snowRunPauseOverlay" class="snow-run-modal">
                 <div class="card">
                     <h2>⏸ Пауза</h2>
+                    <button type="button" class="snow-run-skip-btn" onclick="skipSnowRunToEnding()" style="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-height:54px!important;margin:10px 0!important;background:#a83268!important;color:#fff!important;border:2px solid #fff!important;font-size:16px!important;font-weight:900!important;position:relative!important;z-index:9999!important">⏭ ПРОПУСТИТЬ ЗАБЕГ</button>
                     <button onclick="resumeSnowRun()">▶ Продолжить</button>
                     <button class="secondary" onclick="openSnowRunDifficulty()">🥶 Слишком тяжело?</button>
                     <button class="secondary" onclick="confirmSnowRunMenu()">🏠 Главное меню</button>
@@ -2740,6 +2741,8 @@ function setSnowRunDifficulty(level){snowRunDifficulty=level;const names={easy:'
 function confirmSnowRunMenu(){document.getElementById('snowRunMenuConfirm')?.classList.add('show');snowRunSound('click');}
 function cancelSnowRunMenu(){document.getElementById('snowRunMenuConfirm')?.classList.remove('show');snowRunSound('click');}
 function leaveSnowRunToMenu(){snowRunSound('menu');snowRunPaused=false;snowRunActive=false;if(snowRunAnimationId!==null)cancelAnimationFrame(snowRunAnimationId);snowRunAnimationId=null;clearInterval(snowRunCountdownTimer);clearInterval(snowRunChoiceTimer);clearTimeout(snowRunResumeTimer);clearTimeout(snowRunWaveTransitionTimer);document.getElementById('snowRunPauseOverlay')?.classList.remove('show');document.getElementById('snowRunMenuConfirm')?.classList.remove('show');prepareSnowRun();show('home');}
+
+function skipSnowRunToEnding(){snowRunSound('menu');snowRunPaused=false;snowRunActive=false;if(snowRunAnimationId!==null){cancelAnimationFrame(snowRunAnimationId);snowRunAnimationId=null;}if(snowRunClock)snowRunClock.stop();if(snowRunCountdownTimer){clearInterval(snowRunCountdownTimer);snowRunCountdownTimer=null;}if(snowRunChoiceTimer){clearInterval(snowRunChoiceTimer);snowRunChoiceTimer=null;}if(snowRunResumeTimer){clearTimeout(snowRunResumeTimer);snowRunResumeTimer=null;}if(snowRunWaveTransitionTimer){clearTimeout(snowRunWaveTransitionTimer);snowRunWaveTransitionTimer=null;}document.getElementById('snowRunPauseOverlay')?.classList.remove('show');document.getElementById('snowRunMenuConfirm')?.classList.remove('show');document.getElementById('snowRunChoiceOverlay')?.classList.remove('show');document.getElementById('snowRunOverlay')?.classList.remove('show');show('ending');launchConfetti();launchFireworks();}
 
 function updateSnowRunHUD() {
     const waveEl = document.getElementById('snowRunWave');
