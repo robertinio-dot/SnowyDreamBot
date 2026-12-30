@@ -1,0 +1,3664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогоднее чудо ❤️</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Georgia, serif;
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+    background: #071321;
+    isolation: isolate;
+}
+
+#background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 50% 0%, #2e5a8a, transparent 55%),
+        linear-gradient(160deg, #0a1a2f, #071321);
+    background-size: 200% 200%;
+    animation: bgShift 18s ease-in-out infinite;
+    transition: background 1s ease;
+}
+
+@keyframes bgShift {
+    0%, 100% { background-position: 50% 0%; }
+    50% { background-position: 50% 100%; }
+}
+
+/* ЗВЁЗДЫ */
+#stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+#stars span {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    box-shadow: 0 0 6px rgba(255,255,255,.8);
+}
+@keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(.5); }
+    50% { opacity: 1; transform: scale(1); }
+}
+
+/* СЕВЕРНОЕ СИЯНИЕ */
+#aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: .35;
+    mix-blend-mode: screen;
+}
+#aurora::before,
+#aurora::after {
+    content: "";
+    position: absolute;
+    width: 140vw;
+    height: 60vh;
+    left: -20vw;
+    border-radius: 50%;
+    filter: blur(60px);
+    animation: auroraWave 18s ease-in-out infinite alternate;
+}
+#aurora::before {
+    top: -10vh;
+    background: radial-gradient(ellipse at center, rgba(80,255,200,.35), transparent 70%);
+}
+#aurora::after {
+    bottom: -15vh;
+    background: radial-gradient(ellipse at center, rgba(120,180,255,.35), transparent 70%);
+    animation-duration: 24s;
+    animation-direction: alternate-reverse;
+}
+@keyframes auroraWave {
+    0% { transform: translateX(-8%) scaleY(1); }
+    100% { transform: translateX(8%) scaleY(1.15); }
+}
+
+/* СНЕГ */
+.snow {
+    position: fixed;
+    top: -20px;
+    color: white;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 0;
+}
+@keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); }
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+/* ПРОГРЕСС-БАР */
+#progressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: rgba(255,255,255,.1);
+    z-index: 100;
+}
+#progressBar > div {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #5bb88e, #d4a64a);
+    transition: width .5s ease;
+    box-shadow: 0 0 10px rgba(255,215,120,.6);
+}
+#progressText {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    font-size: 12px;
+    color: rgba(214,233,255,.7);
+    z-index: 100;
+    letter-spacing: .5px;
+}
+
+h1 {
+    font-size: 30px;
+    color: #d6e9ff;
+    text-shadow: 0 0 12px rgba(180,220,255,.35);
+    animation: titlePulse 3.6s ease-in-out infinite;
+}
+h2 {
+    color: #d6e9ff;
+    animation: titlePulse 4.2s ease-in-out infinite;
+}
+p { line-height: 1.7; font-size: 17px; }
+
+@keyframes titlePulse {
+    0%, 100% { text-shadow: 0 0 8px rgba(180,220,255,.25); }
+    50% { text-shadow: 0 0 22px rgba(210,235,255,.75), 0 0 40px rgba(140,200,255,.35); }
+}
+
+.card {
+    position: relative;
+    background: rgba(200,230,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 22px;
+    padding: 24px 18px;
+    margin-top: 22px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 100%;
+    height: var(--snow-level, 0px);
+    opacity: .95;
+    border-radius: 18px 18px 0 0;
+    background: linear-gradient(#fff, #dceeff);
+    box-shadow: 0 -3px 8px rgba(210,235,255,.35);
+    pointer-events: none;
+    transition: height .8s ease;
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin-top: 13px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 15px;
+    background: #d7b875;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 16px rgba(0,0,0,.13);
+}
+
+button:active { transform: scale(0.965); filter: brightness(1.12); }
+button:hover { filter: brightness(1.15); }
+button:disabled { opacity: 0.65; cursor: default; }
+
+button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.22), transparent 70%);
+    transform: translateX(-120%);
+    transition: transform .55s ease;
+    pointer-events: none;
+}
+button:hover::after { transform: translateX(120%); }
+
+button.pressed {
+    filter: brightness(1.25);
+    transform: scale(0.97);
+}
+
+button.auto-flash::after {
+    transform: translateX(120%);
+    transition: transform .55s ease;
+}
+
+.secondary { background: #4a9b7a; color: white; }
+#home button { background: #5bb88e; }
+#compliment button { background: #4a9b7a; }
+#letter button { background: #3d8a6a; }
+#adventure button { background: #4a9b7a; }
+#riddle button { background: #5bb88e; }
+#quiz button { background: #3d8a6a; }
+#gift button { background: #4a9b7a; }
+#catchGame button { background: #5bb88e; }
+#boxGame button { background: #4a9b7a; }
+#decorateTree button { background: #5bb88e; }
+#puzzleTree button { background: #4a9b7a; }
+#snowTir button { background: #5bb88e; }
+#memoryGame button { background: #4a9b7a; }
+#wishGame button { background: #5bb88e; }
+#snowRun button { background: #5bb88e; }
+
+.screen { display: none; position: relative; }
+.screen.active { display: block; animation: screenIn 0.55s cubic-bezier(.2,.75,.25,1) both; }
+
+@keyframes screenIn {
+    from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(3px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+.screen.active.first-show .card > * { animation: cascadeIn .6s ease both; }
+.screen.active.first-show .card > *:nth-child(1) { animation-delay: .05s; }
+.screen.active.first-show .card > *:nth-child(2) { animation-delay: .15s; }
+.screen.active.first-show .card > *:nth-child(3) { animation-delay: .25s; }
+.screen.active.first-show .card > *:nth-child(4) { animation-delay: .35s; }
+.screen.active.first-show .card > *:nth-child(5) { animation-delay: .45s; }
+@keyframes cascadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.emoji {
+    position: relative;
+    display: inline-block;
+    font-size: 65px;
+    margin: 15px;
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 5px 12px rgba(255,255,255,.12));
+    animation: iconFloat 3.2s ease-in-out infinite;
+}
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+/* ГИРЛЯНДА НА ЁЛКЕ */
+.tree-wrap {
+    position: relative;
+    display: inline-block;
+    margin: 10px auto 0;
+}
+.tree-lights {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.tree-lights span {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffe7a6;
+    box-shadow: 0 0 10px #ffe7a6, 0 0 20px rgba(255,215,120,.8);
+    animation: lightBlink 1.2s ease-in-out infinite;
+}
+.tree-lights span:nth-child(1) { top: 18%; left: 46%; animation-delay: 0s; }
+.tree-lights span:nth-child(2) { top: 30%; left: 38%; animation-delay: .2s; background: #7fffd4; box-shadow: 0 0 10px #7fffd4; }
+.tree-lights span:nth-child(3) { top: 30%; left: 55%; animation-delay: .4s; background: #ff9ecb; box-shadow: 0 0 10px #ff9ecb; }
+.tree-lights span:nth-child(4) { top: 42%; left: 32%; animation-delay: .6s; }
+.tree-lights span:nth-child(5) { top: 42%; left: 62%; animation-delay: .8s; background: #7fffd4; box-shadow: 0 0 10px #7fffd4; }
+.tree-lights span:nth-child(6) { top: 54%; left: 40%; animation-delay: 1s; background: #ff9ecb; box-shadow: 0 0 10px #ff9ecb; }
+.tree-lights span:nth-child(7) { top: 54%; left: 56%; animation-delay: 1.2s; }
+.tree-lights span:nth-child(8) { top: 66%; left: 34%; animation-delay: 1.4s; background: #7fffd4; box-shadow: 0 0 10px #7fffd4; }
+.tree-lights span:nth-child(9) { top: 66%; left: 62%; animation-delay: 1.6s; background: #ff9ecb; box-shadow: 0 0 10px #ff9ecb; }
+@keyframes lightBlink {
+    0%, 100% { opacity: .35; transform: scale(.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+
+.progress { color: #ffe7a6; font-size: 14px; }
+
+#quizQuestion { min-height: 75px; animation: appear 0.7s ease; }
+#quizCategory, #quizAnswers, #quizProgress { animation: appear 0.7s ease; }
+#quizAnswers button { animation: answerIn .45s ease both; }
+
+#quizAnswers button:nth-child(1) { background: #4a9b7a; }
+#quizAnswers button:nth-child(2) { background: #3d8a6a; }
+#quizAnswers button:nth-child(3) { background: #5bb88e; }
+#quizAnswers button:nth-child(4) { background: #2f7a5c; }
+
+#quizAnswers button.selected {
+    background: linear-gradient(135deg, #ffe7a6, #d4a64a 60%, #b8862a) !important;
+    color: #1a1a1a !important;
+    border-color: #fffaf0 !important;
+    box-shadow:
+        0 0 22px rgba(255,250,240,.65),
+        0 0 8px rgba(255,215,120,.8),
+        inset 0 1px rgba(255,255,255,.5);
+    transform: scale(1.02);
+    font-weight: bold;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes answerIn {
+    from { opacity: 0; transform: translateY(13px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#quizResult { font-size: 16px; color: #ffe7a6; margin-top: 20px; animation: resultIn .35s ease both; }
+@keyframes resultIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.score { font-size: 38px; color: #ffe7a6; font-weight: bold; }
+footer { margin-top: 35px; color: #c4d2e3; font-size: 13px; }
+
+.golden-gift {
+    background: linear-gradient(135deg, #fff0ae, #d7a83d 48%, #9c6a19) !important;
+    color: #442b08 !important;
+    border: 1px solid rgba(255,240,174,.9);
+    box-shadow: 0 0 18px rgba(255,205,83,.3), inset 0 1px rgba(255,255,255,.6);
+    animation: goldGlow 2s ease-in-out infinite;
+}
+@keyframes goldGlow {
+    0%, 100% { box-shadow: 0 0 12px rgba(255,205,83,.25); }
+    50% { box-shadow: 0 0 27px rgba(255,218,112,.7); }
+}
+
+.gift-opening { animation: giftOpen .75s ease both !important; }
+@keyframes giftOpen {
+    0% { transform: scale(1) rotate(0); }
+    35% { transform: scale(1.08) rotate(-4deg); }
+    65% { transform: scale(1.13) rotate(4deg); filter: brightness(1.4); }
+    100% { transform: scale(.8); opacity: .2; }
+}
+
+.snow-shake { animation: shakeCard .45s ease; }
+@keyframes shakeCard {
+    0%,100% { transform: rotate(0); }
+    20% { transform: rotate(-1.5deg) translateY(-2px); }
+    40% { transform: rotate(1.5deg); }
+    60% { transform: rotate(-1deg); }
+    80% { transform: rotate(.8deg); }
+}
+
+.snow-particle {
+    position: fixed;
+    z-index: 5;
+    pointer-events: none;
+    color: white;
+    animation: snowPop .8s ease-out forwards;
+}
+@keyframes snowPop {
+    to { opacity: 0; transform: translate(var(--dx), 45px) rotate(180deg); }
+}
+
+.confetti {
+    position: fixed;
+    z-index: 20;
+    top: -15px;
+    pointer-events: none;
+    animation: confettiFall var(--duration) linear forwards;
+}
+@keyframes confettiFall {
+    to { transform: translate3d(var(--drift), 110vh, 0) rotate(720deg); opacity: .9; }
+}
+
+/* МЕТЕОРЫ */
+.meteor {
+    position: fixed;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #fff, 0 0 14px rgba(200,230,255,.8);
+    pointer-events: none;
+    animation: meteorFall linear forwards;
+}
+.meteor::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 140px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(200,230,255,.4), transparent);
+    transform: translate(-100%, -50%) rotate(45deg);
+    transform-origin: right center;
+    opacity: .9;
+    border-radius: 2px;
+}
+@keyframes meteorFall {
+    from { transform: translate(0, 0); opacity: 1; }
+    to { transform: translate(70vw, 70vh); opacity: 0; }
+}
+
+/* Кнопка "На главную" */
+.home-button {
+    position: fixed;
+    top: 40px;
+    right: 14px;
+    width: 42px !important;
+    height: 42px;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 20px !important;
+    line-height: 42px;
+    border-radius: 50% !important;
+    background: rgba(74,155,122,.85) !important;
+    z-index: 50;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+.home-button::after { display: none; }
+
+/* ИГРА "ПОЙМАЙ СНЕЖИНКУ" */
+#catchGame .game-area {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(0,20,40,.35);
+    border: 1px solid rgba(255,255,255,.15);
+    margin-top: 14px;
+}
+#catchGame .flake {
+    position: absolute;
+    font-size: 28px;
+    cursor: pointer;
+    user-select: none;
+    animation: flakeFall linear forwards;
+    filter: drop-shadow(0 0 8px rgba(200,235,255,.8));
+}
+@keyframes flakeFall {
+    to { transform: translateY(380px) rotate(180deg); }
+}
+#catchGame .game-timer { font-size: 20px; color: #ffe7a6; margin-top: 10px; }
+#catchGame .game-score { font-size: 26px; color: #d6e9ff; font-weight: bold; }
+
+/* ИГРА "НАЙДИ ПОДАРОК" */
+#boxGame .boxes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+#boxGame .box {
+    font-size: 48px;
+    padding: 18px 0;
+    border-radius: 18px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2);
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease;
+    user-select: none;
+}
+#boxGame .box:hover { transform: scale(1.06); background: rgba(255,255,255,.16); }
+#boxGame .box.opened { background: rgba(255,215,120,.2); transform: scale(.95); }
+#boxGame .box.gift-found { background: rgba(255,215,120,.4); box-shadow: 0 0 22px rgba(255,215,120,.7); }
+#boxGame .box-text { font-size: 16px; color: #ffe7a6; margin-top: 12px; min-height: 24px; }
+
+/* НАРЯДИ ЁЛКУ */
+#decorateTree .deco-wrap {
+    position: relative;
+    width: 260px;
+    height: 320px;
+    margin: 16px auto 0;
+}
+#decorateTree .deco-tree {
+    font-size: 180px;
+    line-height: 320px;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(120,255,200,.3));
+}
+#decorateTree .deco-slot {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    border: 2px dashed rgba(255,255,255,.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease;
+}
+#decorateTree .deco-slot:hover { background: rgba(255,255,255,.2); transform: scale(1.1); }
+#decorateTree .deco-slot.filled {
+    background: rgba(255,215,120,.25);
+    border: 2px solid #ffe7a6;
+    box-shadow: 0 0 16px rgba(255,215,120,.7);
+}
+#decorateTree .deco-slot:nth-child(2) { top: 14%; left: 50%; transform: translateX(-50%); }
+#decorateTree .deco-slot:nth-child(3) { top: 32%; left: 32%; }
+#decorateTree .deco-slot:nth-child(4) { top: 32%; right: 32%; }
+#decorateTree .deco-slot:nth-child(5) { top: 52%; left: 24%; }
+#decorateTree .deco-slot:nth-child(6) { top: 52%; right: 24%; }
+#decorateTree .deco-slot:nth-child(7) { top: 72%; left: 38%; }
+#decorateTree .toys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+#decorateTree .toy {
+    font-size: 28px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2);
+    cursor: pointer;
+    transition: transform .2s ease;
+    user-select: none;
+}
+#decorateTree .toy:hover { transform: scale(1.15); }
+#decorateTree .toy.used { opacity: .3; pointer-events: none; }
+
+/* ФЕЙЕРВЕРК */
+.firework-particle {
+    position: fixed;
+    z-index: 30;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: fireworkFly var(--dur, 1.4s) ease-out forwards;
+}
+@keyframes fireworkFly {
+    from { opacity: 1; transform: translate(0, 0) scale(1); }
+    to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); }
+}
+
+/* ГИРЛЯНДА ПО КРАЯМ */
+#garland {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+}
+#garland span {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffe7a6;
+    box-shadow: 0 0 10px #ffe7a6, 0 0 18px rgba(255,215,120,.7);
+    animation: garlandBlink 1.6s ease-in-out infinite;
+}
+#garland span:nth-child(1) { top: 4px; left: 6%; animation-delay: 0s; }
+#garland span:nth-child(2) { top: 4px; left: 20%; animation-delay: .2s; background: #7fffd4; box-shadow: 0 0 10px #7fffd4; }
+#garland span:nth-child(3) { top: 4px; left: 34%; animation-delay: .4s; background: #ff9ecb; box-shadow: 0 0 10px #ff9ecb; }
+#garland span:nth-child(4) { top: 4px; left: 48%; animation-delay: .6s; }
+#garland span:nth-child(5) { top: 4px; left: 62%; animation-delay: .8s; background: #7fffd4; box-shadow: 0 0 10px #7fffd4; }
+#garland span:nth-child(6) { top: 4px; left: 76%; animation-delay: 1s; background: #ff9ecb; box-shadow: 0 0 10px #ff9ecb; }
+#garland span:nth-child(7) { top: 4px; left: 90%; animation-delay: 1.2s; }
+#garland span:nth-child(8) { bottom: 4px; left: 8%; animation-delay: 1.4s; background: #7fffd4; box-shadow: 0 0 10px #7fffd4; }
+#garland span:nth-child(9) { bottom: 4px; left: 24%; animation-delay: .3s; background: #ff9ecb; box-shadow: 0 0 10px #ff9ecb; }
+#garland span:nth-child(10) { bottom: 4px; left: 40%; animation-delay: .5s; }
+#garland span:nth-child(11) { bottom: 4px; left: 56%; animation-delay: .7s; background: #7fffd4; box-shadow: 0 0 10px #7fffd4; }
+#garland span:nth-child(12) { bottom: 4px; left: 72%; animation-delay: .9s; background: #ff9ecb; box-shadow: 0 0 10px #ff9ecb; }
+#garland span:nth-child(13) { bottom: 4px; left: 88%; animation-delay: 1.1s; }
+@keyframes garlandBlink {
+    0%, 100% { opacity: .3; transform: scale(.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* СНЕГОВИК-ПОМОЩНИК */
+#snowHelper {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    width: 60px;
+    height: 60px;
+    font-size: 44px;
+    line-height: 60px;
+    text-align: center;
+    z-index: 60;
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,.4));
+    animation: helperWave 3s ease-in-out infinite;
+}
+@keyframes helperWave {
+    0%, 100% { transform: rotate(0) translateY(0); }
+    25% { transform: rotate(-8deg) translateY(-3px); }
+    75% { transform: rotate(8deg) translateY(-3px); }
+}
+#snowHelper .helper-bubble {
+    position: absolute;
+    bottom: 68px;
+    right: 0;
+    width: 220px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(20,40,70,.92);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #d6e9ff;
+    font-size: 13px;
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: none;
+}
+#snowHelper .helper-bubble.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== НОВЫЕ ИГРЫ ===== */
+#puzzleTree .puzzle-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+#puzzleTree .puzzle-piece { font-size: 44px; padding: 14px 0; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); cursor: pointer; transition: transform .2s ease, background .2s ease; user-select: none; }
+#puzzleTree .puzzle-piece:hover { transform: scale(1.08); }
+#puzzleTree .puzzle-piece.done { background: rgba(255,215,120,.3); border-color: #ffe7a6; box-shadow: 0 0 14px rgba(255,215,120,.7); pointer-events: none; }
+#puzzleTree .puzzle-piece.wrong { animation: shakePuzzle .4s ease; }
+@keyframes shakePuzzle { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+#snowTir .tir-area { position: relative; width: 100%; height: 360px; border-radius: 18px; overflow: hidden; background: rgba(0,20,40,.35); border: 1px solid rgba(255,255,255,.15); margin-top: 14px; }
+#snowTir .target { position: absolute; font-size: 34px; cursor: pointer; user-select: none; filter: drop-shadow(0 0 8px rgba(255,215,120,.8)); animation: targetPulse 1.4s ease-in-out infinite; }
+@keyframes targetPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+#snowTir .target.hit { animation: targetHit .3s ease forwards; }
+@keyframes targetHit { to { opacity: 0; transform: scale(.3) rotate(180deg); } }
+#snowTir .game-timer { font-size: 20px; color: #ffe7a6; margin-top: 10px; }
+#snowTir .game-score { font-size: 26px; color: #d6e9ff; font-weight: bold; }
+
+#memoryGame .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+#memoryGame .mem-card { font-size: 30px; padding: 20px 0; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); cursor: pointer; user-select: none; transition: background .2s ease, transform .2s ease; }
+#memoryGame .mem-card:hover { transform: scale(1.05); }
+#memoryGame .mem-card.open { background: rgba(255,215,120,.25); }
+#memoryGame .mem-card.matched { background: rgba(91,184,142,.4); pointer-events: none; }
+
+#wishGame .wish-star { font-size: 90px; cursor: pointer; user-select: none; filter: drop-shadow(0 0 18px rgba(255,215,120,.7)); animation: wishFloat 3s ease-in-out infinite; margin: 20px 0; display: inline-block; }
+@keyframes wishFloat { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+#wishGame .wish-star.lit { animation: wishLit 1s ease forwards; }
+@keyframes wishLit { to { filter: drop-shadow(0 0 40px #ffe7a6) brightness(1.6); transform: scale(1.2); } }
+#wishGame .wish-text { font-size: 18px; color: #ffe7a6; min-height: 60px; margin-top: 14px; animation: appear .6s ease; }
+
+/* ПАНЕЛЬ ЗВУКОВ */
+#soundControls {
+    position: fixed;
+    left: 12px;
+    bottom: 14px;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border: 1px solid rgba(220,240,255,.25);
+    border-radius: 22px;
+    background: rgba(8,20,38,.78);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 18px rgba(0,0,0,.2);
+}
+#soundToggle {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    font-size: 17px;
+    background: rgba(255,255,255,.13);
+}
+#soundVolume { width: 76px; accent-color: #b9ddff; cursor: pointer; }
+#soundLabel { color: #e8f3ff; font-size: 11px; white-space: nowrap; }
+
+/* ===== ПАСХАЛКИ ===== */
+#secretsButton {
+    position: fixed;
+    top: 40px;
+    left: 14px;
+    width: 42px !important;
+    height: 42px;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 20px !important;
+    line-height: 42px;
+    border-radius: 50% !important;
+    background: rgba(74,155,122,.85) !important;
+    z-index: 50;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+#secretsButton::after { display: none; }
+#secretsButton .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #d4a64a;
+    color: #1a1a1a;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    line-height: 18px;
+    font-weight: bold;
+    display: none;
+}
+#secretsButton .badge.show { display: block; }
+
+#secretsModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3,12,25,.85);
+    backdrop-filter: blur(8px);
+}
+#secretsModal.show { display: flex; }
+#secretsModal .card {
+    width: 100%;
+    max-width: 460px;
+    max-height: 85vh;
+    overflow-y: auto;
+    margin: 0;
+}
+#secretsList {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+}
+.secret-item {
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2);
+    font-size: 13px;
+    text-align: center;
+}
+.secret-item.found {
+    background: rgba(255,215,120,.25);
+    border-color: #ffe7a6;
+    box-shadow: 0 0 12px rgba(255,215,120,.5);
+}
+.secret-item .secret-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+.secret-item .secret-name { color: #d6e9ff; }
+.secret-item.found .secret-name { color: #ffe7a6; font-weight: bold; }
+.secret-item .secret-silhouette { font-size: 24px; color: rgba(255,255,255,.2); display: block; margin-bottom: 4px; }
+.secret-hint {
+    display: block;
+    font-size: 11px;
+    color: rgba(214,233,255,.65);
+    margin-top: 4px;
+    line-height: 1.3;
+}
+.secret-item.found .secret-hint {
+    color: rgba(255,231,166,.8);
+}
+
+/* СПРЯТАННЫЕ ПАСХАЛКИ */
+.secret-hotspot {
+    position: absolute;
+    z-index: 45;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    background: rgba(255,255,255,.06);
+    border: 1px dashed rgba(255,255,255,.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.secret-hotspot:active, .secret-hotspot:hover {
+    background: rgba(255,230,130,.25);
+    box-shadow: 0 0 20px rgba(255,230,130,.8);
+    transform: scale(1.1);
+}
+.secret-hotspot .secret-emoji {
+    font-size: 24px;
+    opacity: .6;
+    transition: opacity .2s ease;
+}
+.secret-hotspot:active .secret-emoji,
+.secret-hotspot:hover .secret-emoji {
+    opacity: 1;
+}
+
+/* Секретные окна сообщений */
+.secret-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3,12,25,.85);
+    backdrop-filter: blur(8px);
+}
+.secret-modal.show { display: flex; }
+.secret-modal .card {
+    width: 100%;
+    max-width: 460px;
+    max-height: 85vh;
+    overflow-y: auto;
+    margin: 0;
+}
+
+/* Снежный шар */
+.snowglobe {
+    width: 220px; height: 220px; margin: 22px auto; border-radius: 50%;
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    border: 8px solid rgba(220,240,255,.8);
+    background:
+        radial-gradient(circle at 30% 22%, rgba(255,255,255,.75), transparent 16%),
+        radial-gradient(circle at 50% 65%, rgba(135,190,235,.35), transparent 60%),
+        linear-gradient(145deg, rgba(210,235,255,.35), rgba(30,75,120,.5));
+    box-shadow: 0 0 28px rgba(170,220,255,.35), inset 0 0 24px rgba(255,255,255,.25);
+    cursor: pointer; user-select: none; touch-action: manipulation;
+}
+.snowglobe::before { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; pointer-events: none; }
+.snowglobe .globe-scene { font-size: 76px; filter: drop-shadow(0 5px 8px rgba(0,0,0,.25)); z-index: 1; animation: globeSceneFloat 3s ease-in-out infinite; }
+@keyframes globeSceneFloat { 0%,100% { transform: translateY(3px); } 50% { transform: translateY(-5px); } }
+.snowglobe.shaking { animation: globeShake .55s ease; }
+@keyframes globeShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-9deg) translateX(-3px); } 40% { transform: rotate(9deg) translateX(3px); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(5deg); } }
+.globe-snow { position: absolute; z-index: 2; top: -12px; color: white; pointer-events: none; text-shadow: 0 0 7px white; animation: globeSnowFall var(--fall-time, 2s) linear forwards; }
+@keyframes globeSnowFall { to { transform: translateY(240px) rotate(300deg); opacity: .15; } }
+#globeProgress { color: #d6e9ff; min-height: 26px; }
+#secretGiftButton { display: none; }
+#secretGift .card { border-color: rgba(255,230,170,.65); }
+.secret-gift-icon { font-size: 76px; display: inline-block; margin: 10px 0; filter: drop-shadow(0 0 18px rgba(255,220,140,.65)); animation: iconFloat 3s ease-in-out infinite; }
+
+/* Секретная звезда на ёлке */
+.tree-secret-star {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: 2px 5px !important; margin: 0 !important; min-width: 0; border: 0 !important;
+    background: transparent !important; box-shadow: none !important; font-size: 25px !important;
+    line-height: 1; cursor: pointer; filter: drop-shadow(0 0 8px rgba(255,230,130,.9));
+    animation: secretStarGlow 1.8s ease-in-out infinite;
+}
+@keyframes secretStarGlow { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.22); } }
+
+/* Секретная снежинка (падающая) */
+#hiddenSnowflake {
+    position: fixed; top: -64px; left: 50%; z-index: 9997; display: none;
+    width: 52px; height: 52px; padding: 0; margin: 0; border-radius: 50%;
+    font-size: 34px; line-height: 52px; color: #fff;
+    background: rgba(190,225,255,.18); border: 1px solid rgba(220,245,255,.7);
+    box-shadow: 0 0 16px rgba(190,230,255,.75); cursor: pointer;
+    animation: secretFlakeFall 7s linear forwards; will-change: transform, opacity;
+}
+#hiddenSnowflake::after { display: none; }
+@keyframes secretFlakeFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    8% { opacity: 1; }
+    50% { transform: translate3d(34px, 50vh, 0) rotate(180deg); opacity: 1; }
+    92% { opacity: 1; }
+    100% { transform: translate3d(-18px, 110vh, 0) rotate(360deg); opacity: 0; }
+}
+
+
+#snowRunPauseBtn{
+    /* Кнопка в свободном промежутке между колонками HUD, как на разметке */
+    position:absolute; top:16px; left:54.3%; right:auto; transform:translateX(-50%);
+    z-index:20; pointer-events:auto; width:30px; height:30px; min-width:30px;
+    padding:0; margin:0; display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,255,255,.42); border-radius:8px;
+    background:rgba(8,24,42,.72); color:#fff; font-size:12px; line-height:1;
+    font-weight:700; backdrop-filter:blur(5px); box-shadow:0 2px 8px rgba(0,0,0,.22);
+    cursor:pointer; touch-action:manipulation;
+}
+#snowRunPauseBtn:active{transform:scale(.94)}
+#snowRunHealthHud{
+    /* Шкала здоровья занимает место прежнего окна урона в правой колонке HUD */
+    box-sizing:border-box; width:100%; min-width:154px; min-height:0;
+    font-size:11px; padding:3px 7px; text-align:center;
+    color:#d6e9ff; background:rgba(8,20,38,.65) !important;
+    border:1px solid rgba(220,240,255,.2); border-radius:12px;
+    box-shadow:none; text-shadow:0 2px 8px rgba(0,0,0,.6);
+    pointer-events:none; display:block !important; visibility:visible !important; opacity:1 !important;
+}
+#snowRunHealthHud .hud-hp{
+    display:block !important; visibility:visible !important; opacity:1 !important;
+    width:100% !important; height:7px !important; margin-top:2px !important;
+    border-radius:4px; overflow:hidden; background:rgba(255,255,255,.15) !important;
+    box-shadow:none;
+}
+#snowRunHealthHud #snowRunHpFill{
+    display:block !important; visibility:visible !important; opacity:1 !important;
+    height:100% !important; width:100%; min-width:0; border-radius:4px;
+    background:linear-gradient(90deg,#ff6b8b,#ffb3c6) !important;
+    box-shadow:none;
+}
+#snowRunHUD{top:12px !important;}
+.snow-run-modal{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,10,24,.84);backdrop-filter:blur(10px)}
+.snow-run-modal.show{display:flex}
+.snow-run-modal .card{width:min(100%,440px);max-height:90%;overflow:auto;margin:0;text-align:center}
+.snow-run-modal button{display:block;width:100%;margin:9px 0}
+#snowRunDifficultyPanel{margin-top:12px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2)}
+
+/* ===== СНЕЖНЫЙ ЗАБЕГ (3D) ===== */
+#snowRun { padding: 0; }
+#snowRun .game-shell {
+    position: relative;
+    width: 100%;
+    height: 70vh;
+    min-height: 420px;
+    max-height: 640px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.15);
+    background: #0a1a2f;
+}
+#snowRunCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+#snowRunHUD {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+    font-size: 11px;
+    color: #d6e9ff;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6);
+}
+#snowRunHUD .hud-left,
+#snowRunHUD .hud-right {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+#snowRunHUD .hud-pill {
+    background: rgba(8,20,38,.65);
+    border: 1px solid rgba(220,240,255,.2);
+    border-radius: 12px;
+    padding: 3px 7px;
+    backdrop-filter: blur(6px);
+}
+#snowRunHUD .hud-hp {
+    width: 154px;
+    height: 7px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.15);
+    overflow: hidden;
+    margin-top: 2px;
+}
+#snowRunHUD .hud-hp > div {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff6b8b, #ffb3c6);
+    transition: width .2s ease;
+}
+#snowJoy {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    border: 2px dashed rgba(255,255,255,.25);
+    z-index: 12;
+    touch-action: none;
+}
+#snowJoyKnob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255,215,120,.7);
+    box-shadow: 0 0 16px rgba(255,215,120,.8);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+#snowRunOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(3,12,25,.8);
+    backdrop-filter: blur(6px);
+}
+#snowRunOverlay .card { width: 100%; max-width: 420px; margin: 0; }
+#snowRunOverlay .upgrade-btn {
+    text-align: left;
+    font-size: 14px;
+}
+#snowRunOverlay .upgrade-btn strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 2px;
+}
+#snowRunOverlay .upgrade-btn span {
+    font-size: 12px;
+    color: rgba(255,255,255,.75);
+    font-weight: normal;
+}
+#snowRunFx { position:absolute; inset:0; z-index:9; pointer-events:none; opacity:0; transition:opacity .08s linear; }
+#snowRunFx.damage { background:radial-gradient(ellipse at center, transparent 48%, rgba(255,20,35,.58) 100%); }
+#snowRunFx.heal { background:radial-gradient(ellipse at center, transparent 55%, rgba(255,105,180,.16) 100%); }
+#snowRunProgress { min-width:190px; }
+#snowRunXpTrack { height:7px; background:rgba(255,255,255,.16); border-radius:8px; overflow:hidden; margin-top:4px; }
+#snowRunXpFill { height:100%; width:0%; background:linear-gradient(90deg,#78dfff,#d5faff); transition:width .2s; }
+#snowRunUpgrades { position:absolute; right:10px; bottom:10px; z-index:13; display:flex; flex-direction:column; gap:5px; width:175px; }
+#snowRunUpgrades button { margin:0; padding:7px 9px; font-size:11px; line-height:1.2; background:rgba(20,42,66,.86); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(5px); }
+#snowRunUpgrades button:disabled { opacity:.48; }
+#snowRunChoiceOverlay, #snowRunWaveOverlay { position:absolute; inset:0; z-index:25; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(3,10,24,.82); backdrop-filter:blur(9px); opacity:0; transition:opacity .55s ease; }
+#snowRunChoiceOverlay.show, #snowRunWaveOverlay.show { opacity:1; }
+#snowRunChoiceOverlay .card, #snowRunWaveOverlay .card { width:min(100%,430px); margin:0; }
+#snowRunChoiceTimer { font-size:13px; opacity:.8; }
+.snow-choice { display:block; width:100%; margin:8px 0; text-align:left; }
+.snow-choice small { display:block; opacity:.75; font-weight:400; margin-top:3px; }
+#snowRunWaveTitle { font-size:clamp(28px,6vw,46px); text-shadow:0 0 24px rgba(145,220,255,.55); }
+#snowRunMsg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    font-size: 22px;
+    color: #ffe7a6;
+    text-shadow: 0 2px 10px rgba(0,0,0,.7);
+    pointer-events: none;
+    transition: opacity .4s ease;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+
+<body>
+<div id="background"></div>
+<div id="stars"></div>
+<div id="aurora"></div>
+<div id="garland">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<div id="progressBar"><div id="progressFill"></div></div>
+<div id="progressText">Шаг 1 из 12</div>
+
+<div id="soundControls" aria-label="Настройки звуков">
+    <button id="soundToggle" type="button" onclick="toggleSfx()" title="Включить или выключить звуки">🔊</button>
+    <span id="soundLabel">Звуки</span>
+    <input id="soundVolume" type="range" min="0" max="100" value="55" aria-label="Громкость звуков" oninput="setSfxVolume(this.value)">
+</div>
+
+<button id="secretsButton" type="button" onclick="openSecrets()" title="Коллекция секретов">
+    🔍
+    <span class="badge" id="secretsBadge">0/12</span>
+</button>
+<button id="hiddenSnowflake" type="button" aria-label="Секретная снежинка" onclick="collectSecretSnowflake()">❄️</button>
+
+<div class="container">
+
+<div id="snowHelper" onclick="helperTip()">
+    ☃️
+    <div class="helper-bubble" id="helperBubble"></div>
+</div>
+
+<!-- ГЛАВНАЯ -->
+<section id="home" class="screen active first-show">
+    <div class="tree-wrap">
+        <div class="emoji">🎄</div>
+        <button class="tree-secret-star" type="button" onclick="tapSecretTreeStar()" aria-label="Секретная звезда">⭐</button>
+        <div class="tree-lights">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+    <div id="treeSecretMessage" class="secret-modal">
+        <div class="card">
+            <div class="emoji">✨</div>
+            <h2>Ты нашла ещё один секрет!</h2>
+            <p>Знаешь, почему на этой ёлке самая яркая звезда?</p>
+            <p>Потому что она напоминает мне о тебе. Даже в самый обычный день ты умеешь делать всё вокруг чуточку светлее.</p>
+            <h2>Я очень рад, что ты есть в моей жизни. ❤️</h2>
+            <p>Твой Сашулик</p>
+            <button class="secondary" type="button" onclick="closeSecretModal('treeSecretMessage')">Продолжить сказку 🎄</button>
+        </div>
+    </div>
+    <h1>Новогоднее чудо</h1>
+    <p>Маленькая зимняя сказка,<br>созданная специально для тебя.</p>
+
+    <div class="card">
+        <h2>Привет, любимая! ❤️</h2>
+        <p>Я приготовил для тебя маленькое новогоднее чудо. Здесь тебя ждут загадки, приятные воспоминания и кое-что особенное. Надеюсь, эта маленькая сказка подарит тебе улыбку. ❤️</p>
+
+        <button onclick="show('adventure')">Начать наше чудо ✨</button>
+
+        <audio controls loop style="width:100%; margin-top:13px;">
+            <source src="music.m4a" type="audio/mp4">
+        </audio>
+    </div>
+
+    <button class="secondary" onclick="show('letter')">💌 Моё письмо</button>
+    <button class="secondary" onclick="show('compliment')">🥰 Мне нужен комплимент</button>
+    <button class="secondary" onclick="show('snowRun')">❄️ Снежный забег</button>
+</section>
+
+<!-- КОМПЛИМЕНТЫ -->
+<section id="compliment" class="screen">
+    <div class="emoji">💗</div>
+    <h1>Немного нежности</h1>
+    <p>∞ маленьких причин улыбнуться ❤️</p>
+
+    <div class="card">
+        <h2 id="complimentCounter">Готова? 🥰</h2>
+        <p id="complimentText">У меня для тебя кое-что особенное...</p>
+        <button id="complimentButton" onclick="newCompliment()">Получить комплимент ❤️</button>
+    </div>
+</section>
+
+<!-- ПРИКЛЮЧЕНИЕ -->
+<section id="adventure" class="screen">
+    <div class="emoji">❄️</div>
+    <h1>Наш маленький мир</h1>
+
+    <div class="card">
+        <p>Мы вдвоём оказались в волшебном зимнем городе. Вокруг падает снег, улицы украшены огоньками, а впереди нас ждёт маленькое приключение.</p>
+        <h2>Куда отправимся, любимая?</h2>
+
+        <button onclick="show('snowman')">🌲 В заснеженный парк</button>
+        <button onclick="show('riddle')">🏙 На праздничную площадь</button>
+    </div>
+    <div class="secret-hotspot" id="hs-mitten" title="?" onclick="hitHotspot('mitten')" style="left: 8%; bottom: 12%;"><span class="secret-emoji">🧤</span></div>
+</section>
+
+<!-- ВСТРЕЧА СО СНЕГОВИКОМ -->
+<section id="snowman" class="screen">
+    <div class="emoji snowman-secret-trigger" onclick="tapSnowmanSecret()" title="?" aria-label="Снеговик">☃️</div>
+    <h1>Неожиданная встреча</h1>
+
+    <div class="card">
+        <p>Мы гуляли по заснеженному парку, любовались огоньками и вдруг заметили маленького снеговика.</p>
+        <p>— Эй! Подождите! Помогите мне, пожалуйста! — позвал он.</p>
+        <p>Оказалось, что снеговик потерял свою волшебную звёздочку. Без неё не получится зажечь главную новогоднюю ёлку.</p>
+        <h2>Поможем ему найти звёздочку?</h2>
+
+        <button onclick="show('starRiddle')">❤️ Конечно, поможем!</button>
+    </div>
+    <div class="secret-hotspot" id="hs-bell" title="?" onclick="hitHotspot('bell')" style="left: 12%; top: 14%;"><span class="secret-emoji">🔔</span></div>
+</section>
+
+<div id="snowmanSecretMessage" class="secret-modal">
+    <div class="card">
+        <div class="emoji">☃️✨</div>
+        <h2>Снеговик кое-что вспомнил!</h2>
+        <p>Он попросил передать тебе один маленький секрет…</p>
+        <p>Если бы мне предложили снова пройти все зимние дорожки и найти самое настоящее чудо, я бы всё равно выбрал путь, который привёл меня к тебе.</p>
+        <h2>Ты — моё самое любимое новогоднее чудо. ❤️</h2>
+        <p>Твой Сашулик</p>
+        <button class="secondary" type="button" onclick="closeSecretModal('snowmanSecretMessage')">Вернуться к приключению ❄️</button>
+    </div>
+</div>
+
+<!-- ЗАГАДКА СНЕГОВИКА -->
+<section id="starRiddle" class="screen">
+    <div class="emoji">⭐</div>
+    <h1>Тайна звёздочки</h1>
+
+    <div class="card">
+        <p>— Спасибо, что согласились помочь! — обрадовался снеговик.</p>
+        <p>— Но звёздочка спрятана в волшебном месте. Чтобы найти её, нужно разгадать одну загадку!</p>
+        <h2>Загадка:</h2>
+        <p>
+            Ночью в небе я сияю,<br>
+            Путь путникам освещаю.<br>
+            На ёлке тоже я живу,<br>
+            Как меня зовут?
+        </p>
+
+        <button onclick="findStar(false)">🌙 Луна</button>
+        <button onclick="findStar(true)">⭐ Звезда</button>
+        <button onclick="findStar(false)">❄️ Снежинка</button>
+
+        <p id="starResult"></p>
+    </div>
+    <div class="secret-hotspot" id="hs-heart" title="?" onclick="hitHotspot('heart')" style="right: 10%; top: 16%;"><span class="secret-emoji">💙</span></div>
+</section>
+
+<!-- ЗАГАДКА -->
+<section id="riddle" class="screen">
+    <div class="emoji">☃️</div>
+    <h1>Первая загадка</h1>
+    <div class="card">
+        <p>С неба падает зимой,<br>Белый, мягкий и пушистый.<br>Что это?</p>
+        <button onclick="answerRiddle(true)">❄️ Снег</button>
+        <button onclick="answerRiddle(false)">🌧 Дождь</button>
+        <p id="riddleResult"></p>
+    </div>
+    <div class="secret-hotspot" id="hs-footprints" title="?" onclick="hitHotspot('footprints')" style="right: 12%; bottom: 14%;"><span class="secret-emoji">👣</span></div>
+</section>
+
+<!-- ВИКТОРИНА -->
+<section id="quiz" class="screen">
+    <div class="emoji">❤️</div>
+    <h1>Большая викторина</h1>
+    <div class="card">
+        <p class="progress" id="quizProgress">Вопрос 1 из 20</p>
+        <h2 id="quizCategory">О нашей истории</h2>
+        <p id="quizQuestion"></p>
+        <div id="quizAnswers"></div>
+
+        <div id="personalAnswerBlock" style="display:none;">
+            <textarea id="personalAnswerInput" rows="3"
+                placeholder="Напиши здесь свой ответ ❤️"
+                style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.3);
+                       background:rgba(255,255,255,.08); color:white; font-size:16px; font-family:Georgia,serif;
+                       resize:vertical; margin-top:10px;"></textarea>
+        </div>
+
+        <button id="quizConfirm" onclick="confirmAnswer()" style="display:none">
+            Ответить ❤️
+        </button>
+
+        <p id="quizResult"></p>
+        <button id="quizNext" onclick="nextQuestion()" style="display:none">
+            Следующий вопрос →
+        </button>
+    </div>
+    <div class="secret-hotspot" id="hs-penguin" title="?" onclick="hitHotspot('penguin')" style="left: 6%; top: 22%;"><span class="secret-emoji">🐧</span></div>
+</section>
+
+<!-- РЕЗУЛЬТАТ -->
+<section id="quizEnd" class="screen">
+    <div class="emoji">🏆</div>
+    <h1>Вот это результат!</h1>
+    <div class="card">
+        <p>Твои правильные ответы:</p>
+        <div class="score" id="finalScore">0/20</div>
+        <h2 id="finalTitle"></h2>
+        <p id="finalMessage"></p>
+        <button onclick="show('catchGame')">Дальше — мини-игра ❄️</button>
+    </div>
+</section>
+
+<!-- ИГРА 1: ПОЙМАЙ СНЕЖИНКУ -->
+<section id="catchGame" class="screen">
+    <div class="emoji">❄️</div>
+    <h1>Поймай снежинку</h1>
+    <div class="card">
+        <p>Лови снежинки за 20 секунд! Нажимай на них как можно быстрее ❄️</p>
+        <div class="game-timer">⏱ <span id="catchTimer">20</span> сек</div>
+        <div class="game-score">Поймано: <span id="catchScore">0</span></div>
+        <div class="game-area" id="catchArea"></div>
+        <p id="catchResult"></p>
+        <button id="catchStartBtn" onclick="startCatchGame()">Начать игру ❄️</button>
+        <button id="catchNextBtn" onclick="show('boxGame')" style="display:none">Дальше — найти подарок 🎁</button>
+    </div>
+    <div class="secret-hotspot" id="hs-flake1" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 18%; top: 32%;"><span class="secret-emoji">❄️</span></div>
+    <div class="secret-hotspot" id="hs-flake2" title="?" onclick="hitHotspot('sevenFlakes')" style="right: 18%; top: 34%;"><span class="secret-emoji">❄️</span></div>
+</section>
+
+<!-- ИГРА 2: НАЙДИ ПОДАРОК -->
+<section id="boxGame" class="screen">
+    <div class="emoji">🎁</div>
+    <h1>Найди подарок</h1>
+    <div class="card">
+        <p>Под одной из коробок спрятан подарок. Выбирай! 🎁</p>
+        <div class="boxes" id="boxes"></div>
+        <p id="boxResult" class="box-text"></p>
+        <button id="boxNextBtn" onclick="show('decorateTree')" style="display:none">Дальше — наряди ёлку 🎄</button>
+    </div>
+    <div class="secret-hotspot" id="hs-envelope" title="?" onclick="hitHotspot('envelope')" style="right: 8%; bottom: 18%;"><span class="secret-emoji">✉️</span></div>
+    <div class="secret-hotspot" id="hs-box" title="?" onclick="hitHotspot('box')" style="left: 8%; bottom: 18%;"><span class="secret-emoji">🎁</span></div>
+</section>
+
+<!-- ИГРА 3: НАРЯДИ ЁЛКУ -->
+<section id="decorateTree" class="screen">
+    <div class="emoji">🎄</div>
+    <h1>Наряди ёлку</h1>
+    <div class="card">
+        <p>Нажимай на игрушки, чтобы повесить их на ёлку! 🎄</p>
+        <div class="deco-wrap">
+            <span class="deco-tree">🎄</span>
+            <div class="deco-slot" data-slot="0"></div>
+            <div class="deco-slot" data-slot="1"></div>
+            <div class="deco-slot" data-slot="2"></div>
+            <div class="deco-slot" data-slot="3"></div>
+            <div class="deco-slot" data-slot="4"></div>
+            <div class="deco-slot" data-slot="5"></div>
+        </div>
+        <div class="toys" id="toys"></div>
+        <p id="decoResult" class="box-text"></p>
+        <button id="decoNextBtn" onclick="show('puzzleTree')" style="display:none">Дальше — собери ёлочку 🧩</button>
+    </div>
+    <div class="secret-hotspot" id="hs-flake3" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 50%; bottom: 8%; transform: translateX(-50%);"><span class="secret-emoji">❄️</span></div>
+    <div class="secret-hotspot" id="hs-flake4" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 22%; bottom: 22%;"><span class="secret-emoji">❄️</span></div>
+</section>
+
+<!-- ИГРА 4: СОБЕРИ ЁЛОЧКУ -->
+<section id="puzzleTree" class="screen">
+    <div class="emoji">🧩</div>
+    <h1>Собери ёлочку</h1>
+    <div class="card">
+        <p>Нажимай на фрагменты в правильном порядке (сверху вниз): ⭐ → 🎄 → 🎁 → ❄️ → 🔔 → ✨</p>
+        <div class="puzzle-wrap" id="puzzlePieces"></div>
+        <p id="puzzleResult" class="box-text"></p>
+        <button id="puzzleNextBtn" onclick="show('snowTir')" style="display:none">Дальше — снежный тир ❄️</button>
+    </div>
+    <div class="secret-hotspot" id="hs-flake5" title="?" onclick="hitHotspot('sevenFlakes')" style="right: 22%; top: 50%;"><span class="secret-emoji">❄️</span></div>
+</section>
+
+<!-- ИГРА 5: СНЕЖНЫЙ ТИР -->
+<section id="snowTir" class="screen">
+    <div class="emoji">🎯</div>
+    <h1>Снежный тир</h1>
+    <div class="card">
+        <p>Попади снежками по мишеням за 15 секунд! 🎯</p>
+        <div class="game-timer">⏱ <span id="tirTimer">15</span> сек</div>
+        <div class="game-score">Попаданий: <span id="tirScore">0</span></div>
+        <div class="tir-area" id="tirArea"></div>
+        <p id="tirResult" class="box-text"></p>
+        <button id="tirStartBtn" onclick="startTirGame()">Начать игру 🎯</button>
+        <button id="tirNextBtn" onclick="show('memoryGame')" style="display:none">Дальше — найди пару 🃏</button>
+    </div>
+    <div class="secret-hotspot" id="hs-flake6" title="?" onclick="hitHotspot('sevenFlakes')" style="left: 8%; top: 50%;"><span class="secret-emoji">❄️</span></div>
+</section>
+
+<!-- ИГРА 6: НАЙДИ ПАРУ -->
+<section id="memoryGame" class="screen">
+    <div class="emoji">🃏</div>
+    <h1>Найди пару</h1>
+    <div class="card">
+        <p>Открой все карточки и найди одинаковые символы! 🃏</p>
+        <div class="mem-grid" id="memGrid"></div>
+        <p id="memResult" class="box-text"></p>
+        <button id="memNextBtn" onclick="show('wishGame')" style="display:none">Дальше — загадай желание 🌟</button>
+    </div>
+    <div class="secret-hotspot" id="hs-flake7" title="?" onclick="hitHotspot('sevenFlakes')" style="right: 8%; top: 60%;"><span class="secret-emoji">❄️</span></div>
+</section>
+
+<!-- ИГРА 7: ЗАГАДАЙ ЖЕЛАНИЕ -->
+<section id="wishGame" class="screen">
+    <div class="emoji">🌟</div>
+    <h1>Загадай желание</h1>
+    <div class="card">
+        <p>Нажми на звёздочку и загадай желание! 🌟</p>
+        <div class="wish-star" id="wishStar" onclick="wishStarClick()">⭐</div>
+        <p id="wishText" class="wish-text"></p>
+        <button id="wishNextBtn" onclick="show('snowRun')" style="display:none">Дальше — Снежный забег ❄️</button>
+    </div>
+</section>
+
+<!-- НОВАЯ ИГРА: СНЕЖНЫЙ ЗАБЕГ -->
+<section id="snowRun" class="screen">
+    <div class="card">
+        <h2>❄️ Снежный забег</h2>
+        <div class="game-shell">
+            <canvas id="snowRunCanvas"></canvas>
+            <div id="snowRunHUD">
+                <div class="hud-left">
+                    <div class="hud-pill">🌊 Волна: <span id="snowRunWave">1</span></div>
+                    <div class="hud-pill" id="snowRunProgress">Опыт: <span id="snowRunXp">0</span>/<span id="snowRunXpNeed">10</span> · бонусное ❤️ за 10 XP<div id="snowRunXpTrack"><div id="snowRunXpFill"></div></div></div>
+                    <div class="hud-pill">❤️ Сердечки: <span id="snowRunHearts">0</span></div>
+                </div>
+                <div class="hud-right">
+                    <div class="hud-pill">🎯 Осталось убить: <span id="snowRunZombies">0</span></div>
+                    <div id="snowRunHealthHud" class="hud-pill">
+                        Здоровье
+                        <div class="hud-hp"><div id="snowRunHpFill"></div></div>
+                    </div>
+                </div>
+            </div>
+            <button id="snowRunPauseBtn" type="button" onclick="pauseSnowRun()" aria-label="Пауза" title="Пауза">Ⅱ</button>
+            <div id="snowJoy"><div id="snowJoyKnob"></div></div>
+            <div id="snowRunOverlay" class="secret-modal show">
+                <div class="card">
+                    <h2 id="snowRunOverlayTitle">Снежный забег</h2>
+                    <p id="snowRunOverlayText">Управляй джойстиком слева внизу. Собирай сердечки и отбивайся от зомби!</p>
+                    <button id="snowRunStartBtn" onclick="startSnowRun()">Начать забег ❄️</button>
+                    <button id="snowRunToHomeBtn" class="secondary" onclick="show('home')">На главную 🏠</button>
+                </div>
+            </div>
+            <div id="snowRunChoiceOverlay">
+                <div class="card">
+                    <h2>✨ Выбери улучшение</h2>
+                    <p id="snowRunChoiceDescription">Собери сердечки, чтобы открыть улучшение. Время остановлено — выбери одно усиление.</p>
+                    <p id="snowRunChoiceTimer">Выбор: 10 секунд</p>
+                    <div id="snowRunChoiceList"></div>
+                </div>
+            </div>
+            <div id="snowRunPauseOverlay" class="snow-run-modal">
+                <div class="card">
+                    <h2>⏸ Пауза</h2>
+                    <button onclick="resumeSnowRun()">▶ Продолжить</button>
+                    <button class="secondary" onclick="openSnowRunDifficulty()">🥶 Слишком тяжело?</button>
+                    <button class="secondary" onclick="confirmSnowRunMenu()">🏠 Главное меню</button>
+                    <div id="snowRunDifficultyPanel" style="display:none">
+                        <p>Выбери сложность. Рост сложности с волнами сохранится.</p>
+                        <button onclick="setSnowRunDifficulty('easy')">Легко — зомби менее сообразительные</button>
+                        <button onclick="setSnowRunDifficulty('normal')">Нормально — как сейчас</button>
+                        <button onclick="setSnowRunDifficulty('hard')">Сложно — умные и напористые зомби</button>
+                        <button class="secondary" onclick="closeSnowRunDifficulty()">Назад</button>
+                    </div>
+                </div>
+            </div>
+            <div id="snowRunMenuConfirm" class="snow-run-modal">
+                <div class="card">
+                    <h2>Вернуться в главное меню?</h2>
+                    <p>Внимание: текущий забег и весь его прогресс будут сброшены.</p>
+                    <button onclick="leaveSnowRunToMenu()">Да, сбросить забег</button>
+                    <button class="secondary" onclick="cancelSnowRunMenu()">Нет, продолжить забег</button>
+                </div>
+            </div>
+            <div id="snowRunWaveOverlay"><div class="card"><div id="snowRunWaveTitle">ВОЛНА 2</div><p>Приготовься! ❄️</p></div></div>
+            <div id="snowRunFx"></div>
+            <div id="snowRunUpgrades"><div class="hud-pill" id="snowRunShopHint">Ещё 5 ❤️ до выбора улучшения</div></div>
+            <div id="snowRunMsg"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ПОДАРОК -->
+<section id="gift" class="screen">
+    <div class="emoji">🎁</div>
+    <h1>Секретный подарок</h1>
+    <div class="card">
+        <p>Ты прошла весь путь и добралась до самого главного. Для тебя приготовлен один особенный подарок.</p>
+        <button class="golden-gift" onclick="openGift()">🎁 Открыть золотой подарок</button>
+    </div>
+</section>
+
+<!-- ФИНАЛ -->
+<section id="ending" class="screen">
+    <div class="emoji">❤️</div>
+    <h1>Наше чудо</h1>
+    <div class="card">
+        <h2>Любимая, ты нашла подарок!</h2>
+        <p>Это приключение закончилось, но наша история только начинается.</p>
+        <p>Я не знаю, каким будет наше будущее. Но я точно знаю, с кем хочу его встречать.</p>
+        <h2>С тобой, моя любимая. ❤️</h2>
+        <p>Пусть впереди нас ждёт ещё много прогулок, смешных моментов, объятий и счастливых дней.</p>
+        <p>С Новым годом, моя любимая! 🎄</p>
+        <h2>Твой Сашулик ❤️</h2>
+    </div>
+    <button onclick="show('letter')">💌 Перечитать письмо</button>
+</section>
+
+<!-- СЕКРЕТНЫЙ СНЕЖНЫЙ ШАР -->
+<section id="snowGlobe" class="screen">
+    <div class="emoji">❄️</div>
+    <h1>Маленькое зимнее чудо</h1>
+    <div class="card">
+        <p>Ты нашла волшебную снежинку! Она привела тебя к маленькому снежному шару.</p>
+        <p>Нажми на шар несколько раз и посмотри, как внутри закружится снег.</p>
+        <div class="snowglobe" id="snowGlobeBall" onclick="shakeSnowGlobe()" role="button" tabindex="0" aria-label="Встряхнуть снежный шар">
+            <span class="globe-scene">🏡</span>
+        </div>
+        <p id="globeProgress">Встряхни шар 5 раз: 0/5</p>
+        <button id="secretGiftButton" class="golden-gift" onclick="show('secretGift')">✨ Открыть четвёртый секретный подарок</button>
+    </div>
+</section>
+
+<!-- ЧЕТВЁРТЫЙ СЕКРЕТНЫЙ ПОДАРОК -->
+<section id="secretGift" class="screen">
+    <div class="emoji">🎁</div>
+    <h1>Самый секретный подарок</h1>
+    <div class="card">
+        <div class="secret-gift-icon">💝</div>
+        <h2>Для тебя, Еся ❤️</h2>
+        <p>Ты нашла не просто подарок, а маленький секрет, который я спрятал в этой зимней сказке.</p>
+        <p>Самое ценное для меня — это наши моменты, наши разговоры, прогулки и всё то хорошее, что мы создаём вместе.</p>
+        <h2>Пусть впереди будет ещё много нашего счастья. ❤️</h2>
+        <p>Твой Сашулик</p>
+        <button onclick="show('home')">На главную ❤️</button>
+    </div>
+</section>
+
+<!-- ПИСЬМО -->
+<section id="letter" class="screen">
+    <div class="emoji">💌</div>
+    <h1>Моё письмо тебе</h1>
+    <div class="card">
+        <h2>Моё маленькое новогоднее чудо</h2>
+        <p>Любимая моя, это письмо для тебя! ❤️</p>
+        <p>Знаешь, в Новый год принято загадывать желания, верить в чудеса и ждать чего-то волшебного. Но мне кажется, что своё самое прекрасное чудо я уже встретил — это ты, котёнок мой 😽.</p>
+        <p>Спасибо тебе за каждую улыбку, наши разговоры, прогулки и смешные моменты. С тобой даже самые обычные дни становятся особенными.</p>
+        <p>Я хочу создавать с тобой ещё тысячи маленьких воспоминаний и просто наслаждаться тем, что мы есть друг у друга.</p>
+        <h2>Люблю тебя, моя любимая! 🤍</h2>
+        <p>Твой Сашулик ❤️</p>
+    </div>
+</section>
+
+<footer>Создано с любовью специально для тебя ❤️</footer>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО КОЛЛЕКЦИИ СЕКРЕТОВ -->
+<div id="secretsModal" class="secret-modal">
+    <div class="card">
+        <div class="emoji">🔍</div>
+        <h2>Коллекция секретов</h2>
+        <p>Найдено: <span id="secretsCount">0</span> из 12</p>
+        <div id="secretsList"></div>
+        <button class="secondary" type="button" onclick="closeSecrets()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+window.addEventListener("DOMContentLoaded", syncSfxControls);
+
+/* ===== СИСТЕМА СЕКРЕТОВ ===== */
+const SECRETS_TOTAL = 12;
+const SECRETS_KEY = 'snowySecrets';
+function loadSecrets() {
+    try {
+        const raw = localStorage.getItem(SECRETS_KEY);
+        if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return [];
+}
+function saveSecrets(list) { try { localStorage.setItem(SECRETS_KEY, JSON.stringify(list)); } catch (e) {} }
+let foundSecrets = loadSecrets();
+function hasSecret(id) { return foundSecrets.includes(id); }
+
+function hideFoundHotspots() {
+    document.querySelectorAll('.secret-hotspot').forEach(el => {
+        const onclickAttr = el.getAttribute('onclick') || '';
+        SECRET_META.forEach(meta => {
+            if (onclickAttr.includes(`'${meta.id}'`) && hasSecret(meta.id)) {
+                el.style.display = 'none';
+            }
+        });
+    });
+}
+
+function findSecret(id) {
+    if (hasSecret(id)) return;
+    foundSecrets.push(id);
+    saveSecrets(foundSecrets);
+    updateSecretsBadge();
+    showSecretNotification(id);
+    hideFoundHotspots();
+}
+function updateSecretsBadge() {
+    const badge = document.getElementById('secretsBadge');
+    if (badge) {
+        badge.textContent = foundSecrets.length + '/' + SECRETS_TOTAL;
+        badge.classList.toggle('show', foundSecrets.length > 0);
+    }
+}
+const SECRET_META = [
+    { id: 'star',       icon: '⭐', name: 'Звезда на ёлке',        hint: 'На главной, на самой верхушке ёлки — нажми 5 раз' },
+    { id: 'snowman',    icon: '☃️', name: 'Секрет снеговика',     hint: 'На экране «Неожиданная встреча» — нажми на снеговика 5 раз' },
+    { id: 'flake',      icon: '❄️', name: 'Падающая снежинка',    hint: 'Иногда падает сверху — успей нажать!' },
+    { id: 'globe',      icon: '🏡', name: 'Снежный шар',          hint: 'Откроется после поимки падающей снежинки — встряхни 5 раз' },
+    { id: 'mitten',     icon: '🧤', name: 'Потерянная варежка',   hint: 'На экране «Наш маленький мир» (adventure), в углу' },
+    { id: 'heart',      icon: '💙', name: 'Ледяное сердечко',     hint: 'На экране «Тайна звёздочки», в правом верхнем углу — нажми 5 раз' },
+    { id: 'box',        icon: '🎁', name: 'Невидимый подарок',    hint: 'На экране «Найди подарок», в левом нижнем углу' },
+    { id: 'penguin',    icon: '🐧', name: 'Маленький пингвин',    hint: 'На экране викторины, в левом верхнем углу' },
+    { id: 'envelope',   icon: '✉️', name: 'Секретное письмо',     hint: 'На экране «Найди подарок», в правом нижнем углу' },
+    { id: 'bell',       icon: '🔔', name: 'Волшебный колокольчик',hint: 'На экране встречи со снеговиком, в левом верхнем углу — нажми 3 раза' },
+    { id: 'footprints', icon: '👣', name: 'Следы на снегу',       hint: 'На экране «Первая загадка», в правом нижнем углу' },
+    { id: 'sevenFlakes',icon: '✨', name: 'Семь снежинок',        hint: '7 маленьких снежинок на разных игровых экранах' }
+];
+function renderSecretsList() {
+    const list = document.getElementById('secretsList');
+    if (!list) return;
+    list.innerHTML = '';
+    SECRET_META.forEach(meta => {
+        const found = hasSecret(meta.id);
+        const item = document.createElement('div');
+        item.className = 'secret-item' + (found ? ' found' : '');
+        item.innerHTML = found
+            ? `<span class="secret-icon">${meta.icon}</span>
+               <span class="secret-name">${meta.name}</span>
+               <span class="secret-hint">${meta.hint}</span>`
+            : `<span class="secret-silhouette">❔</span>
+               <span class="secret-name">???</span>
+               <span class="secret-hint">${meta.hint}</span>`;
+        list.appendChild(item);
+    });
+    document.getElementById('secretsCount').textContent = foundSecrets.length;
+}
+function openSecrets() { renderSecretsList(); document.getElementById('secretsModal').classList.add('show'); }
+function closeSecrets() { document.getElementById('secretsModal').classList.remove('show'); }
+function closeSecretModal(id) { const modal = document.getElementById(id); if (modal) modal.classList.remove('show'); }
+function showSecretNotification(id) {
+    const meta = SECRET_META.find(m => m.id === id);
+    if (!meta) return;
+    sfxGift();
+    launchConfetti();
+    const modal = document.createElement('div');
+    modal.className = 'secret-modal show';
+    modal.innerHTML = `
+        <div class="card">
+            <div class="emoji">${meta.icon}</div>
+            <h2>Найден секрет!</h2>
+            <p>${meta.name}</p>
+            <p>Найдено ${foundSecrets.length} из ${SECRETS_TOTAL}</p>
+            <button class="secondary" type="button">Отлично ❤️</button>
+        </div>
+    `;
+    modal.querySelector('button').onclick = () => modal.remove();
+    document.body.appendChild(modal);
+    setTimeout(() => modal.remove(), 5000);
+}
+
+/* ===== ПАСХАЛКИ ===== */
+let heartTaps = 0;
+let bellTaps = 0;
+let flakesCollected = 0;
+
+function hitHotspot(id) {
+    if (hasSecret(id) && id !== 'sevenFlakes' && id !== 'heart' && id !== 'bell') return;
+    if (id === 'sevenFlakes') {
+        if (flakesCollected >= 7) return;
+        flakesCollected++;
+        sfxCatch();
+        if (flakesCollected >= 7) {
+            findSecret('sevenFlakes');
+            showMiniModal('❄️✨', 'Семь снежинок', 'Ты собрала все семь снежинок! Они сложились в слова: «Спасибо, что ты есть. ❤️»');
+        } else {
+            showMiniModal('❄️', 'Снежинка', `Собрано ${flakesCollected} из 7. Ищи остальные!`);
+        }
+        return;
+    }
+    if (id === 'heart') {
+        if (hasSecret('heart')) return;
+        heartTaps++;
+        sfxClick();
+        if (heartTaps >= 5) {
+            findSecret('heart');
+            showMiniModal('💙', 'Ледяное сердечко', 'Оно растаяло и открыло послание: «Ты растопила моё сердце. ❤️»');
+        } else {
+            showMiniModal('💙', 'Ледяное сердечко', `Нажми ещё ${5 - heartTaps} раз(а), чтобы растопить.`);
+        }
+        return;
+    }
+    if (id === 'bell') {
+        if (hasSecret('bell')) return;
+        bellTaps++;
+        sfxClick();
+        playTone(1200 + bellTaps * 100, 0.15, 'sine', 0.1);
+        if (bellTaps >= 3) {
+            findSecret('bell');
+            showMiniModal('🔔', 'Волшебный колокольчик', 'Колокольчик звенит: «С Новым годом, любимая! ❤️»');
+        }
+        return;
+    }
+    if (id === 'mitten') {
+        if (hasSecret('mitten')) return;
+        findSecret('mitten');
+        showMiniModal('🧤', 'Потерянная варежка', 'Внутри записка: «Даже в самый холодный день согревает мысль о тебе. ❤️»');
+        return;
+    }
+    if (id === 'penguin') {
+        if (hasSecret('penguin')) return;
+        findSecret('penguin');
+        showMiniModal('🐧', 'Маленький пингвин', 'Пингвин передаёт: «Ты — моя самая тёплая зима. ❤️»');
+        return;
+    }
+    if (id === 'envelope') {
+        if (hasSecret('envelope')) return;
+        findSecret('envelope');
+        showMiniModal('✉️', 'Секретное письмо', '«Иногда самое важное — это не слова, а то, что ты рядом. ❤️»');
+        return;
+    }
+    if (id === 'box') {
+        if (hasSecret('box')) return;
+        findSecret('box');
+        showMiniModal('🎁', 'Невидимый подарок', '«Этот подарок — просто ещё один повод сказать: я тебя люблю. ❤️»');
+        return;
+    }
+    if (id === 'footprints') {
+        if (hasSecret('footprints')) return;
+        findSecret('footprints');
+        showMiniModal('👣', 'Следы на снегу', 'Следы ведут к сюрпризу: «Я всегда найду дорогу к тебе. ❤️»');
+        return;
+    }
+}
+
+function showMiniModal(icon, title, text) {
+    sfxGift();
+    const modal = document.createElement('div');
+    modal.className = 'secret-modal show';
+    modal.innerHTML = `
+        <div class="card">
+            <div class="emoji">${icon}</div>
+            <h2>${title}</h2>
+            <p>${text}</p>
+            <button class="secondary" type="button">Закрыть ❤️</button>
+        </div>
+    `;
+    modal.querySelector('button').onclick = () => modal.remove();
+    document.body.appendChild(modal);
+    setTimeout(() => modal.remove(), 8000);
+}
+
+/* ===== СНЕГОВИК-ПОМОЩНИК ===== */
+const helperTips = [
+    'Нажимай на снежинки — они любят, когда их ловят! ❄️',
+    'В викторине можно менять ответ до нажатия «Ответить». 😉',
+    'Коробок девять, а подарок один — попробуй угадать! 🎁',
+    'Игрушки на ёлке можно вешать в любом порядке 🎄',
+    'Не забывай стряхивать снег с карточек — он растёт! ❄️',
+    'Нажми на ⭐ на ёлке — вдруг что-то случится!',
+    'Снеговик на экране встречи что-то скрывает — нажми на него несколько раз ☃️',
+    'Иногда сверху падает снежинка — успей её поймать ❄️',
+    'Загляни в углы экрана — там спрятаны секреты 🔍',
+    'Нажми 🔍 слева вверху — там коллекция всех секретов',
+    'Некоторые секреты открываются только после нескольких нажатий'
+];
+let helperIndex = 0;
+function helperTip() {
+    const bubble = document.getElementById('helperBubble');
+    if (!bubble) return;
+    bubble.textContent = helperTips[helperIndex % helperTips.length];
+    helperIndex++;
+    bubble.classList.add('show');
+    clearTimeout(helperTip._t);
+    helperTip._t = setTimeout(() => bubble.classList.remove('show'), 3500);
+    sfxClick();
+}
+
+/* ================= ФОНЫ ЭКРАНОВ ================= */
+const screenBackgrounds = {
+    home: 'radial-gradient(circle at 50% 0%, #2e5a8a, transparent 55%), linear-gradient(160deg, #0a1a2f, #071321)',
+    adventure: 'radial-gradient(circle at 50% 0%, #3a5f8a, transparent 55%), linear-gradient(160deg, #0c1e36, #071321)',
+    snowman: 'radial-gradient(circle at 50% 0%, #4a6e9e, transparent 55%), linear-gradient(160deg, #0e2038, #071321)',
+    riddle: 'radial-gradient(circle at 50% 0%, #4f7aa8, transparent 55%), linear-gradient(160deg, #10243e, #071321)',
+    quiz: 'radial-gradient(circle at 20% 20%, #527eae, transparent 45%), linear-gradient(160deg, #102d50, #071321)',
+    catchGame: 'radial-gradient(circle at 30% 15%, #3d7a6a, transparent 45%), linear-gradient(160deg, #0e2a26, #071321)',
+    boxGame: 'radial-gradient(circle at 70% 15%, #8a6a3d, transparent 45%), linear-gradient(160deg, #2e2214, #071321)',
+    decorateTree: 'radial-gradient(circle at 50% 15%, #6a4a8a, transparent 45%), linear-gradient(160deg, #241a3a, #071321)',
+    puzzleTree: 'radial-gradient(circle at 30% 15%, #4a7a6a, transparent 45%), linear-gradient(160deg, #1a2a24, #071321)',
+    snowTir: 'radial-gradient(circle at 60% 15%, #4a6a8a, transparent 45%), linear-gradient(160deg, #1a2436, #071321)',
+    memoryGame: 'radial-gradient(circle at 40% 15%, #7a4a6a, transparent 45%), linear-gradient(160deg, #2a1a24, #071321)',
+    wishGame: 'radial-gradient(circle at 50% 15%, #8a6a4a, transparent 45%), linear-gradient(160deg, #2a221a, #071321)',
+    snowRun: 'radial-gradient(circle at 50% 15%, #4a8ac8, transparent 45%), linear-gradient(160deg, #102d50, #071321)',
+    gift: 'radial-gradient(circle at 50% 15%, #b58b54, transparent 45%), linear-gradient(160deg, #3a2c1a, #071321)',
+    ending: 'radial-gradient(circle at 50% 15%, #8a4a6a, transparent 45%), linear-gradient(160deg, #2e1a2a, #071321)',
+    snowGlobe: 'radial-gradient(circle at 50% 15%, #6a9ac8, transparent 45%), linear-gradient(160deg, #102d50, #071321)',
+    secretGift: 'radial-gradient(circle at 50% 15%, #b58b54, transparent 45%), linear-gradient(160deg, #3a2c1a, #071321)',
+    letter: 'radial-gradient(circle at 50% 15%, #6a4a8a, transparent 45%), linear-gradient(160deg, #241a3a, #071321)',
+    compliment: 'radial-gradient(circle at 50% 15%, #8a4a7a, transparent 45%), linear-gradient(160deg, #2e1a3a, #071321)'
+};
+function applyScreenBackground(id) {
+    const bg = screenBackgrounds[id] || screenBackgrounds.home;
+    document.getElementById('background').style.background = bg;
+}
+
+/* ================= ПРОГРЕСС + СОХРАНЕНИЕ ================= */
+const PROGRESS_MAP = {
+    home: 0, adventure: 1, snowman: 1, starRiddle: 1, riddle: 2, quiz: 3, quizEnd: 3,
+    catchGame: 4, boxGame: 5, decorateTree: 6, puzzleTree: 7, snowTir: 8,
+    memoryGame: 9, wishGame: 10, snowRun: 11, gift: 11, ending: 12, letter: 0, compliment: 0
+};
+function updateProgress(id) {
+    const step = PROGRESS_MAP[id] ?? 0;
+    const total = 12;
+    const pct = Math.min(100, Math.round((step / total) * 100));
+    const fill = document.getElementById('progressFill');
+    const text = document.getElementById('progressText');
+    if (fill) fill.style.width = pct + '%';
+    if (text) text.textContent = step === 0 ? 'Шаг 1 из 12' : (step === 12 ? 'Готово! 🎉' : `Шаг ${step + 1} из ${total}`);
+}
+function saveProgress(id) { try { localStorage.setItem('snowyProgress', id); } catch (e) {} }
+function loadProgress() { try { return localStorage.getItem('snowyProgress'); } catch (e) { return null; } }
+
+/* ЗВУКИ (Web Audio API) */
+let audioCtx = null;
+let sfxEnabled = true;
+let sfxVolume = 0.55;
+try {
+    const savedSfx = localStorage.getItem('snowySfxEnabled');
+    if (savedSfx !== null) sfxEnabled = savedSfx === 'true';
+    const savedVolume = localStorage.getItem('snowySfxVolume');
+    if (savedVolume !== null) sfxVolume = Math.max(0, Math.min(1, Number(savedVolume)));
+} catch (e) {}
+
+function getAudioCtx() {
+    if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+}
+function playTone(freq, duration = 0.15, type = 'sine', volume = 0.15, delay = 0) {
+    if (!sfxEnabled || sfxVolume <= 0) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    const start = ctx.currentTime + delay;
+    const peak = Math.max(0.0001, volume * sfxVolume);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.05);
+}
+function playSoftNoise(duration = 0.22, volume = 0.035, filterFrequency = 1800) {
+    if (!sfxEnabled || sfxVolume <= 0) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const source = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    filter.type = 'lowpass';
+    filter.frequency.value = filterFrequency;
+    gain.gain.setValueAtTime(volume * sfxVolume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+}
+function syncSfxControls() {
+    const toggle = document.getElementById('soundToggle');
+    const slider = document.getElementById('soundVolume');
+    const label = document.getElementById('soundLabel');
+    if (toggle) toggle.textContent = sfxEnabled ? '🔊' : '🔇';
+    if (slider) slider.value = String(Math.round(sfxVolume * 100));
+    if (label) label.textContent = sfxEnabled ? 'Звуки' : 'Выключены';
+}
+function toggleSfx() {
+    sfxEnabled = !sfxEnabled;
+    try { localStorage.setItem('snowySfxEnabled', String(sfxEnabled)); } catch (e) {}
+    syncSfxControls();
+    if (sfxEnabled) sfxSelect();
+}
+function setSfxVolume(value) {
+    sfxVolume = Math.max(0, Math.min(1, Number(value) / 100));
+    try { localStorage.setItem('snowySfxVolume', String(sfxVolume)); } catch (e) {}
+}
+function sfxClick() { playTone(740, 0.045, 'sine', 0.045); }
+function sfxSelect() { playTone(587, 0.09, 'sine', 0.075); playTone(784, 0.12, 'sine', 0.055, 0.055); }
+function sfxTransition() { playTone(659, 0.16, 'sine', 0.055, 0); playTone(880, 0.20, 'sine', 0.05, 0.075); playTone(1175, 0.25, 'sine', 0.04, 0.15); }
+function sfxCorrect() { playTone(659, 0.12, 'sine', 0.09, 0); playTone(880, 0.16, 'sine', 0.085, 0.10); playTone(1175, 0.24, 'sine', 0.075, 0.22); }
+function sfxWrong() { playTone(330, 0.13, 'sine', 0.055, 0); playTone(277, 0.16, 'sine', 0.045, 0.10); }
+function sfxGift() { playTone(523, 0.16, 'sine', 0.075, 0); playTone(659, 0.16, 'sine', 0.075, 0.10); playTone(784, 0.18, 'sine', 0.07, 0.20); playTone(1046, 0.38, 'sine', 0.085, 0.31); playTone(1318, 0.42, 'sine', 0.045, 0.42); }
+function sfxSnow() { playSoftNoise(0.28, 0.045, 2400); playTone(1175, 0.12, 'sine', 0.035, 0.04); playTone(1568, 0.16, 'sine', 0.03, 0.13); }
+function sfxCompliment() { playTone(784, 0.11, 'sine', 0.075, 0); playTone(988, 0.16, 'sine', 0.07, 0.09); }
+function sfxLetter() { playSoftNoise(0.42, 0.045, 1300); playTone(587, 0.14, 'triangle', 0.045, 0.12); playTone(698, 0.18, 'sine', 0.04, 0.23); }
+function sfxCatch() { playTone(880, 0.08, 'sine', 0.07, 0); playTone(1320, 0.12, 'sine', 0.06, 0.05); }
+function sfxBox() { playSoftNoise(0.16, 0.025, 900); playTone(440, 0.12, 'triangle', 0.06, 0.04); playTone(660, 0.16, 'sine', 0.06, 0.14); }
+function sfxHang() { playTone(700, 0.10, 'sine', 0.06, 0); playTone(1050, 0.15, 'sine', 0.055, 0.07); }
+function sfxHit() { playTone(900, 0.07, 'triangle', 0.055, 0); playTone(1200, 0.09, 'sine', 0.045, 0.05); }
+
+/* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
+function show(id) {
+    sfxTransition();
+    document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+    const screen = document.getElementById(id);
+    screen.classList.add('active');
+    if (!screen.classList.contains('first-show')) screen.classList.add('first-show');
+    document.querySelectorAll('.home-button').forEach(btn => btn.remove());
+    // В «Снежном забеге» отдельная кнопка домой не нужна: выход доступен из меню паузы.
+    if (id !== 'home' && id !== 'snowRun') {
+        const button = document.createElement('button');
+        button.className = 'home-button';
+        button.textContent = '🏠';
+        button.title = 'На главную';
+        button.onclick = () => show('home');
+        document.body.appendChild(button);
+    }
+    if (id === 'snowRun') {
+        const flake = document.getElementById('hiddenSnowflake');
+        if (flake) { flake.style.display = 'none'; flake.dataset.falling = 'false'; }
+    }
+    window.scrollTo(0, 0);
+    if (id === 'boxGame') initBoxes();
+    if (id === 'catchGame') resetCatchUI();
+    if (id === 'decorateTree') initDecorateTree();
+    if (id === 'puzzleTree') initPuzzle();
+    if (id === 'snowTir') resetTirUI();
+    if (id === 'memoryGame') initMemory();
+    if (id === 'wishGame') resetWish();
+    if (id === 'snowRun') prepareSnowRun();
+    updateProgress(id);
+    applyScreenBackground(id);
+    saveProgress(id);
+    if (id === 'letter') sfxLetter();
+    hideFoundHotspots();
+}
+
+/* 100 КОМПЛИМЕНТОВ */
+const compliments = [
+'Ты — самое приятное, что случилось в моей жизни. ❤️',
+'Мне всегда хочется проводить с тобой ещё больше времени.',
+'Даже обычный день становится особенным, когда ты рядом.',
+'Я очень рад, что именно ты есть у меня.',
+'Твоя улыбка способна сделать мой день лучше.',
+'Мне нравится абсолютно всё, что связано с тобой.',
+'С тобой даже молчание становится приятным.',
+'Я бы снова и снова выбирал именно тебя.',
+'Ты моё любимое уведомление.',
+'Мне никогда не надоедает с тобой разговаривать.',
+'Я люблю наши маленькие моменты.',
+'Ты делаешь мой мир чуточку светлее.',
+'Мне нравится заботиться о тебе.',
+'Я скучаю по тебе даже после недолгой разлуки.',
+'Твои объятия — одно из моих любимых мест.',
+'Я хочу ещё миллион прогулок с тобой.',
+'Ты моя самая приятная привычка.',
+'Мне повезло встретить именно тебя.',
+'С тобой хочется строить планы на будущее.',
+'Ты умеешь делать меня счастливее.',
+'Я люблю слушать твой голос.',
+'Мне нравится узнавать тебя всё больше.',
+'Ты особенная для меня.',
+'Я хочу быть причиной твоей улыбки.',
+'С тобой время летит слишком быстро.',
+'Ты мой любимый человек.',
+'Мне хочется делиться с тобой каждым днём.',
+'Я ценю каждую минуту рядом с тобой.',
+'Ты делаешь даже холодные дни теплее.',
+'Мне нравится, когда ты рассказываешь мне что-нибудь.',
+'Я всегда рад видеть твоё сообщение.',
+'Ты моё маленькое чудо.',
+'Мне хочется обнимать тебя подольше.',
+'Я люблю наши разговоры ни о чём.',
+'Ты делаешь мою жизнь интереснее.',
+'Я хочу чаще видеть твою улыбку.',
+'С тобой хочется забыть обо всём и просто быть рядом.',
+'Ты невероятно дорога мне.',
+'Я счастлив, что наша история началась.',
+'Мне нравится быть твоим Сашуликом.',
+'Ты мой любимый повод улыбнуться.',
+'Я хочу запоминать каждый наш совместный момент.',
+'Мне нравится, какая ты настоящая.',
+'Ты приносишь в мою жизнь столько тепла.',
+'Я бы выбрал прогулку с тобой вместо тысячи других дел.',
+'Мне нравится держать тебя за руку.',
+'Ты делаешь меня счастливым просто своим присутствием.',
+'Я хочу ещё много наших совместных праздников.',
+'Ты самое милое событие моего года.',
+'Я люблю, когда мы смеёмся вместе.',
+'Мне хочется узнавать о тебе всё больше.',
+'Ты заслуживаешь самого доброго отношения.',
+'Я рад каждому дню, в котором есть ты.',
+'Мне нравится называть тебя моей любимой.',
+'Ты моя любимая часть повседневности.',
+'Я хочу создавать с тобой красивые воспоминания.',
+'Даже расстояние не мешает мне думать о тебе.',
+'Ты умеешь превращать мелочи в счастье.',
+'Мне нравится твоя непосредственность.',
+'Я хочу, чтобы у тебя было как можно больше поводов улыбаться.',
+'Ты мой любимый человек для прогулок.',
+'Я люблю моменты, когда мы просто рядом.',
+'Мне хочется поддерживать тебя во всём.',
+'Ты делаешь моё настроение лучше одним сообщением.',
+'Я хочу ещё много раз встречать с тобой рассветы.',
+'Ты моя радость.',
+'Мне нравится наша маленькая история.',
+'Я бы не променял наши воспоминания ни на что.',
+'Ты делаешь этот мир для меня добрее.',
+'Я люблю твою улыбку больше любых подарков.',
+'Мне хочется чаще говорить тебе приятные слова.',
+'Ты мой самый любимый человек для разговоров.',
+'Я рад, что могу называть тебя своей.',
+'С тобой даже ожидание становится приятным.',
+'Я хочу беречь всё хорошее, что у нас есть.',
+'Ты моя любимая причина отвлекаться от дел.',
+'Мне нравится просто знать, что ты есть.',
+'Я хочу ещё много раз говорить тебе, как ты мне дорога.',
+'Ты делаешь мою жизнь теплее.',
+'Я люблю наши маленькие традиции.',
+'Мне хочется дарить тебе улыбки не только по праздникам.',
+'Ты моё любимое совпадение.',
+'Я хочу, чтобы мы вместе пережили ещё много зим.',
+'С тобой каждый день может стать маленьким праздником.',
+'Мне нравится, когда ты счастлива.',
+'Ты человек, которого мне всегда хочется увидеть.',
+'Я люблю вспоминать наши первые моменты.',
+'Ты мой самый приятный сюрприз.',
+'Мне хочется быть рядом и в радости, и в обычные дни.',
+'Я очень дорожу тобой.',
+'Ты делаешь даже простые вещи особенными.',
+'Я хочу ещё тысячу раз пожелать тебе спокойной ночи.',
+'Мне нравится наше общение.',
+'Ты моя любимая.',
+'Я хочу чаще видеть тебя счастливой.',
+'Ты добавляешь в мою жизнь немного волшебства.',
+'Я счастлив, что могу делить с тобой свои дни.',
+'Мне хочется ещё больше приключений вместе.',
+'Ты мой любимый человек на свете.',
+'Я выбираю тебя — сегодня, завтра и каждый новый день.',
+'Спасибо, что ты есть в моей жизни.',
+'Я очень тебя люблю, моя любимая. ❤️'
+];
+let complimentDeck = [];
+let complimentIndex = 0;
+function newCompliment() {
+    sfxCompliment();
+    const text = document.getElementById('complimentText');
+    const counter = document.getElementById('complimentCounter');
+    if (complimentIndex >= complimentDeck.length) {
+        complimentDeck = [...compliments];
+        for (let i = complimentDeck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [complimentDeck[i], complimentDeck[j]] = [complimentDeck[j], complimentDeck[i]];
+        }
+        complimentIndex = 0;
+    }
+    text.textContent = complimentDeck[complimentIndex];
+    complimentIndex++;
+    counter.textContent = `Комплимент ${complimentIndex} из ∞`;
+}
+
+function findStar(correct) {
+    const result = document.getElementById('starResult');
+    if (correct) {
+        sfxCorrect();
+        result.textContent = '— Ура! Ты нашла звёздочку! Теперь наша ёлочка снова засияет! ❤️';
+        setTimeout(() => show('riddle'), 2500);
+    } else {
+        sfxWrong();
+        result.textContent = '— Попробуй ещё раз! Я верю, что у тебя получится! ☃️';
+    }
+}
+function answerRiddle(correct) {
+    const result = document.getElementById('riddleResult');
+    result.textContent = correct
+        ? 'Правильно! Ты умничка! ❤️'
+        : 'Не совсем! Правильный ответ — снег ❄️';
+    if (correct) sfxCorrect(); else sfxWrong();
+    document.querySelectorAll('#riddle button').forEach(button => { button.disabled = true; });
+    setTimeout(startQuiz, 1200);
+}
+
+/* ВОПРОСЫ */
+const questions = [
+{category:'❤️ О нашей истории',question:'Какого числа мы начали встречаться?',answers:['30 мая','13 августа','1 сентября'],correct:1,right:'Конечно! Этот день стал особенным для нас ❤️'},
+{category:'🎄 Новый год',question:'Какой месяц открывает новый календарный год?',answers:['Декабрь','Февраль','Январь'],correct:2,right:'Январь — время новых начинаний! ✨'},
+{category:'❤️ О нашей истории',question:'Какого числа мы начали общаться?',answers:['27 февраля','30 мая','13 августа'],correct:1,right:'Именно! С этого началась наша история ❤️'},
+{category:'🎄 Новый год',question:'Кто обычно сопровождает Деда Мороза?',answers:['Золушка','Снегурочка','Русалочка'],correct:1,right:'Конечно, Снегурочка! ❄️'},
+{category:'❤️ О нашей истории',question:'Что бы я выбрал?',answers:['Провести весь день с тобой ❤️','Целый день спать 😴','Целый день за компьютером со стик-джойстиком 🎮','Получить целую гору подарков 🎁'],correct:0,right:'Конечно, провести день с тобой! ❤️'},
+{category:'🎄 Новый год',question:'Как называется украшенное новогоднее дерево?',answers:['Ёлка','Берёза','Пальма'],correct:0,right:'Правильно! Без ёлочки никуда! 🎄'},
+{category:'🎄 Новый год',question:'В какой момент обычно загадывают желание под бой курантов?',answers:['В полночь','В полдень','Утром'],correct:0,right:'В полночь — самое время загадать желание! ✨'},
+{category:'❤️ О нашей истории',question:'Что Саша хочет создавать вместе с любимой?',answers:['Коллекцию ложек','Музей носков','Тысячи маленьких воспоминаний'],correct:2,right:'И пусть таких воспоминаний будет очень много! ❤️'},
+{category:'🎄 Новый год',question:'Какой фрукт чаще всего ассоциируется с Новым годом?',answers:['Мандарин','Банан','Киви'],correct:0,right:'Мандарины — настоящий запах праздника! 🍊'},
+{category:'❤️ О нашей истории',question:'Что делает обычные дни особенными?',answers:['Новый телефон','Наличие любимой рядом','Выходной в понедельник'],correct:1,right:'Когда рядом любимый человек, даже обычный день особенный ❤️'},
+{category:'🎄 Новый год',question:'Какой праздник отмечают 1 января?',answers:['День знаний','День защиты детей','Новый год'],correct:2,right:'Правильно! Первый день нового года! 🎉'},
+{category:'❤️ О нашей истории',question:'Какой праздник стал поводом для этого подарка?',answers:['Новый год','День космонавтики','День знаний'],correct:0,right:'Новогоднее чудо для моей любимой! 🎄'},
+{category:'🎄 Новый год',question:'Что обычно кладут под ёлку?',answers:['Учебники','Подарки','Грязную посуду'],correct:1,right:'Конечно, подарки! Особенно если они сделаны с любовью ❤️'},
+{category:'❤️ О нашей истории',question:'Что Саша хочет делать даже в самые холодные дни?',answers:['Считать сосульки','Собирать снег в банки','Гулять вместе'],correct:2,right:'Главное — быть вместе, даже если на улице холодно! ❄️'},
+{category:'🎄 Новый год',question:'Сколько месяцев в году?',answers:['10','12','14'],correct:1,right:'Двенадцать месяцев — целый год впереди! ✨'},
+{category:'❤️ О нашей истории',question:'Что Саша пожелал бы на Новый год?',answers:['Тысячу новых тапочек','Вечный запас мандаринов','Ещё много счастливых моментов вместе'],correct:2,right:'И пусть это желание обязательно сбудется! ❤️'},
+{category:'🎄 Новый год',question:'Как называется ночь с 31 декабря на 1 января?',answers:['Новогодняя ночь','Иванова ночь','Купальская ночь'],correct:0,right:'Самая волшебная ночь года! 🌟'},
+{category:'❤️ О нашей истории',question:'Кто получил это новогоднее приключение?',answers:['Снеговик','Любимая','Санта-Клаус'],correct:1,right:'Конечно же, моя любимая! ❤️'},
+{category:'❤️ О нашей истории',question:'Ради чего Саша придумал это маленькое приключение?',answers:['Чтобы проверить знания по математике','Чтобы занять свободное время','Чтобы подарить любимой улыбку и немного волшебства'],correct:2,right:'Всё это — только для тебя, любимая! ❤️'}
+];
+
+const finalQuestion = {
+    category: '💌 Вопрос от Саши',
+    question: 'Куда ты хотела бы сходить со мной после Нового года? Напиши свой ответ ниже ❤️',
+    personal: true
+};
+const quizBackgrounds = [
+'radial-gradient(circle at 20% 20%, #527eae, transparent 45%), linear-gradient(160deg, #102d50, #071321)',
+'radial-gradient(circle at 80% 15%, #7964b3, transparent 45%), linear-gradient(160deg, #251c4c, #090e27)',
+'radial-gradient(circle at 50% 20%, #6ca9c8, transparent 45%), linear-gradient(160deg, #174a70, #071c32)',
+'radial-gradient(circle at 70% 10%, #b58b54, transparent 45%), linear-gradient(160deg, #49334a, #171526)',
+'radial-gradient(circle at 30% 15%, #527e79, transparent 45%), linear-gradient(160deg, #153d3b, #071b25)'
+];
+questions.sort(() => Math.random() - 0.5);
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+let selectedIndex = null;
+
+function startQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    answered = false;
+    selectedIndex = null;
+    document.getElementById('background').style.background = quizBackgrounds[0];
+    document.querySelectorAll('#riddle button').forEach(button => { button.disabled = false; });
+    show('quiz');
+    renderQuestion();
+}
+function renderQuestion() {
+    const isPersonalQuestion = currentQuestion === questions.length;
+    const q = isPersonalQuestion ? finalQuestion : questions[currentQuestion];
+    document.getElementById('background').style.background = quizBackgrounds[currentQuestion % quizBackgrounds.length];
+    document.getElementById('quizProgress').textContent = `Вопрос ${currentQuestion + 1} из ${questions.length + 1}`;
+    document.getElementById('quizCategory').textContent = q.category;
+    document.getElementById('quizQuestion').textContent = q.question;
+    const answers = document.getElementById('quizAnswers');
+    answers.innerHTML = '';
+    const personalBlock = document.getElementById('personalAnswerBlock');
+    const confirmBtn = document.getElementById('quizConfirm');
+    if (isPersonalQuestion) {
+        personalBlock.style.display = 'block';
+        document.getElementById('personalAnswerInput').value = '';
+        confirmBtn.style.display = 'block';
+    } else {
+        personalBlock.style.display = 'none';
+        q.answers.forEach((answer, index) => {
+            const button = document.createElement('button');
+            button.textContent = answer;
+            button.onclick = () => chooseAnswer(index);
+            answers.appendChild(button);
+        });
+        confirmBtn.style.display = 'none';
+    }
+    document.getElementById('quizResult').textContent = '';
+    document.getElementById('quizNext').style.display = 'none';
+    document.getElementById('quizNext').textContent = isPersonalQuestion ? 'Завершить ❤️' : 'Следующий вопрос →';
+    selectedIndex = null;
+    answered = false;
+}
+function chooseAnswer(index) {
+    if (answered) return;
+    sfxSelect();
+    selectedIndex = index;
+    const buttons = document.querySelectorAll('#quizAnswers button');
+    buttons.forEach((btn, i) => { btn.classList.toggle('selected', i === index); });
+    document.getElementById('quizConfirm').style.display = 'block';
+    document.getElementById('quizResult').textContent = '';
+}
+function confirmAnswer() {
+    const isPersonalQuestion = currentQuestion === questions.length;
+    if (isPersonalQuestion) {
+        const input = document.getElementById('personalAnswerInput');
+        const answer = input.value.trim();
+        if (!answer) {
+            document.getElementById('quizResult').textContent = 'Напиши что-нибудь, пожалуйста ❤️';
+            return;
+        }
+        answered = true;
+        document.getElementById('quizResult').textContent = 'Спасибо! Я обязательно это запомню ❤️';
+        document.getElementById('personalAnswerBlock').style.display = 'none';
+        document.getElementById('quizConfirm').style.display = 'none';
+        document.getElementById('quizNext').style.display = 'block';
+        document.getElementById('quizNext').textContent = 'Завершить ❤️';
+        sfxCorrect();
+        return;
+    }
+    if (answered || selectedIndex === null) return;
+    answered = true;
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll('#quizAnswers button');
+    const result = document.getElementById('quizResult');
+    buttons.forEach(button => button.disabled = true);
+    document.getElementById('quizConfirm').style.display = 'none';
+    if (selectedIndex === q.correct) {
+        score++;
+        result.textContent = q.right;
+        sfxCorrect();
+    } else {
+        result.textContent = 'Не совсем! Правильный ответ: ' + q.answers[q.correct] + ' ❤️';
+        sfxWrong();
+    }
+    document.getElementById('quizNext').style.display = 'block';
+    if (currentQuestion === questions.length - 1) {
+        document.getElementById('quizNext').textContent = 'К последнему вопросу 💌';
+    }
+}
+function nextQuestion() {
+    if (!answered) return;
+    currentQuestion++;
+    if (currentQuestion > questions.length) { finishQuiz(); return; }
+    renderQuestion();
+}
+function finishQuiz() {
+    document.getElementById('finalScore').textContent = score + '/' + questions.length;
+    let title, message;
+    if (score === questions.length) { title = 'Идеально! 🌟'; message = 'Все ответы правильные! Ты настоящая чемпионка!'; }
+    else if (score >= Math.ceil(questions.length * 0.75)) { title = 'Потрясающий результат! ❤️'; message = 'Ты отлично справилась! Вот это знания!'; }
+    else if (score >= Math.ceil(questions.length * 0.5)) { title = 'Очень даже неплохо! ✨'; message = 'Половина и больше! Ты молодец!'; }
+    else { title = 'Главное — участие! ☃️'; message = 'Надеюсь, тебе понравилось наше приключение!'; }
+    document.getElementById('finalTitle').textContent = title;
+    document.getElementById('finalMessage').textContent = message;
+    show('quizEnd');
+}
+function openGift() {
+    sfxGift();
+    const giftButton = document.querySelector('.golden-gift');
+    if (giftButton) {
+        giftButton.classList.add('gift-opening');
+        giftButton.textContent = '✨ Подарок открывается...';
+    }
+    setTimeout(() => {
+        show('ending');
+        launchConfetti();
+        launchFireworks();
+    }, 750);
+}
+
+/* ===== СЕКРЕТНАЯ ЗВЕЗДА ===== */
+let treeStarTaps = 0;
+function tapSecretTreeStar() {
+    if (hasSecret('star')) return;
+    treeStarTaps++;
+    sfxClick();
+    const star = document.querySelector('.tree-secret-star');
+    if (star) {
+        star.style.filter = `drop-shadow(0 0 ${8 + treeStarTaps * 3}px rgba(255,230,130,1))`;
+        star.style.transform = `translateX(-50%) scale(${1 + Math.min(treeStarTaps, 5) * 0.08})`;
+    }
+    if (treeStarTaps >= 5) {
+        findSecret('star');
+        document.getElementById('treeSecretMessage').classList.add('show');
+    }
+}
+
+/* ===== СЕКРЕТ СНЕГОВИКА ===== */
+let snowmanTaps = 0;
+function tapSnowmanSecret() {
+    if (hasSecret('snowman')) return;
+    snowmanTaps++;
+    sfxClick();
+    const snowman = document.querySelector('.snowman-secret-trigger');
+    if (snowman) {
+        snowman.style.filter = `drop-shadow(0 0 ${5 + snowmanTaps * 3}px rgba(190,225,255,1))`;
+        snowman.style.transform = `scale(${1 + Math.min(snowmanTaps, 5) * 0.06})`;
+    }
+    if (snowmanTaps >= 5) {
+        findSecret('snowman');
+        document.getElementById('snowmanSecretMessage').classList.add('show');
+    }
+}
+
+/* ===== ПАДАЮЩАЯ СНЕЖИНКА ===== */
+let secretSnowflakeFound = hasSecret('flake');
+let globeShakes = 0;
+function revealSecretSnowflake() {
+    // Секретная снежинка не должна появляться поверх мини-игры «Снежный забег».
+    if (document.getElementById('snowRun')?.classList.contains('active')) {
+        const hidden = document.getElementById('hiddenSnowflake');
+        if (hidden) { hidden.style.display = 'none'; hidden.dataset.falling = 'false'; }
+        return;
+    }
+    if (secretSnowflakeFound || hasSecret('flake') || document.querySelector('.secret-modal.show')) return;
+    const flake = document.getElementById('hiddenSnowflake');
+    if (!flake) return;
+    if (flake.dataset.falling === 'true') return;
+    flake.dataset.falling = 'true';
+    flake.style.display = 'block';
+    flake.style.left = (8 + Math.random() * 82) + 'vw';
+    flake.style.animation = 'none';
+    void flake.offsetWidth;
+    flake.style.animation = 'secretFlakeFall 7s linear forwards';
+    flake.onanimationend = () => {
+        if (secretSnowflakeFound) return;
+        flake.style.display = 'none';
+        flake.dataset.falling = 'false';
+    };
+}
+function collectSecretSnowflake() {
+    if (secretSnowflakeFound) return;
+    secretSnowflakeFound = true;
+    findSecret('flake');
+    const flake = document.getElementById('hiddenSnowflake');
+    if (flake) { flake.style.display = 'none'; flake.dataset.falling = 'false'; }
+    sfxCatch();
+    show('snowGlobe');
+}
+function shakeSnowGlobe() {
+    const ball = document.getElementById('snowGlobeBall');
+    if (!ball || globeShakes >= 5) return;
+    globeShakes++;
+    ball.classList.remove('shaking');
+    void ball.offsetWidth;
+    ball.classList.add('shaking');
+    sfxSnow();
+    for (let i = 0; i < 18; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'globe-snow';
+        particle.textContent = Math.random() > .5 ? '❄' : '·';
+        particle.style.left = (8 + Math.random() * 84) + '%';
+        particle.style.fontSize = (9 + Math.random() * 12) + 'px';
+        particle.style.setProperty('--fall-time', (1.1 + Math.random() * 1.2) + 's');
+        ball.appendChild(particle);
+        setTimeout(() => particle.remove(), 2500);
+    }
+    const progress = document.getElementById('globeProgress');
+    progress.textContent = `Встряхни шар 5 раз: ${globeShakes}/5`;
+    if (globeShakes === 5) {
+        progress.textContent = 'Смотри! Внутри спряталось кое-что особенное… ✨';
+        sfxGift();
+        document.getElementById('secretGiftButton').style.display = 'block';
+        launchConfetti();
+        findSecret('globe');
+    }
+}
+
+/* ===== ИГРЫ ===== */
+let catchSpawner = null, catchCountdown = null, catchScore = 0, catchTime = 20, catchActive = false;
+function resetCatchUI() {
+    clearInterval(catchSpawner); clearInterval(catchCountdown);
+    catchActive = false; catchScore = 0; catchTime = 20;
+    document.getElementById('catchScore').textContent = '0';
+    document.getElementById('catchTimer').textContent = '20';
+    document.getElementById('catchResult').textContent = '';
+    document.getElementById('catchArea').innerHTML = '';
+    document.getElementById('catchStartBtn').style.display = 'block';
+    document.getElementById('catchNextBtn').style.display = 'none';
+}
+function startCatchGame() {
+    resetCatchUI();
+    catchActive = true;
+    document.getElementById('catchStartBtn').style.display = 'none';
+    catchSpawner = setInterval(() => {
+        if (!catchActive) return;
+        const area = document.getElementById('catchArea');
+        const flake = document.createElement('div');
+        flake.className = 'flake';
+        flake.textContent = Math.random() < 0.15 ? '⭐' : '❄️';
+        const left = Math.random() * 88 + 2;
+        flake.style.left = left + '%';
+        const dur = 2.2 + Math.random() * 2;
+        flake.style.animationDuration = dur + 's';
+        flake.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!catchActive) return;
+            catchScore += flake.textContent === '⭐' ? 3 : 1;
+            document.getElementById('catchScore').textContent = catchScore;
+            sfxCatch();
+            flake.remove();
+        });
+        area.appendChild(flake);
+        setTimeout(() => flake.remove(), dur * 1000 + 100);
+    }, 420);
+    catchCountdown = setInterval(() => {
+        catchTime--;
+        document.getElementById('catchTimer').textContent = catchTime;
+        if (catchTime <= 0) endCatchGame();
+    }, 1000);
+}
+function endCatchGame() {
+    catchActive = false;
+    clearInterval(catchSpawner); clearInterval(catchCountdown);
+    document.getElementById('catchArea').innerHTML = '';
+    let text = '';
+    if (catchScore >= 25) text = 'Ого! Ты настоящая снежная фея! ❄️✨';
+    else if (catchScore >= 15) text = 'Отлично! Ловкость на высоте! ❤️';
+    else if (catchScore >= 8) text = 'Хорошо! Снежинки тебя любят ❄️';
+    else text = 'Ничего! Главное — весело! ❄️😊';
+    document.getElementById('catchResult').textContent = `Поймано: ${catchScore}. ${text}`;
+    document.getElementById('catchStartBtn').style.display = 'none';
+    document.getElementById('catchNextBtn').style.display = 'block';
+    sfxCorrect();
+}
+
+let boxGiftIndex = -1, boxOpened = false;
+function initBoxes() {
+    boxGiftIndex = Math.floor(Math.random() * 9);
+    boxOpened = false;
+    document.getElementById('boxResult').textContent = '';
+    document.getElementById('boxNextBtn').style.display = 'none';
+    const boxes = document.getElementById('boxes');
+    boxes.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+        const box = document.createElement('div');
+        box.className = 'box';
+        box.textContent = '🎁';
+        box.dataset.index = i;
+        box.onclick = () => openBox(i, box);
+        boxes.appendChild(box);
+    }
+}
+function openBox(i, box) {
+    if (boxOpened) return;
+    if (i === boxGiftIndex) {
+        boxOpened = true;
+        box.classList.add('gift-found', 'opened');
+        box.textContent = '💖';
+        document.getElementById('boxResult').textContent = 'Ты нашла подарок! 🎁❤️';
+        document.getElementById('boxNextBtn').style.display = 'block';
+        sfxGift();
+    } else {
+        box.classList.add('opened');
+        box.textContent = '❄️';
+        document.getElementById('boxResult').textContent = 'Не тут! Попробуй ещё ❤️';
+        sfxBox();
+    }
+}
+
+let decoFilled = 0;
+function initDecorateTree() {
+    decoFilled = 0;
+    const toys = document.getElementById('toys');
+    const toysList = ['🔴', '🟡', '🔵', '🟢', '🟣', '⭐'];
+    toys.innerHTML = '';
+    document.querySelectorAll('#decorateTree .deco-slot').forEach(slot => {
+        slot.classList.remove('filled');
+        slot.textContent = '';
+    });
+    toysList.forEach((emoji, i) => {
+        const t = document.createElement('div');
+        t.className = 'toy';
+        t.textContent = emoji;
+        t.dataset.emoji = emoji;
+        t.onclick = () => {
+            if (t.classList.contains('used')) return;
+            const slot = document.querySelector(`#decorateTree .deco-slot[data-slot="${decoFilled}"]`);
+            if (!slot) return;
+            slot.textContent = emoji;
+            slot.classList.add('filled');
+            t.classList.add('used');
+            decoFilled++;
+            sfxHang();
+            if (decoFilled >= 6) {
+                document.getElementById('decoResult').textContent = 'Ёлочка нарядная! Красота! 🎄✨';
+                document.getElementById('decoNextBtn').style.display = 'block';
+                sfxCorrect();
+            }
+        };
+        toys.appendChild(t);
+    });
+    document.getElementById('decoResult').textContent = '';
+    document.getElementById('decoNextBtn').style.display = 'none';
+}
+
+let puzzleOrder = [];
+function initPuzzle() {
+    puzzleOrder = ['⭐', '🎄', '🎁', '❄️', '🔔', '✨'];
+    const container = document.getElementById('puzzlePieces');
+    container.innerHTML = '';
+    const shuffled = [...puzzleOrder].sort(() => Math.random() - 0.5);
+    shuffled.forEach(emoji => {
+        const piece = document.createElement('div');
+        piece.className = 'puzzle-piece';
+        piece.textContent = emoji;
+        piece.dataset.emoji = emoji;
+        piece.onclick = () => clickPuzzle(piece);
+        container.appendChild(piece);
+    });
+    document.getElementById('puzzleResult').textContent = '';
+    document.getElementById('puzzleNextBtn').style.display = 'none';
+    window.puzzleStep = 0;
+}
+function clickPuzzle(piece) {
+    if (piece.classList.contains('done')) return;
+    const expected = puzzleOrder[window.puzzleStep];
+    if (piece.dataset.emoji === expected) {
+        piece.classList.add('done');
+        window.puzzleStep++;
+        sfxCorrect();
+        if (window.puzzleStep >= puzzleOrder.length) {
+            document.getElementById('puzzleResult').textContent = 'Ёлочка собрана! Красота! 🎄✨';
+            document.getElementById('puzzleNextBtn').style.display = 'block';
+        }
+    } else {
+        piece.classList.add('wrong');
+        sfxWrong();
+        setTimeout(() => piece.classList.remove('wrong'), 400);
+    }
+}
+
+let tirSpawner = null, tirCountdown = null, tirScore = 0, tirTime = 15, tirActive = false;
+function resetTirUI() {
+    clearInterval(tirSpawner); clearInterval(tirCountdown);
+    tirActive = false; tirScore = 0; tirTime = 15;
+    document.getElementById('tirScore').textContent = '0';
+    document.getElementById('tirTimer').textContent = '15';
+    document.getElementById('tirResult').textContent = '';
+    document.getElementById('tirArea').innerHTML = '';
+    document.getElementById('tirStartBtn').style.display = 'block';
+    document.getElementById('tirNextBtn').style.display = 'none';
+}
+function startTirGame() {
+    resetTirUI();
+    tirActive = true;
+    document.getElementById('tirStartBtn').style.display = 'none';
+    tirSpawner = setInterval(() => {
+        if (!tirActive) return;
+        const area = document.getElementById('tirArea');
+        const target = document.createElement('div');
+        target.className = 'target';
+        target.textContent = Math.random() < 0.3 ? '🎯' : '❄️';
+        target.style.left = (Math.random() * 80 + 5) + '%';
+        target.style.top = (Math.random() * 70 + 5) + '%';
+        target.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!tirActive) return;
+            tirScore += target.textContent === '🎯' ? 3 : 1;
+            document.getElementById('tirScore').textContent = tirScore;
+            sfxHit();
+            target.classList.add('hit');
+            setTimeout(() => target.remove(), 300);
+        });
+        area.appendChild(target);
+        setTimeout(() => target.remove(), 1400);
+    }, 500);
+    tirCountdown = setInterval(() => {
+        tirTime--;
+        document.getElementById('tirTimer').textContent = tirTime;
+        if (tirTime <= 0) endTirGame();
+    }, 1000);
+}
+function endTirGame() {
+    tirActive = false;
+    clearInterval(tirSpawner); clearInterval(tirCountdown);
+    document.getElementById('tirArea').innerHTML = '';
+    let text = '';
+    if (tirScore >= 20) text = 'Снайпер! 🎯✨';
+    else if (tirScore >= 12) text = 'Отличная меткость! ❤️';
+    else if (tirScore >= 6) text = 'Хорошо! Ещё немного практики ❄️';
+    else text = 'Ничего! Главное — весело! ❄️';
+    document.getElementById('tirResult').textContent = `Попаданий: ${tirScore}. ${text}`;
+    document.getElementById('tirStartBtn').style.display = 'none';
+    document.getElementById('tirNextBtn').style.display = 'block';
+    sfxCorrect();
+}
+
+let memFirst = null, memLock = false, memMatched = 0;
+function initMemory() {
+    memFirst = null; memLock = false; memMatched = 0;
+    const symbols = ['❄️', '🎄', '🎁', '⭐', '🔔', '🕯️', '🧦', '🍊'];
+    const deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('memGrid');
+    grid.innerHTML = '';
+    deck.forEach((sym, i) => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.dataset.symbol = sym;
+        card.dataset.index = i;
+        card.textContent = '❔';
+        card.onclick = () => clickMemCard(card);
+        grid.appendChild(card);
+    });
+    document.getElementById('memResult').textContent = '';
+    document.getElementById('memNextBtn').style.display = 'none';
+}
+function clickMemCard(card) {
+    if (memLock || card.classList.contains('matched') || card.classList.contains('open')) return;
+    card.classList.add('open');
+    card.textContent = card.dataset.symbol;
+    if (!memFirst) { memFirst = card; return; }
+    if (memFirst.dataset.symbol === card.dataset.symbol) {
+        memFirst.classList.add('matched');
+        card.classList.add('matched');
+        memFirst = null;
+        memMatched++;
+        sfxCorrect();
+        if (memMatched === 8) {
+            document.getElementById('memResult').textContent = 'Все пары найдены! 🃏✨';
+            document.getElementById('memNextBtn').style.display = 'block';
+        }
+    } else {
+        memLock = true;
+        sfxWrong();
+        setTimeout(() => {
+            memFirst.classList.remove('open');
+            card.classList.remove('open');
+            memFirst.textContent = '❔';
+            card.textContent = '❔';
+            memFirst = null;
+            memLock = false;
+        }, 700);
+    }
+}
+
+const wishes = [
+    'Пусть этот год принесёт нам ещё больше счастливых моментов вместе ❤️',
+    'Пусть сбудутся все твои самые заветные мечты ✨',
+    'Пусть каждый день будет наполнен улыбками и теплом 🌟',
+    'Пусть впереди нас ждёт ещё много приключений 🎄',
+    'Пусть твои глаза всегда светятся счастьем 💫',
+    'Пусть этот год будет для тебя волшебным ❄️'
+];
+function resetWish() {
+    const star = document.getElementById('wishStar');
+    star.classList.remove('lit');
+    document.getElementById('wishText').textContent = '';
+    document.getElementById('wishNextBtn').style.display = 'none';
+    window.wishIndex = Math.floor(Math.random() * wishes.length);
+}
+function wishStarClick() {
+    const star = document.getElementById('wishStar');
+    if (star.classList.contains('lit')) return;
+    star.classList.add('lit');
+    sfxGift();
+    document.getElementById('wishText').textContent = wishes[window.wishIndex];
+    document.getElementById('wishNextBtn').style.display = 'block';
+}
+
+/* ===== СНЕЖНЫЙ ЗАБЕГ (3D, Three.js) ===== */
+let snowRunRenderer = null;
+let snowRunScene = null;
+let snowRunCamera = null;
+let snowRunPlayer = null;
+let snowRunZombies = [];
+let snowRunHearts = [];
+let snowRunProjectiles = [];
+let snowRunWeatherGroup = null;
+let snowRunWeatherType = 'snow';
+let snowRunBossSpawned = false;
+let snowRunBossDefeated = false;
+let snowRunWeatherTimer = 0;
+let snowRunClock = null;
+let snowRunAnimationId = null;
+let snowRunActive = false;
+let snowRunCountdownTimer = null;
+let snowRunDamageTexts = [];
+let snowRunObstacles = [];
+let snowRunFxTimer = null;
+let snowRunChoiceTimer = null;
+let snowRunChoiceSeconds = 10;
+let snowRunChoiceOpen = false;
+let snowRunResumeTimer = null;
+let snowRunWaveTransitionTimer = null;
+let snowRunWaveRemaining = 0;
+let snowRunWave = 1;
+let snowRunObstacleGroup = null;
+let snowRunSpecialWave = 0;
+let snowRunUncleSpawned = false;
+let snowRunPaused = false;
+let snowRunDifficulty = 'normal';
+let snowRunAudioContext = null;
+let snowRunUpgradeCount = 0;
+function getSnowRunHeartCost(){ return 5 * (snowRunUpgradeCount + 1); }
+
+const snowRunState = {
+    wave: 1,
+    hp: 100,
+    maxHp: 100,
+    hearts: 0,
+    damage: 10,
+    zombiesKilled: 0,
+    spawnTimer: 0,
+    heartTimer: 0,
+    xp: 0, xpNeed: 10, speedBonus: 1, damageUpgrade: 0, critChance: 0.18, magnetRadius: 1.0, regenBonus: 0, attackRadius: 2.8, snowballLevel: 0, snowballDamage: 14, snowballCooldown: 0
+};
+
+const snowRunJoy = { active: false, dx: 0, dy: 0, touchId: null };
+const snowRunKeys = { up: false, down: false, left: false, right: false };
+window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','w'].includes(k)) snowRunKeys.up = true;
+    if (['arrowdown','s'].includes(k)) snowRunKeys.down = true;
+    if (['arrowleft','a'].includes(k)) snowRunKeys.left = true;
+    if (['arrowright','d'].includes(k)) snowRunKeys.right = true;
+    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+});
+window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','w'].includes(k)) snowRunKeys.up = false;
+    if (['arrowdown','s'].includes(k)) snowRunKeys.down = false;
+    if (['arrowleft','a'].includes(k)) snowRunKeys.left = false;
+    if (['arrowright','d'].includes(k)) snowRunKeys.right = false;
+});
+
+document.addEventListener('click',e=>{if(e.target.closest('#snowRun button')) snowRunSound('click');});
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('snowRun')?.classList.contains('active')) { if (snowRunPaused) resumeSnowRun(); else pauseSnowRun(); } });
+
+function snowRunSound(kind='click') {
+    try {
+        const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+        if(!snowRunAudioContext) snowRunAudioContext=new AC();
+        if(snowRunAudioContext.state==='suspended') snowRunAudioContext.resume();
+        const now=snowRunAudioContext.currentTime;
+        const cfg={click:[520,.045,'sine'],start:[660,.13,'triangle'],pause:[260,.10,'sine'],upgrade:[880,.16,'triangle'],wave:[440,.22,'sawtooth'],damage:[145,.09,'square'],heart:[740,.12,'sine'],shoot:[390,.06,'triangle'],menu:[220,.12,'sine']};
+        const [freq,dur,type]=cfg[kind]||cfg.click; const o=snowRunAudioContext.createOscillator(),g=snowRunAudioContext.createGain();
+        o.type=type;o.frequency.setValueAtTime(freq,now);if(kind==='upgrade'||kind==='heart')o.frequency.exponentialRampToValueAtTime(freq*1.45,now+dur);
+        g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.055,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+        o.connect(g);g.connect(snowRunAudioContext.destination);o.start(now);o.stop(now+dur+.02);
+    } catch(e) {}
+}
+function pauseSnowRun(){ if(!snowRunActive||snowRunPaused||snowRunChoiceOpen)return; snowRunPaused=true;snowRunActive=false;if(snowRunAnimationId!==null){cancelAnimationFrame(snowRunAnimationId);snowRunAnimationId=null;}if(snowRunClock)snowRunClock.stop();document.getElementById('snowRunPauseOverlay')?.classList.add('show');snowRunSound('pause'); }
+function resumeSnowRun(){ if(!snowRunPaused)return;snowRunPaused=false;document.getElementById('snowRunPauseOverlay')?.classList.remove('show');document.getElementById('snowRunDifficultyPanel').style.display='none';snowRunActive=true;if(snowRunClock)snowRunClock.start();if(snowRunAnimationId===null)snowRunLoop();snowRunSound('start'); }
+function openSnowRunDifficulty(){document.getElementById('snowRunDifficultyPanel').style.display='block';snowRunSound('click');}
+function closeSnowRunDifficulty(){document.getElementById('snowRunDifficultyPanel').style.display='none';snowRunSound('click');}
+function setSnowRunDifficulty(level){snowRunDifficulty=level;const names={easy:'Лёгкая',normal:'Нормальная',hard:'Сложная'};snowRunMsg('Сложность: '+names[level],1400);snowRunSound('upgrade');closeSnowRunDifficulty();}
+function confirmSnowRunMenu(){document.getElementById('snowRunMenuConfirm')?.classList.add('show');snowRunSound('click');}
+function cancelSnowRunMenu(){document.getElementById('snowRunMenuConfirm')?.classList.remove('show');snowRunSound('click');}
+function leaveSnowRunToMenu(){snowRunSound('menu');snowRunPaused=false;snowRunActive=false;if(snowRunAnimationId!==null)cancelAnimationFrame(snowRunAnimationId);snowRunAnimationId=null;clearInterval(snowRunCountdownTimer);clearInterval(snowRunChoiceTimer);clearTimeout(snowRunResumeTimer);clearTimeout(snowRunWaveTransitionTimer);document.getElementById('snowRunPauseOverlay')?.classList.remove('show');document.getElementById('snowRunMenuConfirm')?.classList.remove('show');prepareSnowRun();show('home');}
+
+function updateSnowRunHUD() {
+    const waveEl = document.getElementById('snowRunWave');
+    if (waveEl) waveEl.textContent = snowRunWave;
+    const hearts = document.getElementById('snowRunHearts');
+    const hpFill = document.getElementById('snowRunHpFill');
+    const zombies = document.getElementById('snowRunZombies');
+    const dmg = document.getElementById('snowRunDamage');
+    const xp = document.getElementById('snowRunXp'); const need = document.getElementById('snowRunXpNeed'); const fill = document.getElementById('snowRunXpFill');
+    if (hearts) hearts.textContent = snowRunState.hearts;
+    if (hpFill) hpFill.style.width = Math.max(0, (snowRunState.hp / snowRunState.maxHp) * 100) + '%';
+    if (zombies) zombies.textContent = Math.max(0, snowRunWaveRemaining + snowRunZombies.length);
+    if (dmg) dmg.textContent = snowRunState.damage;
+    if (xp) xp.textContent = snowRunState.xp; if (need) need.textContent = snowRunState.xpNeed; if (fill) fill.style.width = Math.min(100, snowRunState.xp / snowRunState.xpNeed * 100) + '%';
+    const cost=getSnowRunHeartCost();
+    const shopHint=document.getElementById('snowRunShopHint'); if(shopHint) shopHint.textContent=`Ещё ${Math.max(0,cost-snowRunState.hearts)} ❤️ · следующее улучшение: ${cost}`;
+}
+
+function snowRunMsg(text, duration = 1800) {
+    const el = document.getElementById('snowRunMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.style.opacity = '1';
+    clearTimeout(snowRunMsg._t);
+    snowRunMsg._t = setTimeout(() => { el.style.opacity = '0'; }, duration);
+}
+
+function prepareSnowRun() {
+    const overlay = document.getElementById('snowRunOverlay');
+    if (overlay) {
+        overlay.style.display = 'flex';
+        overlay.classList.add('show');
+    }
+    snowRunUpgradeCount = 0;
+    snowRunChoiceOpen = false; clearInterval(snowRunChoiceTimer); clearTimeout(snowRunResumeTimer); clearTimeout(snowRunWaveTransitionTimer);
+    snowRunWave = 1; snowRunState.wave = 1; snowRunWaveRemaining = 0;
+    snowRunSpecialWave = 2 + Math.floor(Math.random() * 9); snowRunUncleSpawned = false; snowRunUpgradeCount = 0;
+    snowRunState.hp = snowRunState.maxHp;
+    snowRunState.hearts = 0;
+    snowRunState.damage = 10;
+    snowRunState.zombiesKilled = 0;
+    snowRunState.spawnTimer = 0;
+    snowRunState.heartTimer = 0; snowRunState.xp = 0; snowRunState.xpNeed = 10; snowRunState.speedBonus = 1; snowRunState.damageUpgrade = 0; snowRunState.critChance = 0.18; snowRunState.magnetRadius = 1.0; snowRunState.regenBonus = 0; snowRunState.attackRadius=2.8; snowRunState.snowballLevel=0; snowRunState.snowballDamage=14; snowRunState.snowballCooldown=0; snowRunProjectiles=[]; snowRunBossSpawned=false; snowRunBossDefeated=false;
+    snowRunActive = false;
+    updateSnowRunHUD();
+    initSnowRunJoy();
+    if (!snowRunRenderer) initSnowRunScene();
+}
+
+function initSnowRunJoy() {
+    const joy = document.getElementById('snowJoy');
+    const knob = document.getElementById('snowJoyKnob');
+    if (!joy || !knob || joy.dataset.ready) return;
+    joy.dataset.ready = '1';
+
+    function setKnob(dx, dy) {
+        const maxR = 36;
+        const len = Math.hypot(dx, dy);
+        if (len > maxR) { dx = dx / len * maxR; dy = dy / len * maxR; }
+        knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        snowRunJoy.dx = dx / maxR;
+        snowRunJoy.dy = dy / maxR;
+    }
+    function resetKnob() {
+        knob.style.transform = 'translate(-50%, -50%)';
+        snowRunJoy.dx = 0;
+        snowRunJoy.dy = 0;
+    }
+
+    joy.addEventListener('pointerdown', (e) => {
+        joy.setPointerCapture(e.pointerId);
+        snowRunJoy.active = true;
+        const rect = joy.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        setKnob(e.clientX - cx, e.clientY - cy);
+    });
+    joy.addEventListener('pointermove', (e) => {
+        if (!snowRunJoy.active) return;
+        const rect = joy.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        setKnob(e.clientX - cx, e.clientY - cy);
+    });
+    joy.addEventListener('pointerup', () => { snowRunJoy.active = false; resetKnob(); });
+    joy.addEventListener('pointercancel', () => { snowRunJoy.active = false; resetKnob(); });
+}
+
+function initSnowRunScene() {
+    const canvas = document.getElementById('snowRunCanvas');
+    if (!canvas || !window.THREE) return;
+    snowRunRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    snowRunRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    snowRunRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    snowRunRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    snowRunRenderer.toneMappingExposure = 1.18;
+    snowRunRenderer.shadowMap.enabled = true;
+    snowRunRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    snowRunRenderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+    snowRunScene = new THREE.Scene();
+    snowRunScene.background = new THREE.Color(0x0a1a2f);
+    snowRunScene.fog = new THREE.Fog(0x0a1a2f, 24, 78);
+
+    snowRunCamera = new THREE.PerspectiveCamera(48, canvas.clientWidth / canvas.clientHeight, 0.1, 180);
+    snowRunCamera.position.set(0, 6.2, 8.4);
+    snowRunCamera.lookAt(0, 0, 0);
+
+    const hemi = new THREE.HemisphereLight(0xc9e8ff, 0x34445b, 1.25);
+    snowRunScene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xfff3dc, 2.0);
+    dir.position.set(-7, 14, 9);
+    dir.castShadow = true;
+    dir.shadow.mapSize.set(1024, 1024);
+    dir.shadow.camera.left = -45; dir.shadow.camera.right = 45;
+    dir.shadow.camera.top = 45; dir.shadow.camera.bottom = -45;
+    snowRunScene.add(dir);
+
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0xdfefff, roughness: 0.9 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.01;
+    ground.receiveShadow = true;
+    snowRunScene.add(ground);
+
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x2e6b4f });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a3b22 });
+    for (let i = 0; i < 48; i++) {
+        const angle = (i / 48) * Math.PI * 2;
+        const r = 34 + Math.random() * 13;
+        const x = Math.cos(angle) * r;
+        const z = Math.sin(angle) * r;
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.5, 8), treeMat);
+        cone.position.set(x, 1.75, z);
+        snowRunScene.add(cone);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.8, 6), trunkMat);
+        trunk.position.set(x, 0.4, z);
+        snowRunScene.add(trunk);
+    }
+
+    addSnowRunHouses();
+
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0xb9d7e8, roughness: 1 });
+    const path = new THREE.Mesh(new THREE.RingGeometry(7, 9, 64), pathMat);
+    path.rotation.x = -Math.PI / 2; path.position.y = 0.015; snowRunScene.add(path);
+    createSnowRunObstacles();
+    const snowPatchMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:1});
+    for(let i=0;i<55;i++){ const a=Math.random()*Math.PI*2,r=10+Math.random()*31; const patch=new THREE.Mesh(new THREE.CircleGeometry(.25+Math.random()*.55,10),snowPatchMat); patch.rotation.x=-Math.PI/2; patch.position.set(Math.cos(a)*r,.025,Math.sin(a)*r); snowRunScene.add(patch); }
+
+    // Объёмный персонаж: снеговик-путешественник с шапкой, шарфом и лицом.
+    snowRunPlayer = new THREE.Group();
+    const snowWhite = new THREE.MeshStandardMaterial({ color: 0xf4fbff, roughness: 0.72 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: 0xe9a83b, roughness: 0.55 });
+    const scarfMat = new THREE.MeshStandardMaterial({ color: 0xd93658, roughness: 0.5 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x18263d, roughness: 0.4 });
+    const noseMat = new THREE.MeshStandardMaterial({ color: 0xff8738, roughness: 0.55 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.48, 24, 18), snowWhite);
+    body.scale.set(0.92, 1.05, 0.82); body.position.y = 0.55; snowRunPlayer.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), snowWhite);
+    head.position.set(0, 1.22, 0); snowRunPlayer.add(head);
+    const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.43, 0.18, 24), coatMat);
+    coat.position.y = 0.78; snowRunPlayer.add(coat);
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.075, 10, 24), scarfMat);
+    scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.02; snowRunPlayer.add(scarf);
+    const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.38, 0.09), scarfMat);
+    scarfTail.position.set(0.2, 0.79, 0.27); scarfTail.rotation.z = -0.22; snowRunPlayer.add(scarfTail);
+    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.09, 24), darkMat);
+    hatBrim.position.y = 1.53; snowRunPlayer.add(hatBrim);
+    const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.27, 0.32, 20), darkMat);
+    hatTop.position.y = 1.72; snowRunPlayer.add(hatTop);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), snowWhite);
+    pom.position.set(0, 1.92, 0); snowRunPlayer.add(pom);
+    for (const ex of [-0.12, 0.12]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), darkMat);
+        eye.position.set(ex, 1.27, 0.29); snowRunPlayer.add(eye);
+    }
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.28, 12), noseMat);
+    nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.17, 0.38); snowRunPlayer.add(nose);
+    for (const bx of [-0.12, 0.12]) {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.55, 10), darkMat);
+        arm.position.set(bx * 3.2, 0.65, 0); arm.rotation.z = bx < 0 ? -0.65 : 0.65; snowRunPlayer.add(arm);
+    }
+    snowRunPlayer.position.set(0, 0, 0);
+    snowRunPlayer.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    snowRunScene.add(snowRunPlayer);
+
+    snowRunClock = new THREE.Clock();
+
+    window.addEventListener('resize', () => {
+        if (!snowRunRenderer) return;
+        const c = document.getElementById('snowRunCanvas');
+        if (!c) return;
+        snowRunRenderer.setSize(c.clientWidth, c.clientHeight, false);
+        snowRunCamera.aspect = c.clientWidth / c.clientHeight;
+        snowRunCamera.updateProjectionMatrix();
+    });
+}
+
+function createSnowRunObstacles() {
+    if (!snowRunScene) return;
+    if (snowRunObstacleGroup) snowRunScene.remove(snowRunObstacleGroup);
+    snowRunObstacleGroup = new THREE.Group(); snowRunObstacles = [];
+    const rockMat = new THREE.MeshStandardMaterial({color:0x71879a,roughness:.92});
+    const iceMat = new THREE.MeshPhysicalMaterial({color:0x8de4f5,roughness:.12,metalness:.08,transparent:true,opacity:.78,transmission:.12});
+    const woodMat = new THREE.MeshStandardMaterial({color:0x76513a,roughness:.9});
+    const whiteMat = new THREE.MeshStandardMaterial({color:0xe9f3fa,roughness:.55});
+    const darkMat = new THREE.MeshStandardMaterial({color:0x26394b,metalness:.25,roughness:.35});
+    const crateMat = new THREE.MeshStandardMaterial({color:0x9b6940,roughness:.95});
+    const driftMat = new THREE.MeshStandardMaterial({color:0xf5fbff,roughness:1});
+    const used=[];
+    for(let i=0;i<27;i++) {
+        let x,z,tries=0;
+        do { x=(Math.random()*2-1)*43; z=(Math.random()*2-1)*43; tries++; }
+        while(tries<30 && (Math.hypot(x,z)<7 || used.some(q=>Math.hypot(x-q.x,z-q.z)<3.4)));
+        used.push({x,z});
+        const roll=Math.random(); const type=roll<.34?'rock':roll<.56?'ice':roll<.73?'log':roll<.81?'fridge':roll<.91?'crate':'snowdrift';
+        let mesh, radius=0, blocking=true;
+        if(type==='rock') { mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.8+Math.random()*.55,1),rockMat); mesh.position.y=.55; radius=1.15; }
+        if(type==='ice') { mesh=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.2,.22,8),iceMat); mesh.position.y=.12; mesh.rotation.y=Math.random()*Math.PI; blocking=false; }
+        if(type==='log') { mesh=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,2.7,10),woodMat); mesh.rotation.z=Math.PI/2; mesh.position.y=.38; radius=1.55; }
+        if(type==='crate') { mesh=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.05,1.2),crateMat); mesh.position.y=.53; radius=1.05; }
+        if(type==='snowdrift') { mesh=new THREE.Mesh(new THREE.SphereGeometry(1.0,12,8),driftMat); mesh.scale.set(1.35,.55,.9); mesh.position.y=.42; radius=.95; }
+        if(type==='fridge') {
+            mesh=new THREE.Group();
+            const body=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.15,1.05),whiteMat); body.position.y=1.08; body.castShadow=true; mesh.add(body);
+            const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.45,.07),new THREE.MeshStandardMaterial({color:0xb8cbd8,metalness:.35,roughness:.3})); door.position.set(0,1.37,.57); mesh.add(door);
+            const handle=new THREE.Mesh(new THREE.BoxGeometry(.07,.55,.09),darkMat); handle.position.set(.48,1.32,.64); mesh.add(handle);
+            const freezer=new THREE.Mesh(new THREE.BoxGeometry(1.25,.48,.07),darkMat); freezer.position.set(0,.62,.57); mesh.add(freezer); radius=1.18;
+        }
+        mesh.position.x=x; mesh.position.z=z; mesh.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+        snowRunObstacleGroup.add(mesh);
+        if(blocking) snowRunObstacles.push({mesh,radius,type});
+    }
+    // Дядя Толя — редкое уникальное препятствие, появляется только в одной случайной волне за забег.
+    if (snowRunWave === snowRunSpecialWave && !snowRunUncleSpawned) {
+        let ux, uz, tries = 0;
+        do { const a=Math.random()*Math.PI*2, r=13+Math.random()*27; ux=Math.cos(a)*r; uz=Math.sin(a)*r; tries++; }
+        while (tries<40 && (Math.hypot(ux,uz)<9 || used.some(q=>Math.hypot(ux-q.x,uz-q.z)<2.8)));
+        const uncle = new THREE.Group();
+        const stumpMat = new THREE.MeshStandardMaterial({color:0x68432c,roughness:.98});
+        const stump = new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.72,9),stumpMat);
+        stump.position.set(-.35,.36,-.75); stump.rotation.z=.12; uncle.add(stump);
+        const stumpTop = new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.08,9),new THREE.MeshStandardMaterial({color:0xb78655,roughness:1}));
+        stumpTop.position.set(-.35,.75,-.75); uncle.add(stumpTop);
+        const coat = new THREE.MeshStandardMaterial({color:0x6b3d2c,roughness:.95});
+        const pants = new THREE.MeshStandardMaterial({color:0x253d62,roughness:.9});
+        const skin = new THREE.MeshStandardMaterial({color:0xd9a17c,roughness:.85});
+        const boot = new THREE.MeshStandardMaterial({color:0x171b22,roughness:.8});
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,5,10),coat); torso.rotation.z=Math.PI/2; torso.position.set(0,.42,0); uncle.add(torso);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin); head.position.set(.62,.46,.02); uncle.add(head);
+        const leg1 = new THREE.Mesh(new THREE.CapsuleGeometry(.13,.5,4,8),pants); leg1.rotation.z=Math.PI/2; leg1.position.set(-.65,.25,.25); uncle.add(leg1);
+        const leg2 = leg1.clone(); leg2.position.z=-.25; uncle.add(leg2);
+        const arm1 = new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,4,8),coat); arm1.rotation.z=.8; arm1.position.set(.15,.55,.42); uncle.add(arm1);
+        const arm2 = arm1.clone(); arm2.position.z=-.42; arm2.rotation.z=-.8; uncle.add(arm2);
+        const boot1 = new THREE.Mesh(new THREE.BoxGeometry(.32,.18,.2),boot); boot1.position.set(-1.0,.16,.25); uncle.add(boot1);
+        const boot2 = boot1.clone(); boot2.position.z=-.25; uncle.add(boot2);
+        uncle.position.set(ux,0,uz); uncle.rotation.y=Math.random()*Math.PI*2;
+        uncle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+        snowRunObstacleGroup.add(uncle); snowRunObstacles.push({mesh:uncle,radius:1.55,type:'uncle'});
+        snowRunUncleSpawned=true;
+        snowRunMsg('Осторожно… Дядя Толя на пути! 😵‍💫',2400);
+    }
+    snowRunScene.add(snowRunObstacleGroup);
+}
+
+function spawnSnowRunZombie() {
+    if (!snowRunScene) return;
+    const angle = Math.random() * Math.PI * 2;
+    const r = 24 + Math.random() * 10;
+    const x = Math.cos(angle) * r;
+    const z = Math.sin(angle) * r;
+    const isBoss = snowRunWave === 10;
+    if(isBoss && snowRunBossSpawned) return;
+    const zombie = new THREE.Group();
+    const skin = new THREE.MeshStandardMaterial({ color: 0x76a77b, roughness: 0.85 });
+    const ragged = new THREE.MeshStandardMaterial({ color: 0x344c49, roughness: 0.9 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xff405d, emissive: 0x8c1025, emissiveIntensity: 0.7 });
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.43, 0.9, 10), ragged);
+    torso.position.y = 0.88; zombie.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), skin);
+    head.position.y = 1.55; zombie.add(head);
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.3), ragged);
+    jaw.position.set(0, 1.34, 0.2); zombie.add(jaw);
+    for (const ex of [-0.13, 0.13]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), eyeMat);
+        eye.position.set(ex, 1.59, 0.29); zombie.add(eye);
+    }
+    for (const side of [-1, 1]) {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.68, 8), skin);
+        arm.position.set(side * 0.43, 0.98, 0.02);
+        arm.rotation.z = side * -0.8; zombie.add(arm);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.48, 8), ragged);
+        leg.position.set(side * 0.17, 0.25, 0); zombie.add(leg);
+    }
+    zombie.position.set(x, 0, z);
+    zombie.userData = { hp: (isBoss ? 900 : 30 + snowRunWave * 11) * (1 + snowRunWave*.035), maxHp: isBoss ? 900 : 30 + snowRunWave * 11, speed: isBoss ? 1.35 : (1.05 + snowRunWave * 0.095), phase: Math.random() * 6, attackTimer: 0, boss:isBoss, strafe:Math.random()<.5?-1:1 };
+    if(isBoss){ zombie.scale.setScalar(2.15); zombie.userData.speed=1.2; const bossCrown=new THREE.Mesh(new THREE.ConeGeometry(.48,.75,7),new THREE.MeshStandardMaterial({color:0x9b273a,metalness:.25,roughness:.5})); bossCrown.position.y=2.12; zombie.add(bossCrown); const bossGlow=new THREE.PointLight(0xff3d50,1.8,7); bossGlow.position.y=1.8; zombie.add(bossGlow); snowRunBossSpawned=true; snowRunMsg('⚠️ БОСС ДЕСЯТОЙ ВОЛНЫ!',2600); }
+    zombie.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    snowRunScene.add(zombie);
+    snowRunZombies.push(zombie);
+    updateSnowRunHUD();
+}
+
+function fireSnowRunSnowball() {
+    if(!snowRunScene || !snowRunPlayer || snowRunState.snowballLevel<=0 || snowRunState.snowballCooldown>0) return;
+    snowRunState.snowballCooldown=Math.max(.32,.85-snowRunState.snowballLevel*.12);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.22+snowRunState.snowballLevel*.025,14,12),new THREE.MeshStandardMaterial({color:0xf5fdff,roughness:.42,emissive:0x8bcfff,emissiveIntensity:.18}));
+    const dir=new THREE.Vector3(Math.sin(snowRunPlayer.rotation.y),0,Math.cos(snowRunPlayer.rotation.y));
+    ball.position.copy(snowRunPlayer.position).add(new THREE.Vector3(0,1.15,0)).addScaledVector(dir,.75);
+    ball.userData.velocity=dir.multiplyScalar(15); ball.userData.life=2.1; ball.userData.damage=snowRunState.snowballDamage+snowRunState.snowballLevel*3;
+    ball.castShadow=true; snowRunScene.add(ball); snowRunProjectiles.push(ball);
+}
+function addSnowRunHouses(){
+    const group=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0x76513f,roughness:.9}); const roof=new THREE.MeshStandardMaterial({color:0x293d54,roughness:.8}); const windowMat=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa43a,emissiveIntensity:1.6});
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=62+(i%3)*3,x=Math.cos(a)*r,z=Math.sin(a)*r; const house=new THREE.Group(); const body=new THREE.Mesh(new THREE.BoxGeometry(7,5,6),wall); body.position.y=2.5; house.add(body); const top=new THREE.Mesh(new THREE.ConeGeometry(5.3,3.2,4),roof); top.rotation.y=Math.PI/4; top.position.y=6.4; house.add(top); for(const wx of [-1.8,1.8]){const w=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.15,.12),windowMat);w.position.set(wx,2.9,3.08);house.add(w);} const chimney=new THREE.Mesh(new THREE.BoxGeometry(.8,2,.8),wall);chimney.position.set(2.2,7,0);house.add(chimney); const smokeMat=new THREE.MeshBasicMaterial({color:0xd9e6ef,transparent:true,opacity:.32}); const smoke=new THREE.Group(); for(let si=0;si<4;si++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.28+si*.07,8,7),smokeMat.clone());puff.position.set(2.2+Math.sin(si)*.18,8.15+si*.48,Math.cos(si)*.12);puff.material.opacity=.28-si*.045;smoke.add(puff);} house.add(smoke); house.position.set(x,0,z); house.rotation.y=-a+Math.PI; group.add(house);}
+    snowRunScene.add(group);
+}
+function setSnowRunWeather(){
+    if(!snowRunScene) return; if(snowRunWeatherGroup) snowRunScene.remove(snowRunWeatherGroup); snowRunWeatherGroup=new THREE.Group();
+    const roll=Math.random(); snowRunWeatherType=roll<.13?'day':roll<.34?'rain':'snow';
+    const count=snowRunWeatherType==='rain'?230:150; const positions=[];
+    for(let i=0;i<count;i++) positions.push((Math.random()-.5)*95,Math.random()*22+3,(Math.random()-.5)*95);
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    const mat=new THREE.PointsMaterial({color:snowRunWeatherType==='rain'?0x9bc8e8:0xffffff,size:snowRunWeatherType==='rain'?.075:.13,transparent:true,opacity:snowRunWeatherType==='day'?.15:.72});
+    const particles=new THREE.Points(geo,mat); snowRunWeatherGroup.add(particles); snowRunWeatherGroup.userData.particles=particles; snowRunScene.add(snowRunWeatherGroup);
+    if(snowRunWeatherType==='day'){snowRunScene.background=new THREE.Color(0x9cc8e8);snowRunScene.fog.color.set(0xb9d9ed);snowRunMsg('☀️ Редкий ясный день — зомби менее активны',2300);} else if(snowRunWeatherType==='rain'){snowRunScene.background=new THREE.Color(0x263c55);snowRunScene.fog.color.set(0x344c65);snowRunMsg('🌧️ Начался тихий зимний дождь',1800);} else {snowRunScene.background=new THREE.Color(0x0a1a2f);snowRunScene.fog.color.set(0x0a1a2f);snowRunMsg('❄️ Пошёл снег',1500);}
+}
+
+function spawnSnowRunHeart() {
+    if (!snowRunScene) return;
+    const angle = Math.random() * Math.PI * 2;
+    const r = 6 + Math.random() * 10;
+    const x = Math.cos(angle) * r;
+    const z = Math.sin(angle) * r;
+    const mat = new THREE.MeshStandardMaterial({ color: 0xff315f, emissive: 0x9d1238, emissiveIntensity: 0.32, roughness: 0.28, metalness: 0.05 });
+    const heart = new THREE.Group();
+    // Настоящий силуэт сердца, выдавленный в объём, а не шарики с конусом.
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -0.42);
+    shape.bezierCurveTo(-0.18, -0.22, -0.62, 0.08, -0.48, 0.38);
+    shape.bezierCurveTo(-0.36, 0.68, -0.04, 0.62, 0, 0.34);
+    shape.bezierCurveTo(0.12, 0.68, 0.48, 0.62, 0.52, 0.34);
+    shape.bezierCurveTo(0.58, 0.05, 0.18, -0.25, 0, -0.42);
+    const heartMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.18, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.045, bevelThickness: 0.045, curveSegments: 16 }), mat);
+    heartMesh.scale.set(0.72, 0.72, 0.72);
+    heartMesh.position.z = -0.09;
+    heart.add(heartMesh);
+    heart.position.set(x, 0.95, z);
+    heart.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    snowRunScene.add(heart);
+    snowRunHearts.push(heart);
+}
+
+function flashSnowRunFx(type) {
+    const el=document.getElementById('snowRunFx'); if(!el) return;
+    el.className=type; el.style.opacity=type==='damage'?'1':'.7';
+    clearTimeout(snowRunFxTimer); snowRunFxTimer=setTimeout(()=>{el.style.opacity='0';}, type==='damage'?500:420);
+}
+const snowRunUpgradeDefs = [
+    {id:'damage',name:'Ледяной удар',desc:'+5 к урону каждого попадания',icon:'⚔️'},
+    {id:'health',name:'Снежная броня',desc:'+25 к максимуму здоровья и лечение на 25',icon:'💗'},
+    {id:'speed',name:'Вихрь',desc:'+12% к скорости передвижения',icon:'💨'},
+    {id:'critical',name:'Острые сосульки',desc:'+8% к шансу критического удара',icon:'✨'},
+    {id:'magnet',name:'Сердечный магнит',desc:'Собирать сердечки с большего расстояния',icon:'🧲'},
+    {id:'regen',name:'Тёплый шарф',desc:'Постепенно восстанавливает здоровье',icon:'🧣'},
+    {id:'radius',name:'Морозное кольцо',desc:'+0,6 к радиусу ближней атаки',icon:'❄️'},
+    {id:'snowball',name:'Снежкомёт',desc:'Снеговик стреляет снежками туда, куда смотрит',icon:'⛄'},
+    {id:'snowballPower',name:'Тяжёлые снежки',desc:'+8 урона снежками',icon:'💥'}
+];
+let snowRunCurrentChoices = [];
+function applySnowRunUpgrade(type) {
+    if(type==='damage'){snowRunState.damage+=5;return 'Урон увеличен на 5 ⚔️';}
+    if(type==='health'){snowRunState.maxHp+=25;snowRunState.hp=Math.min(snowRunState.maxHp,snowRunState.hp+25);flashSnowRunFx('heal');return 'Здоровье и броня усилены 💗';}
+    if(type==='speed'){snowRunState.speedBonus=Math.min(2.0,snowRunState.speedBonus*1.12);return 'Скорость увеличена на 12% 💨';}
+    if(type==='critical'){snowRunState.critChance=Math.min(.65,snowRunState.critChance+.08);return 'Шанс критического удара увеличен ✨';}
+    if(type==='magnet'){snowRunState.magnetRadius=Math.min(3.2,snowRunState.magnetRadius+.45);return 'Радиус сбора сердечек увеличен 🧲';}
+    if(type==='regen'){snowRunState.regenBonus=Math.min(8,snowRunState.regenBonus+1.5);return 'Шарф лечит тебя со временем 🧣';}
+    if(type==='radius'){snowRunState.attackRadius=Math.min(5.2,snowRunState.attackRadius+.6);return 'Радиус ближней атаки увеличен ❄️';}
+    if(type==='snowball'){snowRunState.snowballLevel=Math.min(3,snowRunState.snowballLevel+1);return 'Снежкомёт усилен: теперь стреляешь снежками ⛄';}
+    if(type==='snowballPower'){snowRunState.snowballDamage+=8;return 'Урон снежков увеличен 💥';}
+    return 'Улучшение получено!';
+}
+function buySnowRunUpgrade(type) {
+    const cost=getSnowRunHeartCost();
+    if(snowRunState.hearts<cost || !snowRunActive) return;
+    snowRunState.hearts-=cost;
+    snowRunUpgradeCount++;
+    snowRunMsg(applySnowRunUpgrade(type),1700);
+    updateSnowRunHUD();
+}
+function gainSnowRunXp(amount=1) {
+    snowRunState.xp+=amount;
+    while(snowRunState.xp>=snowRunState.xpNeed){
+        snowRunState.xp-=snowRunState.xpNeed;
+        snowRunState.hearts++;
+        snowRunMsg('Опыт заполнен: бонусное сердечко ❤️',1500);
+    }
+    updateSnowRunHUD();
+}
+
+function startSnowRun() {
+    snowRunPaused=false; snowRunSound('start');
+    const overlay = document.getElementById('snowRunOverlay');
+    if (overlay) { overlay.style.display = 'none'; overlay.classList.remove('show'); }
+    if (!snowRunRenderer) initSnowRunScene();
+    if (snowRunCountdownTimer) clearInterval(snowRunCountdownTimer);
+    snowRunUpgradeCount = 0;
+    snowRunChoiceOpen = false; clearInterval(snowRunChoiceTimer); clearTimeout(snowRunResumeTimer); clearTimeout(snowRunWaveTransitionTimer);
+    snowRunWave = 1; snowRunState.wave = 1; snowRunWaveRemaining = 0;
+    snowRunSpecialWave = 2 + Math.floor(Math.random() * 9); snowRunUncleSpawned = false; snowRunUpgradeCount = 0;
+    snowRunState.maxHp = 100;
+    snowRunState.hp = snowRunState.maxHp;
+    snowRunState.hearts = 0;
+    snowRunState.damage = 10;
+    snowRunState.zombiesKilled = 0;
+    snowRunState.spawnTimer = 0;
+    snowRunState.heartTimer = 0; snowRunState.xp = 0; snowRunState.xpNeed = 10; snowRunState.speedBonus = 1; snowRunState.damageUpgrade = 0; snowRunState.critChance = 0.18; snowRunState.magnetRadius = 1.0; snowRunState.regenBonus = 0; snowRunState.attackRadius=2.8; snowRunState.snowballLevel=0; snowRunState.snowballDamage=14; snowRunState.snowballCooldown=0; snowRunProjectiles=[]; snowRunBossSpawned=false; snowRunBossDefeated=false;
+    snowRunZombies.forEach(z => snowRunScene.remove(z));
+    snowRunHearts.forEach(h => snowRunScene.remove(h));
+    snowRunDamageTexts.forEach(t => snowRunScene.remove(t));
+    snowRunZombies = []; snowRunHearts = []; snowRunDamageTexts = [];
+    createSnowRunObstacles();
+    if (snowRunPlayer) { snowRunPlayer.position.set(0, 0, 0); snowRunPlayer.rotation.y = 0; }
+    snowRunActive = false;
+    updateSnowRunHUD();
+    if (snowRunAnimationId) cancelAnimationFrame(snowRunAnimationId);
+    let seconds = 5;
+    snowRunMsg(`Старт через ${seconds}…`, 5200);
+    snowRunCountdownTimer = setInterval(() => {
+        seconds--;
+        if (seconds > 0) snowRunMsg(`Старт через ${seconds}…`, 1100);
+        else {
+            clearInterval(snowRunCountdownTimer); snowRunCountdownTimer = null;
+            snowRunActive = true;
+            if (snowRunClock) snowRunClock.start();
+            beginSnowRunWave(1);
+            snowRunMsg('Побежали! ❄️', 1200);
+            snowRunLoop();
+        }
+    }, 1000);
+}
+
+function beginSnowRunWave(wave) {
+    snowRunSound('wave');
+    snowRunWave = wave; snowRunState.wave = wave;
+    snowRunWaveRemaining = wave === 10 ? 1 : 4 + wave * 2;
+    setSnowRunWeather();
+    snowRunState.spawnTimer = 0;
+    createSnowRunObstacles();
+    const el=document.getElementById('snowRunWaveOverlay');
+    const title=document.getElementById('snowRunWaveTitle');
+    if(title) title.textContent=`ВОЛНА ${wave}`;
+    if(el){el.style.display='flex';requestAnimationFrame(()=>el.classList.add('show'));}
+    clearTimeout(snowRunWaveTransitionTimer);
+    snowRunWaveTransitionTimer=setTimeout(()=>{if(el){el.classList.remove('show');setTimeout(()=>el.style.display='none',560);}},1450);
+}
+function openSnowRunChoice() {
+    const cost=getSnowRunHeartCost();
+    const el=document.getElementById('snowRunChoiceOverlay');
+    // Не останавливаем игру, если интерфейс выбора по какой-то причине отсутствует.
+    if (!snowRunActive || snowRunChoiceOpen || snowRunState.hearts < cost || !el) return;
+    snowRunChoiceOpen = true;
+    snowRunActive=false;
+    if (snowRunAnimationId !== null) { cancelAnimationFrame(snowRunAnimationId); snowRunAnimationId = null; }
+    snowRunState.hearts-=cost;
+    const desc=document.getElementById('snowRunChoiceDescription');
+    if(desc) desc.textContent=`Потрачено ${cost} ❤️. Следующее улучшение будет стоить ${cost+5} ❤️.`;
+    snowRunCurrentChoices=[...snowRunUpgradeDefs].sort(()=>Math.random()-.5).slice(0,3);
+    const list=document.getElementById('snowRunChoiceList');
+    if(list) list.innerHTML=snowRunCurrentChoices.map(o=>`<button class="snow-choice" onclick="chooseSnowRunUpgrade('${o.id}')">${o.icon} ${o.name}<small>${o.desc}</small></button>`).join('');
+    el.style.display='flex'; requestAnimationFrame(()=>el.classList.add('show'));
+    snowRunChoiceSeconds=10;
+    const label=document.getElementById('snowRunChoiceTimer');
+    if(label) label.textContent='Выбор: 10 секунд';
+    clearInterval(snowRunChoiceTimer);
+    snowRunChoiceTimer=setInterval(()=>{
+        snowRunChoiceSeconds--;
+        if(label) label.textContent=`Выбор: ${snowRunChoiceSeconds} секунд`;
+        if(snowRunChoiceSeconds<=0){clearInterval(snowRunChoiceTimer);chooseSnowRunUpgrade(snowRunCurrentChoices[0].id);}
+    },1000);
+    updateSnowRunHUD();
+}
+
+function chooseSnowRunUpgrade(type) {
+    if(!snowRunChoiceOpen || !snowRunCurrentChoices.some(o=>o.id===type)) return;
+    snowRunChoiceOpen = false;
+    clearInterval(snowRunChoiceTimer); snowRunChoiceTimer=null;
+    snowRunSound('upgrade');
+    const message=applySnowRunUpgrade(type);
+    snowRunUpgradeCount++;
+    updateSnowRunHUD();
+    const el=document.getElementById('snowRunChoiceOverlay');
+    if(el){el.classList.remove('show');setTimeout(()=>el.style.display='none',550);}
+    snowRunMsg(message,1700);
+    clearTimeout(snowRunResumeTimer);
+    snowRunResumeTimer=setTimeout(()=>{
+        if(!snowRunPlayer || snowRunActive) return;
+        if(el) el.style.display='none';
+        snowRunActive=true;
+        if(snowRunClock){snowRunClock.stop();snowRunClock.start();}
+        if(snowRunAnimationId===null) snowRunLoop();
+    },580);
+}
+
+function showSnowRunDamage(position, amount, critical = false) {
+    if (!snowRunScene) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    ctx.font = critical ? 'bold 58px Arial' : 'bold 48px Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(20,12,25,.85)';
+    const label = critical ? `КРИТ! ${amount}` : `-${amount}`;
+    ctx.strokeText(label, 128, 62);
+    ctx.fillStyle = critical ? '#ffe45c' : '#ffffff';
+    ctx.fillText(label, 128, 62);
+    const texture = new THREE.CanvasTexture(canvas);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
+    sprite.position.copy(position); sprite.position.y += 2.2;
+    sprite.scale.set(2.2, 1.1, 1);
+    sprite.userData.life = 0.85;
+    snowRunScene.add(sprite); snowRunDamageTexts.push(sprite);
+}
+
+function endSnowRun(victory) {
+    snowRunActive = false;
+    clearInterval(snowRunChoiceTimer); snowRunChoiceTimer=null;
+    if (snowRunCountdownTimer) { clearInterval(snowRunCountdownTimer); snowRunCountdownTimer = null; }
+    if (snowRunAnimationId) cancelAnimationFrame(snowRunAnimationId);
+    snowRunAnimationId = null;
+    const overlay = document.getElementById('snowRunOverlay');
+    const title = document.getElementById('snowRunOverlayTitle');
+    const text = document.getElementById('snowRunOverlayText');
+    const startBtn = document.getElementById('snowRunStartBtn');
+    if (overlay) { overlay.style.display = 'flex'; overlay.classList.add('show'); }
+    if (victory) {
+        if (title) title.textContent = 'Победа! 🏆';
+        if (text) text.textContent = 'Ты прошла все уровни! Ты настоящая снежная героиня! ❄️';
+        if (startBtn) startBtn.textContent = 'Играть снова ❄️';
+    } else {
+        if (title) title.textContent = 'Забег окончен';
+        if (text) text.textContent = 'Здоровье закончилось. Попробуй ещё раз! ❄️';
+        if (startBtn) startBtn.textContent = 'Попробовать снова ❄️';
+    }
+}
+
+function snowRunLoop() {
+    if (!snowRunActive) { snowRunAnimationId = null; return; }
+    snowRunAnimationId = requestAnimationFrame(snowRunLoop);
+    const dt = Math.min(snowRunClock.getDelta(), 0.05);
+
+    if (snowRunPlayer) {
+        const speed = 5.5 * snowRunState.speedBonus;
+        // Вверх джойстика (dy < 0) теперь действительно ведёт вперёд, от камеры.
+        const keyX = (snowRunKeys.right ? 1 : 0) - (snowRunKeys.left ? 1 : 0);
+        const keyY = (snowRunKeys.down ? 1 : 0) - (snowRunKeys.up ? 1 : 0);
+        const moveX = snowRunJoy.dx || keyX;
+        const moveY = snowRunJoy.dy || keyY;
+        snowRunPlayer.position.x += moveX * speed * dt;
+        snowRunPlayer.position.z += moveY * speed * dt;
+        if (Math.abs(moveX) + Math.abs(moveY) > 0.05) {
+            snowRunPlayer.rotation.y = Math.atan2(moveX, moveY);
+            snowRunPlayer.position.y = Math.abs(Math.sin(performance.now() * 0.012)) * 0.07;
+        } else {
+            snowRunPlayer.position.y = 0;
+        }
+        snowRunPlayer.position.x = Math.max(-46, Math.min(46, snowRunPlayer.position.x));
+        snowRunPlayer.position.z = Math.max(-46, Math.min(46, snowRunPlayer.position.z));
+        // Камни, брёвна и холодильники блокируют путь; по ледяным пятнам можно идти.
+        for(const ob of snowRunObstacles){ const dx=snowRunPlayer.position.x-ob.mesh.position.x, dz=snowRunPlayer.position.z-ob.mesh.position.z; const d=Math.hypot(dx,dz), min=ob.radius+.55; if(d<min && d>.001){snowRunPlayer.position.x=ob.mesh.position.x+dx/d*min; snowRunPlayer.position.z=ob.mesh.position.z+dz/d*min;} }
+    }
+
+    if(snowRunState.snowballCooldown>0) snowRunState.snowballCooldown-=dt;
+    if(snowRunState.snowballLevel>0) fireSnowRunSnowball();
+    for(let i=snowRunProjectiles.length-1;i>=0;i--){const b=snowRunProjectiles[i];b.position.addScaledVector(b.userData.velocity,dt);b.userData.life-=dt;let hit=false;for(let j=snowRunZombies.length-1;j>=0;j--){const z=snowRunZombies[j];if(b.position.distanceTo(z.position.clone().add(new THREE.Vector3(0,1,0)))<1.25*(z.userData.boss?2:1)){const critical=Math.random()<snowRunState.critChance;const amount=Math.round(b.userData.damage*(critical?2:1));z.userData.hp-=amount;showSnowRunDamage(z.position.clone(),amount,critical);hit=true;if(z.userData.hp<=0){snowRunScene.remove(z);snowRunZombies.splice(j,1);snowRunState.zombiesKilled++;gainSnowRunXp(2);if(z.userData.boss)snowRunBossDefeated=true;}break;}}if(hit||b.userData.life<=0){snowRunScene.remove(b);snowRunProjectiles.splice(i,1);}}
+    updateSnowRunHUD();
+    if(snowRunWeatherGroup?.userData.particles){const arr=snowRunWeatherGroup.userData.particles.geometry.attributes.position.array;for(let i=1;i<arr.length;i+=3){arr[i]-=dt*(snowRunWeatherType==='rain'?13:3.2);if(arr[i]<0)arr[i]=22;}snowRunWeatherGroup.userData.particles.geometry.attributes.position.needsUpdate=true;}
+
+    if (snowRunWaveRemaining > 0) {
+        snowRunState.spawnTimer += dt;
+        const spawnEvery = Math.max(.42, 1.25 - snowRunWave * .045);
+        if (snowRunState.spawnTimer >= spawnEvery) {
+            snowRunState.spawnTimer = 0; spawnSnowRunZombie(); snowRunWaveRemaining--;
+        }
+    } else if (snowRunZombies.length === 0) {
+        snowRunActive = false;
+        if (snowRunAnimationId !== null) { cancelAnimationFrame(snowRunAnimationId); snowRunAnimationId = null; }
+        updateSnowRunHUD();
+        if (snowRunWave >= 10) { endSnowRun(true); return; }
+        const nextWave = snowRunWave + 1;
+        const el = document.getElementById('snowRunWaveOverlay');
+        const title = document.getElementById('snowRunWaveTitle');
+        const message = el?.querySelector('p');
+        let seconds = 5;
+        if (title) title.textContent = `ВОЛНА ${nextWave}`;
+        if (message) message.textContent = `Все зомби повержены! Следующая волна через ${seconds}…`;
+        if (el) { el.style.display = 'flex'; el.classList.remove('show'); requestAnimationFrame(() => el.classList.add('show')); }
+        clearTimeout(snowRunWaveTransitionTimer);
+        snowRunWaveTransitionTimer = setTimeout(function startNextWave() {
+            if (el) { el.classList.remove('show'); el.style.display = 'none'; }
+            if (message) message.textContent = 'Приготовься! ❄️';
+            if (snowRunPlayer && !snowRunActive && !snowRunPaused && !snowRunChoiceOpen) {
+                beginSnowRunWave(nextWave);
+                snowRunActive = true;
+                if (snowRunClock) snowRunClock.start();
+                if (snowRunAnimationId === null) snowRunLoop();
+            }
+        }, 5000);
+        return;
+    }
+
+    if (snowRunState.regenBonus > 0 && snowRunState.hp < snowRunState.maxHp) {
+        snowRunState.hp=Math.min(snowRunState.maxHp,snowRunState.hp+snowRunState.regenBonus*dt);
+        updateSnowRunHUD();
+    }
+    snowRunState.heartTimer += dt;
+    if (snowRunState.heartTimer > 4 && snowRunHearts.length < 3) {
+        snowRunState.heartTimer = 0;
+        spawnSnowRunHeart();
+    }
+
+    for (let idx = snowRunZombies.length - 1; idx >= 0; idx--) {
+        const z = snowRunZombies[idx];
+        if (!snowRunPlayer) continue;
+        z.userData.phase += dt * 5;
+        z.rotation.z = Math.sin(z.userData.phase) * 0.055;
+        const dir = new THREE.Vector3().subVectors(snowRunPlayer.position, z.position);
+        dir.y = 0;
+        const dist = dir.length();
+        if (dist > 0.1) {
+            dir.normalize();
+            const weatherSlow = snowRunWeatherType==='day' ? .72 : 1;
+            const difficultySpeed = snowRunDifficulty==='easy' ? .78 : snowRunDifficulty==='hard' ? 1.16 : 1;
+            const chaseSpeed=z.userData.speed*weatherSlow*difficultySpeed;
+            const side=new THREE.Vector3(-dir.z,0,dir.x);
+            let steer=0; for(const ob of snowRunObstacles){const ox=z.position.x-ob.mesh.position.x, oz=z.position.z-ob.mesh.position.z, od=Math.hypot(ox,oz); if(od<ob.radius+1.8 && od>.01) steer += (ob.radius+1.8-od)*.55*(ox*(-dir.z)+oz*dir.x>=0?1:-1);}
+            const smartFactor=snowRunDifficulty==='easy'?0:snowRunDifficulty==='hard'?1.45:1;
+            if(snowRunWave>=4 && Math.abs(steer)>.01) dir.addScaledVector(side,Math.max(-.9,Math.min(.9,steer*smartFactor))).normalize();
+            if(snowRunDifficulty==='easy'){dir.x+=Math.sin(z.userData.phase*1.7)*.12;dir.z+=Math.cos(z.userData.phase*1.3)*.12;dir.normalize();}
+            if(snowRunDifficulty==='hard' && snowRunWave>=5){dir.addScaledVector(side,Math.sin(z.userData.phase*1.8)*.10).normalize();}
+            z.position.addScaledVector(dir, chaseSpeed * dt);
+            z.lookAt(snowRunPlayer.position.x, z.position.y, snowRunPlayer.position.z);
+        }
+        if (dist < 1.1) {
+            const oldHp=snowRunState.hp; snowRunState.hp -= 15 * dt * 2.2;
+            if(Math.floor(oldHp/5)!==Math.floor(snowRunState.hp/5)) flashSnowRunFx('damage');
+            updateSnowRunHUD();
+            if (snowRunState.hp <= 0) {
+                snowRunState.hp = 0;
+                updateSnowRunHUD();
+                endSnowRun(false);
+            }
+        }
+        if (dist < snowRunState.attackRadius) {
+            z.userData.attackTimer -= dt;
+            if (z.userData.attackTimer <= 0) {
+                z.userData.attackTimer = z.userData.boss ? .28 : Math.max(.22,(.48-snowRunWave*.018)*(snowRunDifficulty==='easy'?1.35:snowRunDifficulty==='hard'?.78:1));
+                const critical = Math.random() < snowRunState.critChance;
+                const hit = Math.round(snowRunState.damage * (critical ? 2 : 1));
+                z.userData.hp -= hit;
+                if(z.userData.boss && z.userData.hp<=0) snowRunBossDefeated=true;
+                showSnowRunDamage(z.position.clone(), hit, critical); snowRunSound('damage');
+            }
+            if (z.userData.hp <= 0) {
+                snowRunScene.remove(z);
+                snowRunZombies.splice(idx, 1);
+                snowRunState.zombiesKilled++;
+                gainSnowRunXp(2);
+                updateSnowRunHUD();
+                if (snowRunState.hearts >= getSnowRunHeartCost()) { openSnowRunChoice(); return; }
+            }
+        }
+    }
+
+    for (let idx = snowRunHearts.length - 1; idx >= 0; idx--) {
+        const h = snowRunHearts[idx];
+        if (!snowRunPlayer) return;
+        h.rotation.y += dt * 2.4;
+        h.position.y = 0.85 + Math.sin(performance.now() * 0.003 + idx) * 0.12;
+        const dist = h.position.distanceTo(snowRunPlayer.position);
+        if (dist < snowRunState.magnetRadius) {
+            snowRunScene.remove(h);
+            snowRunHearts.splice(idx, 1);
+            snowRunState.hearts++; snowRunSound('heart');
+            const oldHp=snowRunState.hp; snowRunState.hp = Math.min(snowRunState.maxHp, snowRunState.hp + 20);
+            if(snowRunState.hp>oldHp) flashSnowRunFx('heal');
+            gainSnowRunXp(1);
+            sfxCorrect();
+            updateSnowRunHUD();
+            if (snowRunState.hearts >= getSnowRunHeartCost()) { openSnowRunChoice(); return; }
+        }
+    }
+
+    for (let i = snowRunDamageTexts.length - 1; i >= 0; i--) {
+        const t = snowRunDamageTexts[i];
+        t.userData.life -= dt;
+        t.position.y += dt * 0.8;
+        t.material.opacity = Math.max(0, t.userData.life / 0.85);
+        if (t.userData.life <= 0) { snowRunScene.remove(t); t.material.map.dispose(); t.material.dispose(); snowRunDamageTexts.splice(i, 1); }
+    }
+
+    if (snowRunPlayer && snowRunCamera) {
+        // Возвращён прежний классический ракурс камеры за снеговиком.
+        const cameraTargetX = snowRunPlayer.position.x;
+        const cameraTargetZ = snowRunPlayer.position.z + 10;
+        snowRunCamera.position.x += (cameraTargetX - snowRunCamera.position.x) * 0.08;
+        snowRunCamera.position.y += (6 - snowRunCamera.position.y) * 0.08;
+        snowRunCamera.position.z += (cameraTargetZ - snowRunCamera.position.z) * 0.08;
+        snowRunCamera.lookAt(snowRunPlayer.position.x, 0.65, snowRunPlayer.position.z - 1.0);
+    }
+
+    if (snowRunRenderer && snowRunScene && snowRunCamera) {
+        snowRunRenderer.render(snowRunScene, snowRunCamera);
+    }
+}
+
+/* ================= ЗАПУСК ================= */
+function restoreProgress() {
+    const saved = loadProgress();
+    if (!saved || saved === 'home') { updateProgress('home'); return; }
+    if (document.getElementById(saved)) setTimeout(() => show(saved), 400);
+}
+
+setInterval(accumulateSnow, 1800);
+setTimeout(revealSecretSnowflake, 12000);
+setInterval(revealSecretSnowflake, 24000);
+document.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target?.id === 'snowGlobeBall') {
+        event.preventDefault(); shakeSnowGlobe();
+    }
+});
+setTimeout(addSnowToCards, 100);
+setTimeout(restoreProgress, 300);
+updateSecretsBadge();
+hideFoundHotspots();
+
+function createSnow() {
+    const snow = document.createElement('div');
+    snow.className = 'snow';
+    snow.textContent = '❄';
+    snow.style.left = Math.random() * 100 + 'vw';
+    snow.style.fontSize = (10 + Math.random() * 16) + 'px';
+    snow.style.animationDuration = (5 + Math.random() * 8) + 's';
+    document.body.appendChild(snow);
+    setTimeout(() => snow.remove(), 13000);
+}
+setInterval(createSnow, 350);
+
+function createStars() {
+    const stars = document.getElementById('stars');
+    if (!stars) return;
+    const count = 60;
+    for (let i = 0; i < count; i++) {
+        const star = document.createElement('span');
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.top = Math.random() * 100 + 'vh';
+        star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+        star.style.setProperty('--delay', (Math.random() * 3) + 's');
+        const size = 1 + Math.random() * 2;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        stars.appendChild(star);
+    }
+}
+createStars();
+
+function spawnMeteor() {
+    const m = document.createElement('div');
+    m.className = 'meteor';
+    const startX = Math.random() * 70 + 10;
+    const startY = Math.random() * 30;
+    m.style.left = startX + 'vw';
+    m.style.top = startY + 'vh';
+    const dur = 1.6 + Math.random() * 1.2;
+    m.style.animationDuration = dur + 's';
+    document.body.appendChild(m);
+    setTimeout(() => m.remove(), dur * 1000 + 100);
+}
+setInterval(spawnMeteor, 7000);
+setTimeout(spawnMeteor, 2000);
+
+function addSnowToCards() {
+    document.querySelectorAll('.card').forEach(card => {
+        if (card.closest('#snowRun')) return;
+        if (card.dataset.snowReady) return;
+        card.dataset.snowReady = '1';
+        card.style.setProperty('--snow-level', '0px');
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, textarea, audio, .deco-slot, .toy, .box, .flake, .puzzle-piece, .target, .mem-card, .wish-star, .secret-hotspot')) return;
+            shakeOffSnow(card);
+        });
+    });
+}
+function accumulateSnow() {
+    addSnowToCards();
+    document.querySelectorAll('.card').forEach(card => {
+        if (card.closest('#snowRun')) return;
+        const level = Math.min(22, Number(card.dataset.snowLevel || 0) + 1);
+        card.dataset.snowLevel = String(level);
+        card.style.setProperty('--snow-level', (level * 0.75) + 'px');
+    });
+}
+function shakeOffSnow(card) {
+    sfxSnow();
+    card.dataset.snowLevel = '0';
+    card.style.setProperty('--snow-level', '0px');
+    card.classList.remove('snow-shake');
+    void card.offsetWidth;
+    card.classList.add('snow-shake');
+    const rect = card.getBoundingClientRect();
+    for (let i = 0; i < 9; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snow-particle';
+        flake.textContent = '❄';
+        flake.style.left = (rect.left + Math.random() * rect.width) + 'px';
+        flake.style.top = (rect.top + 8) + 'px';
+        flake.style.setProperty('--dx', (Math.random() * 100 - 50) + 'px');
+        document.body.appendChild(flake);
+        setTimeout(() => flake.remove(), 900);
+    }
+}
+function launchConfetti() {
+    const symbols = ['✨', '❄️', '⭐', '💛', '🎉'];
+    for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.setProperty('--drift', (Math.random() * 180 - 90) + 'px');
+        piece.style.setProperty('--duration', (2.5 + Math.random() * 2.5) + 's');
+        piece.style.fontSize = (12 + Math.random() * 16) + 'px';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5200);
+    }
+}
+function launchFireworks() {
+    const colors = ['#ffe7a6', '#7fffd4', '#ff9ecb', '#d6e9ff', '#ffd166'];
+    for (let burst = 0; burst < 5; burst++) {
+        setTimeout(() => {
+            const cx = window.innerWidth * (0.2 + Math.random() * 0.6);
+            const cy = window.innerHeight * (0.2 + Math.random() * 0.3);
+            const count = 24 + Math.floor(Math.random() * 12);
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.className = 'firework-particle';
+                const angle = (Math.PI * 2 * i) / count;
+                const dist = 60 + Math.random() * 90;
+                p.style.left = cx + 'px';
+                p.style.top = cy + 'px';
+                p.style.background = color;
+                p.style.boxShadow = `0 0 10px ${color}`;
+                p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                p.style.setProperty('--dur', (1 + Math.random() * 0.6) + 's');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1800);
+            }
+        }, burst * 350);
+    }
+}
+
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 180);
+});
+function flashButton() {
+    const buttons = document.querySelectorAll('button');
+    if (!buttons.length) return;
+    const btn = buttons[Math.floor(Math.random() * buttons.length)];
+    btn.classList.add('auto-flash');
+    setTimeout(() => btn.classList.remove('auto-flash'), 600);
+}
+setInterval(flashButton, 4000);
+
+let parallaxY = 0, parallaxX = 0, targetX = 0, targetY = 0;
+window.addEventListener('scroll', () => { parallaxY = window.scrollY; });
+window.addEventListener('mousemove', (e) => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 20;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 20;
+});
+function parallaxLoop() {
+    parallaxX += (targetX - parallaxX) * 0.05;
+    const stars = document.getElementById('stars');
+    const aurora = document.getElementById('aurora');
+    if (stars) stars.style.transform = `translate(${parallaxX * 0.3}px, ${parallaxY * 0.15 + parallaxX * 0.1}px)`;
+    if (aurora) aurora.style.transform = `translate(${parallaxX * 0.5}px, ${parallaxY * 0.25}px)`;
+    requestAnimationFrame(parallaxLoop);
+}
+parallaxLoop();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
